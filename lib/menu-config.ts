@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   Users,
-  Database,
   GraduationCap,
   BookOpen,
   ClipboardList,
@@ -10,7 +9,8 @@ import {
   FileText,
   School,
   Library,
-  BookMarked
+  BookMarked,
+  type LucideIcon,
 } from "lucide-react";
 
 export type Role = "admin" | "guru" | "siswa" | "kurikulum" | "kepala_sekolah";
@@ -18,7 +18,7 @@ export type Role = "admin" | "guru" | "siswa" | "kurikulum" | "kepala_sekolah";
 export interface MenuItem {
   title: string;
   href: string;
-  icon: any;
+  icon: LucideIcon;
 }
 
 export interface MenuGroup {
@@ -139,4 +139,3 @@ export const getMenusByRole = (role: Role): MenuGroup[] => {
     default: return adminMenus;
   }
 };
-

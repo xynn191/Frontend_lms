@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X, ExternalLink } from "lucide-react";
 import Link from "next/link";
@@ -10,11 +10,8 @@ export function LoginModal() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const showLogin = searchParams.get("login");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-
     // Prevent scrolling when modal is open
     if (showLogin) {
       document.body.style.overflow = "hidden";
@@ -27,7 +24,7 @@ export function LoginModal() {
     };
   }, [showLogin]);
 
-  if (!mounted || !showLogin) return null;
+  if (!showLogin) return null;
 
   const closeModal = () => {
     // Remove login=true from URL without full reload
@@ -52,7 +49,7 @@ export function LoginModal() {
           <span className="sr-only">Tutup</span>
         </button>
 
-        <LoginForm onSuccess={closeModal} />
+        <LoginForm />
 
         <div className="mt-8 pt-6 border-t border-[#E2E8F0] text-center">
           <Link
@@ -68,4 +65,3 @@ export function LoginModal() {
     </div>
   );
 }
-

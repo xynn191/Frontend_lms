@@ -4,7 +4,24 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, Lock, Loader2, ArrowRight } from "lucide-react";
 
-export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
+type LoginResponse = {
+  data: {
+    token: string;
+    user: {
+      role: string;
+    };
+  };
+};
+
+const dashboardByRole: Record<string, string> = {
+  admin: "/dashboard/admin",
+  guru: "/dashboard/guru",
+  siswa: "/dashboard/siswa",
+  kurikulum: "/dashboard/kurikulum",
+  kepala_sekolah: "/dashboard/kepala-sekolah",
+};
+
+export function LoginForm() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -18,23 +35,30 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     const email = formData.get("email") as string;
     const password = formData.get("password") as string;
 
-    // TODO: Replace with actual API call to Golang Backend
-    // Simulasi network request & Role Detection
-    setTimeout(() => {
-      if (email.includes("admin")) {
-        router.push("/dashboard/admin");
-      } else if (email.includes("guru")) {
-        router.push("/dashboard/guru");
-      } else if (email.includes("siswa")) {
-        router.push("/dashboard/siswa");
-      } else {
-        // Default simulasi
-        router.push("/dashboard/admin");
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const payload = (await response.json()) as LoginResponse & { error?: string };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Login gagal. Silakan coba lagi.");
       }
 
-      if (onSuccess) onSuccess();
+      const destination = dashboardByRole[payload.data.user.role];
+      if (!destination) {
+        throw new Error("Role pengguna tidak dikenali.");
+      }
+
+      localStorage.setItem("auth_token", payload.data.token);
+      router.replace(destination);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan saat login.");
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   return (
@@ -114,4 +138,3 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     </div>
   );
 }
-

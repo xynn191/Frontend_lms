@@ -3,9 +3,10 @@ import { Menu, Search, UserCircle } from "lucide-react";
 interface TopbarProps {
   onOpenSidebar: () => void;
   roleName: string;
+  email: string;
 }
 
-export function Topbar({ onOpenSidebar, roleName }: TopbarProps) {
+export function Topbar({ onOpenSidebar, roleName, email }: TopbarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 md:px-6 shadow-sm">
       <div className="flex items-center gap-4">
@@ -39,7 +40,7 @@ export function Topbar({ onOpenSidebar, roleName }: TopbarProps) {
         <button className="flex items-center gap-2 rounded-full p-1 hover:bg-[#F8FAFC] transition-colors focus:outline-none">
           <UserCircle className="h-8 w-8 text-[#94A3B8]" />
           <div className="hidden sm:flex flex-col items-start mr-2">
-            <span className="text-sm font-medium text-[#0F172A] leading-tight">Pengguna</span>
+            <span className="max-w-40 truncate text-sm font-medium text-[#0F172A] leading-tight">{email}</span>
             <span className="text-xs text-[#475569] capitalize leading-tight">{roleName.replace("-", " ")}</span>
           </div>
         </button>
@@ -47,4 +48,3 @@ export function Topbar({ onOpenSidebar, roleName }: TopbarProps) {
     </header>
   );
 }
-

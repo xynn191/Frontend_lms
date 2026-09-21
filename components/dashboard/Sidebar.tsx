@@ -95,6 +95,7 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
         <div className="border-t border-[#E2E8F0] p-4">
           <Link
             href="/"
+            onClick={() => localStorage.removeItem("auth_token")}
             className="group flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
           >
             <LogOut className="h-5 w-5 text-red-500 group-hover:text-red-600" />
@@ -105,4 +106,3 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
     </>
   );
 }
-

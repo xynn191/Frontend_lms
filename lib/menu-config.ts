@@ -12,8 +12,9 @@ import {
   BookMarked,
   type LucideIcon,
 } from "lucide-react";
+import type { Role } from "@/lib/auth";
 
-export type Role = "admin" | "guru" | "siswa" | "kurikulum" | "kepala_sekolah";
+export type { Role } from "@/lib/auth";
 
 export interface MenuItem {
   title: string;

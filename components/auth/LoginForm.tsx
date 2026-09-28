@@ -3,23 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, Lock, Loader2, ArrowRight } from "lucide-react";
-
-type LoginResponse = {
-  data: {
-    token: string;
-    user: {
-      role: string;
-    };
-  };
-};
-
-const dashboardByRole: Record<string, string> = {
-  admin: "/dashboard/admin",
-  guru: "/dashboard/guru",
-  siswa: "/dashboard/siswa",
-  kurikulum: "/dashboard/kurikulum",
-  kepala_sekolah: "/dashboard/kepala-sekolah",
-};
+import { dashboardByRole, isRole, type LoginResponse } from "@/lib/auth";
 
 export function LoginForm() {
   const router = useRouter();
@@ -36,7 +20,12 @@ export function LoginForm() {
     const password = formData.get("password") as string;
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+      if (!apiUrl) {
+        throw new Error("NEXT_PUBLIC_API_URL belum dikonfigurasi.");
+      }
+
+      const response = await fetch(`${apiUrl}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -47,13 +36,12 @@ export function LoginForm() {
         throw new Error(payload.error ?? "Login gagal. Silakan coba lagi.");
       }
 
-      const destination = dashboardByRole[payload.data.user.role];
-      if (!destination) {
+      if (!payload.data?.token || !isRole(payload.data.user?.role)) {
         throw new Error("Role pengguna tidak dikenali.");
       }
 
       localStorage.setItem("auth_token", payload.data.token);
-      router.replace(destination);
+      router.replace(dashboardByRole[payload.data.user.role]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan saat login.");
     } finally {

@@ -58,8 +58,8 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
                         href={item.href}
                         onClick={onClose}
                         className={`group flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium transition-all ${isActive
-                            ? "bg-[#EEF4FF] text-[#004CCD]"
-                            : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                          ? "bg-[#EEF4FF] text-[#004CCD]"
+                          : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
                           }`}
                       >
                         <Icon className={`h-5 w-5 ${isActive ? "text-[#004CCD]" : "text-[#94A3B8] group-hover:text-[#475569] transition-colors"}`} />
@@ -79,8 +79,8 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
                   href={`/dashboard/${role.replace("_", "-")}/notifikasi`}
                   onClick={onClose}
                   className={`group flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium transition-all ${pathname.includes("/notifikasi")
-                      ? "bg-[#EEF4FF] text-[#004CCD]"
-                      : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                    ? "bg-[#EEF4FF] text-[#004CCD]"
+                    : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
                     }`}
                 >
                   <Bell className="h-5 w-5 text-[#94A3B8] group-hover:text-[#475569] transition-colors" />
@@ -94,7 +94,7 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
         {/* Bottom Logout */}
         <div className="border-t border-[#E2E8F0] p-4">
           <Link
-            href="/"
+            href="/login"
             onClick={() => localStorage.removeItem("auth_token")}
             className="group flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
           >

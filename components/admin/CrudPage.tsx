@@ -1,8 +1,9 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
-import { AlertCircle, Edit3, Loader2, Plus, RefreshCw, Trash2, X } from "lucide-react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
+import { AlertCircle, Edit3, FileSpreadsheet, Loader2, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { apiRequest, ApiResponse } from "@/lib/api";
+import * as XLSX from "xlsx";
 
 type RecordItem = Record<string, unknown>;
 
@@ -48,6 +49,7 @@ export function CrudPage({ title, description, singular, endpoint, getById = fal
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState<RecordItem | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -143,6 +145,43 @@ export function CrudPage({ title, description, singular, endpoint, getById = fal
     }
   };
 
+  const importExcel = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setIsImporting(true);
+    setError("");
+    setNotice("");
+    try {
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      if (!sheet) throw new Error("Sheet Excel tidak ditemukan.");
+      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
+      if (!rows.length) throw new Error("File Excel tidak memiliki data.");
+      const allowed = new Set(fields.map((field) => field.name));
+      let imported = 0;
+      for (const [index, row] of rows.entries()) {
+        const payload: Record<string, unknown> = {};
+        for (const field of fields) {
+          if (field.createOnly === false || !allowed.has(field.name)) continue;
+          const raw = row[field.name] ?? row[field.label];
+          if (field.omitIfEmpty && (raw === undefined || raw === "")) continue;
+          payload[field.name] = field.valueType === "number" ? Number(raw) : String(raw ?? "");
+        }
+        await apiRequest(`${endpoint}`, { method: "POST", body: JSON.stringify(payload) }).catch((err) => {
+          throw new Error(`Baris ${index + 2}: ${err instanceof Error ? err.message : "data tidak valid"}`);
+        });
+        imported += 1;
+      }
+      setNotice(`${imported} ${singular.toLowerCase()} berhasil diimpor dari Excel.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "File Excel gagal diimpor.");
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   const formFields = fields.filter((field) => !editing || !field.createOnly);
 
   return (
@@ -152,10 +191,17 @@ export function CrudPage({ title, description, singular, endpoint, getById = fal
           <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">{title}</h2>
           <p className="mt-1 text-sm text-[#475569]">{description}</p>
         </div>
-        <button onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#004CCD] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#003AA3]">
-          <Plus className="h-4 w-4" /> Tambah {singular}
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#004CCD] px-4 py-2.5 text-sm font-semibold text-[#004CCD] hover:bg-[#EEF4FF] ${isImporting ? "pointer-events-none opacity-60" : ""}`}>
+            {isImporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
+            {isImporting ? "Mengimpor..." : "Import Excel"}
+            <input type="file" accept=".xlsx,.xls" className="sr-only" onChange={(event) => void importExcel(event)} disabled={isImporting} />
+          </label>
+          <button onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#004CCD] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#003AA3]"><Plus className="h-4 w-4" /> Tambah {singular}</button>
+        </div>
       </div>
+
+      <p className="text-xs text-[#64748B]">Kolom Excel harus memakai nama field API: {fields.map((field) => field.name).join(", ")}.</p>
 
       {error && <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"><AlertCircle className="h-5 w-5 shrink-0" />{error}</div>}
       {notice && <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">{notice}</div>}

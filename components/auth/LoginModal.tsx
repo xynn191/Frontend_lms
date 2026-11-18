@@ -55,7 +55,7 @@ export function LoginModal() {
           <Link
             href="/login"
             onClick={closeModal}
-            className="inline-flex items-center text-sm font-medium text-[#475569] hover:text-[#004CCD]"
+            className="inline-flex items-center text-sm font-medium text-[#475569] hover:text-[#006ADB]"
           >
             Buka di halaman penuh
             <ExternalLink className="ml-1.5 h-4 w-4" />

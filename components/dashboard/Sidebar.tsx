@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { getMenusByRole, Role } from "@/lib/menu-config";
 import { LogOut, Bell } from "lucide-react";
@@ -27,24 +28,22 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 flex flex-col border-r border-[#E2E8F0] bg-white transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#00274F] bg-[#00264F] transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
           }`}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center px-6 border-b border-[#E2E8F0]">
-          <Link href={`/dashboard/${role.replace("_", "-")}`} className="flex items-center gap-2" onClick={onClose}>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#004CCD] text-white font-bold">
-              E
-            </div>
-            <span className="text-xl font-bold tracking-tight text-[#0F172A]">EduLMS</span>
+        <div className="flex h-16 items-center border-b border-[#00274F] px-6">
+          <Link href={`/dashboard/${role.replace("_", "-")}`} className="brand-container" onClick={onClose}>
+            <Image src="/logo.png" alt="Veyora Logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" priority />
+            <span className="brand-text text-white">Veyora</span>
           </Link>
         </div>
 
         {/* Scrollable Navigation */}
-        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-6">
+        <div className="custom-scrollbar flex-1 space-y-6 overflow-y-auto px-4 py-6">
           {menuGroups.map((group, idx) => (
             <div key={idx}>
-              <h3 className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+              <h3 className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 {group.groupName}
               </h3>
               <ul className="space-y-1">
@@ -58,11 +57,11 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
                         href={item.href}
                         onClick={onClose}
                         className={`group flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium transition-all ${isActive
-                          ? "bg-[#EEF4FF] text-[#004CCD]"
-                          : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                          ? "bg-[#006ADB] text-white font-semibold shadow-sm"
+                          : "text-slate-300 hover:bg-[#00274F] hover:text-white"
                           }`}
                       >
-                        <Icon className={`h-5 w-5 ${isActive ? "text-[#004CCD]" : "text-[#94A3B8] group-hover:text-[#475569] transition-colors"}`} />
+                        <Icon className={`h-5 w-5 ${isActive ? "text-white" : "text-slate-400 group-hover:text-white transition-colors"}`} />
                         {item.title}
                       </Link>
                     </li>
@@ -79,11 +78,11 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
                   href={`/dashboard/${role.replace("_", "-")}/notifikasi`}
                   onClick={onClose}
                   className={`group flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium transition-all ${pathname.includes("/notifikasi")
-                    ? "bg-[#EEF4FF] text-[#004CCD]"
-                    : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                    ? "bg-[#006ADB] text-white font-semibold shadow-sm"
+                    : "text-slate-300 hover:bg-[#00274F] hover:text-white"
                     }`}
                 >
-                  <Bell className="h-5 w-5 text-[#94A3B8] group-hover:text-[#475569] transition-colors" />
+                  <Bell className={`h-5 w-5 transition-colors ${pathname.includes("/notifikasi") ? "text-white" : "text-slate-400 group-hover:text-white"}`} />
                   Notifikasi
                 </Link>
               </li>
@@ -92,13 +91,13 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Bottom Logout */}
-        <div className="border-t border-[#E2E8F0] p-4">
+        <div className="border-t border-[#00274F] p-4">
           <Link
             href="/"
             onClick={() => localStorage.removeItem("auth_token")}
-            className="group flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+            className="group flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-[#00274F] hover:text-white"
           >
-            <LogOut className="h-5 w-5 text-red-500 group-hover:text-red-600" />
+            <LogOut className="h-5 w-5 text-slate-400 group-hover:text-white" />
             Logout
           </Link>
         </div>

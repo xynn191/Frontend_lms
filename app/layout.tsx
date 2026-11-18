@@ -8,8 +8,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "EduLMS - Sistem Manajemen Pembelajaran Terpadu",
+  title: {
+    default: "Veyora - Sistem Manajemen Pembelajaran Terpadu",
+    template: "%s | Veyora",
+  },
   description: "Platform Learning Management System (LMS) modern untuk sekolah.",
+  icons: { icon: "/logo.png", apple: "/logo.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

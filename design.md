@@ -1,8 +1,11 @@
-# EduLMS Frontend Design Document
+# Veyora Frontend Design System
 
 ## Konsep UI/UX
 - **Sistem Grid & Layout**: Menggunakan Tailwind CSS dengan pendekatan Desktop-first (1440px), namun fully responsive (siap untuk tablet dan mobile).
-- **Warna Utama**: `#004CCD` (Royal Blue)
+- **Deep Navy**: `#00264F` — sidebar, kartu metrik navy, dan identitas brand.
+- **Vibrant Cobalt**: `#006ADB` — CTA, menu aktif, fokus input, dan kartu metrik utama.
+- **Midnight Shade**: `#00274F` — hover/border kontras pada sidebar.
+- **Soft Blue Tint**: `#EBF3FC` — badge, state lembut, dan aksen tabel.
 - **Warna Teks**:
   - Primary: `#0F172A` (Slate 900)
   - Secondary: `#475569` (Slate 600)
@@ -12,9 +15,15 @@
   - Border: `#E2E8F0` (Slate 200)
 
 ## Komponen Utama
-- `Sidebar.tsx`: Menangani navigasi dinamis berdasarkan role (Admin, Guru, Siswa, Kurikulum, Kepsek). Dikonfigurasi melalui `lib/menu-config.ts`.
+- `Sidebar.tsx`: Navigasi dinamis seluruh role dengan Dark Navy Sidebar, logo Veyora, teks putih, dan state aktif Cobalt. Dikonfigurasi melalui `lib/menu-config.ts`.
 - `Topbar.tsx`: Menampilkan informasi user aktif dan tombol aksi cepat.
 - `LoginForm.tsx`: Menangani autentikasi, mengumpulkan kredensial, dan meneruskannya ke state/API, lalu me-redirect user berdasarkan rolenya.
+
+## Utility Global
+- Layout: `.page-container`, `.page-header`, `.card-padding`.
+- Typography: `.heading-display`, `.page-title`, `.section-title`, `.card-title`, `.page-description`.
+- Surface: `.card`, `.card-interactive`, `.card-highlight-blue`, `.card-highlight-navy`.
+- Controls: `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-outline`, `.input-field`, dan keluarga `.badge-*`.
 
 ## Struktur Halaman Role
 ### 1. Role Admin

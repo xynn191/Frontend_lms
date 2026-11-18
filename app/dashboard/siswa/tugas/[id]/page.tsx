@@ -8,14 +8,14 @@ export default function DetailTugasPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto">
-      <Link href="/dashboard/siswa/tugas" className="inline-flex items-center text-sm font-medium text-[#475569] hover:text-[#004CCD]">
+      <Link href="/dashboard/siswa/tugas" className="inline-flex items-center text-sm font-medium text-[#475569] hover:text-[#006ADB]">
         <ArrowLeft className="mr-2 h-4 w-4" /> Kembali ke Daftar Tugas
       </Link>
 
       <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm overflow-hidden">
         <div className="border-b border-[#E2E8F0] p-6 sm:p-8">
           <div className="flex justify-between items-start mb-4">
-            <span className="bg-[#EEF4FF] text-[#004CCD] px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider inline-block">Pemrograman Web</span>
+            <span className="bg-[#EBF3FC] text-[#006ADB] px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider inline-block">Pemrograman Web</span>
             {submitted ? (
               <span className="flex items-center bg-green-100 text-green-700 px-3 py-1.5 rounded-full text-xs font-semibold">
                 <CheckCircle className="h-3.5 w-3.5 mr-1" /> Sudah Dikumpulkan
@@ -53,7 +53,7 @@ export default function DetailTugasPage() {
                 <div className="flex justify-center mb-3"><CheckCircle className="h-12 w-12 text-green-500" /></div>
                 <h4 className="text-green-800 font-semibold text-lg">Tugas Berhasil Dikumpulkan!</h4>
                 <p className="text-green-600 text-sm mt-1">Anda sudah mensubmit Github Link pada 15 Okt 2026, 14:30.</p>
-                <button onClick={() => setSubmitted(false)} className="mt-4 text-sm text-[#004CCD] hover:underline font-medium">Batalkan / Ubah Pengumpulan</button>
+                <button onClick={() => setSubmitted(false)} className="mt-4 text-sm text-[#006ADB] hover:underline font-medium">Batalkan / Ubah Pengumpulan</button>
              </div>
           ) : (
             <div className="space-y-4">
@@ -74,11 +74,11 @@ export default function DetailTugasPage() {
                   <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[#94A3B8]">
                     <LinkIcon className="h-4 w-4" />
                   </div>
-                  <input type="url" placeholder="Masukkan URL / Link tugas Anda di sini (Google Drive, Github, dll)" className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2.5 text-[#0F172A] focus:border-[#004CCD] focus:outline-none focus:ring-1 focus:ring-[#004CCD] sm:text-sm bg-white" />
+                  <input type="url" placeholder="Masukkan URL / Link tugas Anda di sini (Google Drive, Github, dll)" className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2.5 text-[#0F172A] focus:border-[#006ADB] focus:outline-none focus:ring-1 focus:ring-[#006ADB] sm:text-sm bg-white" />
                 </div>
               </div>
 
-              <button onClick={() => setSubmitted(true)} className="w-full bg-[#004CCD] text-white py-3 rounded-lg font-medium hover:bg-[#003AA3] transition-colors shadow-sm mt-4">
+              <button onClick={() => setSubmitted(true)} className="w-full bg-[#006ADB] text-white py-3 rounded-lg font-medium hover:bg-[#0058B6] transition-colors shadow-sm mt-4">
                 Kumpulkan Jawaban
               </button>
             </div>

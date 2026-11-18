@@ -1,5 +1,10 @@
 # EduLMS Frontend Project Tracker & Context
 
+## [SELESAI] Design System Veyora
+- [x] Global design tokens untuk Navy `#00264F`, Cobalt `#006ADB`, Midnight `#00274F`, dan Soft Blue `#EBF3FC`.
+- [x] Sidebar dashboard seluruh role menggunakan Dark Navy, logo Veyora, dan menu aktif Cobalt.
+- [x] Metadata, favicon, landing, dan login distandarkan ke brand Veyora.
+
 ## Konteks Proyek
 EduLMS adalah Learning Management System untuk sekolah berbasis Role-Based Access Control.
 Frontend dibangun menggunakan **Next.js 15 (App Router)**, React, TypeScript, Tailwind CSS, dan Lucide Icons.

@@ -23,7 +23,7 @@ export default function KerjakanAssessmentPage() {
           </div>
           <h2 className="text-2xl font-bold text-[#0F172A] mb-2">Ujian Selesai!</h2>
           <p className="text-[#475569] mb-8">Terima kasih, jawaban Anda telah tersimpan otomatis di dalam sistem.</p>
-          <Link href="/dashboard/siswa/assessment" className="bg-[#004CCD] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#003AA3] transition-colors">
+          <Link href="/dashboard/siswa/assessment" className="bg-[#006ADB] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#0058B6] transition-colors">
             Kembali ke Daftar Ujian
           </Link>
         </div>
@@ -62,7 +62,7 @@ export default function KerjakanAssessmentPage() {
                 <button 
                   key={i} 
                   onClick={() => handleSelect(opt)}
-                  className={`w-full text-left p-4 rounded-lg border-2 transition-all ${selectedAnswers[currentNumber] === opt ? 'border-[#004CCD] bg-[#EEF4FF] text-[#004CCD] font-medium' : 'border-[#E2E8F0] hover:border-gray-300 text-[#475569]'}`}
+                  className={`w-full text-left p-4 rounded-lg border-2 transition-all ${selectedAnswers[currentNumber] === opt ? 'border-[#006ADB] bg-[#EBF3FC] text-[#006ADB] font-medium' : 'border-[#E2E8F0] hover:border-gray-300 text-[#475569]'}`}
                 >
                   <span className="inline-block w-6 font-bold mr-2">{String.fromCharCode(65 + i)}.</span> {opt}
                 </button>
@@ -81,7 +81,7 @@ export default function KerjakanAssessmentPage() {
             {currentNumber < questions.length ? (
               <button 
                 onClick={() => setCurrentNumber(c => c + 1)}
-                className="px-5 py-2 rounded-lg font-medium bg-[#004CCD] text-white hover:bg-[#003AA3]"
+                className="px-5 py-2 rounded-lg font-medium bg-[#006ADB] text-white hover:bg-[#0058B6]"
               >
                 Selanjutnya
               </button>
@@ -99,13 +99,13 @@ export default function KerjakanAssessmentPage() {
 
       <div className="lg:col-span-1">
         <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-6 sticky top-6">
-          <h3 className="font-semibold text-[#0F172A] mb-4 flex items-center"><AlertCircle className="h-4 w-4 mr-2 text-[#004CCD]" /> Navigasi Soal</h3>
+          <h3 className="font-semibold text-[#0F172A] mb-4 flex items-center"><AlertCircle className="h-4 w-4 mr-2 text-[#006ADB]" /> Navigasi Soal</h3>
           <div className="grid grid-cols-5 gap-2">
             {questions.map((q) => (
               <button
                 key={q.id}
                 onClick={() => setCurrentNumber(q.id)}
-                className={`w-10 h-10 flex items-center justify-center rounded font-medium border text-sm transition-colors ${currentNumber === q.id ? 'ring-2 ring-[#004CCD] ring-offset-2 border-[#004CCD] bg-[#004CCD] text-white' : selectedAnswers[q.id] ? 'bg-[#EEF4FF] border-[#004CCD] text-[#004CCD]' : 'border-[#E2E8F0] text-[#475569] hover:bg-gray-50'}`}
+                className={`w-10 h-10 flex items-center justify-center rounded font-medium border text-sm transition-colors ${currentNumber === q.id ? 'ring-2 ring-[#006ADB] ring-offset-2 border-[#006ADB] bg-[#006ADB] text-white' : selectedAnswers[q.id] ? 'bg-[#EBF3FC] border-[#006ADB] text-[#006ADB]' : 'border-[#E2E8F0] text-[#475569] hover:bg-gray-50'}`}
               >
                 {q.id}
               </button>

@@ -41,7 +41,7 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
   }, [role, router]);
 
   if (!role || authorizedRole !== role) {
-    return <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]"><div className="h-8 w-8 animate-spin rounded-full border-4 border-[#004CCD] border-t-transparent" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]"><div className="h-8 w-8 animate-spin rounded-full border-4 border-[#006ADB] border-t-transparent" /></div>;
   }
 
   return (

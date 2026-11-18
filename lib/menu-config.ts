@@ -40,6 +40,7 @@ export const adminMenus: MenuGroup[] = [
       { title: "Jurusan", href: "/dashboard/admin/jurusan", icon: School },
       { title: "Kelas", href: "/dashboard/admin/kelas", icon: Library },
       { title: "Mata Pelajaran", href: "/dashboard/admin/mapel", icon: BookMarked },
+      { title: "Penugasan Guru", href: "/dashboard/admin/penugasan", icon: GraduationCap },
     ],
   },
   {
@@ -61,10 +62,19 @@ export const guruMenus: MenuGroup[] = [
     ],
   },
   {
-    groupName: "AKADEMIK",
+    groupName: "AKADEMIK & KELAS",
     items: [
       { title: "Kelas Saya", href: "/dashboard/guru/kelas", icon: Library },
       { title: "Mata Pelajaran Saya", href: "/dashboard/guru/mapel", icon: BookOpen },
+    ],
+  },
+  {
+    groupName: "OPERASIONAL PEMBELAJARAN",
+    items: [
+      { title: "Materi", href: "/dashboard/guru/materi", icon: BookOpen },
+      { title: "Tugas & Penilaian", href: "/dashboard/guru/tugas", icon: ClipboardList },
+      { title: "Assessment", href: "/dashboard/guru/assessment", icon: FileText },
+      { title: "Nilai Siswa", href: "/dashboard/guru/nilai", icon: LineChart },
     ],
   }
 ];

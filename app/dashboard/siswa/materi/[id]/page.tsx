@@ -4,13 +4,13 @@ import Link from "next/link";
 export default function DetailMateriPage() {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto">
-      <Link href="/dashboard/siswa/materi" className="inline-flex items-center text-sm font-medium text-[#475569] hover:text-[#004CCD]">
+      <Link href="/dashboard/siswa/materi" className="inline-flex items-center text-sm font-medium text-[#475569] hover:text-[#006ADB]">
         <ArrowLeft className="mr-2 h-4 w-4" /> Kembali ke Daftar Materi
       </Link>
 
       <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm overflow-hidden">
         <div className="border-b border-[#E2E8F0] p-6 sm:p-8">
-          <span className="bg-[#EEF4FF] text-[#004CCD] px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-4 inline-block">
+          <span className="bg-[#EBF3FC] text-[#006ADB] px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-4 inline-block">
             Pemrograman Web
           </span>
           <h1 className="text-3xl font-bold text-[#0F172A] mb-4">Pengenalan React Hooks</h1>
@@ -37,7 +37,7 @@ export default function DetailMateriPage() {
                   <p className="text-xs text-[#94A3B8]">2.4 MB</p>
                 </div>
               </div>
-              <button className="flex items-center text-sm font-medium text-[#004CCD] hover:text-[#003AA3] bg-[#EEF4FF] px-3 py-1.5 rounded-md transition-colors">
+              <button className="flex items-center text-sm font-medium text-[#006ADB] hover:text-[#0058B6] bg-[#EBF3FC] px-3 py-1.5 rounded-md transition-colors">
                 <Download className="h-4 w-4 mr-1.5" /> Unduh
               </button>
             </div>

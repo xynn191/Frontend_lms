@@ -47,10 +47,10 @@ export function FeaturesSection() {
       <div className="container mx-auto max-w-7xl px-4 md:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
-            Solusi Spesifik untuk <span className="text-[#004CCD]">Setiap Peran</span>
+            Solusi Spesifik untuk <span className="text-[#006ADB]">Setiap Peran</span>
           </h2>
           <p className="mt-4 text-lg text-[#475569]">
-            EduLMS menggunakan Role-Based Access Control (RBAC) yang memastikan setiap pengguna hanya melihat fitur yang relevan dengan tugasnya.
+            Veyora menggunakan Role-Based Access Control (RBAC) yang memastikan setiap pengguna hanya melihat fitur yang relevan dengan tugasnya.
           </p>
         </div>
 
@@ -64,8 +64,8 @@ export function FeaturesSection() {
                 key={role.id}
                 onClick={() => setActiveRole(role.id)}
                 className={`flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all ${isActive
-                    ? "bg-[#004CCD] text-white shadow-md"
-                    : "bg-[#F8FAFC] text-[#475569] hover:bg-[#EEF4FF] hover:text-[#004CCD]"
+                    ? "bg-[#006ADB] text-white shadow-md"
+                    : "bg-[#F8FAFC] text-[#475569] hover:bg-[#EBF3FC] hover:text-[#006ADB]"
                   }`}
               >
                 <Icon className="h-5 w-5" />
@@ -79,9 +79,9 @@ export function FeaturesSection() {
         <div className="grid md:grid-cols-3 gap-8">
           {features[activeRole as keyof typeof features].map((feature, idx) => (
             <div key={idx} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-8 transition-shadow hover:shadow-lg">
-              <div className="h-12 w-12 rounded-lg bg-[#EEF4FF] text-[#004CCD] flex items-center justify-center mb-6">
-                <div className="h-6 w-6 rounded-full bg-[#004CCD]/20 flex items-center justify-center">
-                  <div className="h-2 w-2 rounded-full bg-[#004CCD]"></div>
+              <div className="h-12 w-12 rounded-lg bg-[#EBF3FC] text-[#006ADB] flex items-center justify-center mb-6">
+                <div className="h-6 w-6 rounded-full bg-[#006ADB]/20 flex items-center justify-center">
+                  <div className="h-2 w-2 rounded-full bg-[#006ADB]"></div>
                 </div>
               </div>
               <h3 className="text-xl font-semibold text-[#0F172A] mb-3">{feature.title}</h3>

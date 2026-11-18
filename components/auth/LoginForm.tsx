@@ -54,7 +54,7 @@ export function LoginForm() {
       <div className="mb-8 text-center">
         <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">Selamat Datang Kembali</h2>
         <p className="mt-2 text-sm text-[#475569]">
-          Masukkan email dan password Anda untuk masuk ke sistem EduLMS.
+          Masukkan email dan password Anda untuk masuk ke sistem Veyora.
         </p>
       </div>
 
@@ -79,7 +79,7 @@ export function LoginForm() {
               type="email"
               required
               placeholder="nama@sekolah.edu"
-              className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2.5 text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#004CCD] focus:outline-none focus:ring-1 focus:ring-[#004CCD] sm:text-sm bg-white"
+              className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2.5 text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#006ADB] focus:outline-none focus:ring-1 focus:ring-[#006ADB] sm:text-sm bg-white"
             />
           </div>
         </div>
@@ -89,7 +89,7 @@ export function LoginForm() {
             <label className="text-sm font-medium text-[#0F172A]" htmlFor="password">
               Password
             </label>
-            <a href="#" className="text-sm font-medium text-[#004CCD] hover:text-[#003AA3]">
+            <a href="#" className="text-sm font-medium text-[#006ADB] hover:text-[#0058B6]">
               Lupa password?
             </a>
           </div>
@@ -103,7 +103,7 @@ export function LoginForm() {
               type="password"
               required
               placeholder="••••••••"
-              className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2.5 text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#004CCD] focus:outline-none focus:ring-1 focus:ring-[#004CCD] sm:text-sm bg-white"
+              className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2.5 text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#006ADB] focus:outline-none focus:ring-1 focus:ring-[#006ADB] sm:text-sm bg-white"
             />
           </div>
         </div>
@@ -111,7 +111,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="flex w-full justify-center items-center rounded-md bg-[#004CCD] px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-[#003AA3] focus:outline-none focus:ring-2 focus:ring-[#004CCD] focus:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed transition-colors"
+          className="btn btn-primary flex w-full py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#006ADB] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isLoading ? (
             <Loader2 className="h-5 w-5 animate-spin" />

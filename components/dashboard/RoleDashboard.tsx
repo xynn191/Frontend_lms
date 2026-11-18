@@ -58,7 +58,7 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
           const Icon = card.icon;
           return (
             <div key={card.label} className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#004CCD]"><Icon className="h-5 w-5" /></div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#EBF3FC] text-[#006ADB]"><Icon className="h-5 w-5" /></div>
               <h3 className="mt-4 font-semibold text-[#0F172A]">{card.label}</h3>
               <p className="mt-1 text-sm text-[#64748B]">{card.detail}</p>
             </div>

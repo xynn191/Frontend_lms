@@ -6,8 +6,8 @@ import { ChevronDown } from "lucide-react";
 export function FaqSection() {
   const faqs = [
     {
-      q: "Siapa saja yang bisa mengakses EduLMS?",
-      a: "EduLMS memiliki 5 role utama: Admin (mengelola sistem), Guru (mengelola pembelajaran), Siswa (mengikuti pembelajaran), Kurikulum (monitoring akademik), dan Kepala Sekolah (monitoring eksekutif)."
+      q: "Siapa saja yang bisa mengakses Veyora?",
+      a: "Veyora memiliki 5 role utama: Admin (mengelola sistem), Guru (mengelola pembelajaran), Siswa (mengikuti pembelajaran), Kurikulum (monitoring akademik), dan Kepala Sekolah (monitoring eksekutif)."
     },
     {
       q: "Apakah siswa bisa melihat nilai akhir mereka sendiri?",
@@ -19,7 +19,7 @@ export function FaqSection() {
     },
     {
       q: "Apakah sistem ini ramah untuk perangkat mobile?",
-      a: "Ya! Walaupun EduLMS dirancang dengan pendekatan Desktop-First (1440px) untuk kenyamanan pengelolaan data yang kompleks, antarmukanya tetap responsif dan bisa diakses dengan baik melalui Tablet dan Mobile."
+      a: "Ya! Walaupun Veyora dirancang dengan pendekatan Desktop-First (1440px) untuk kenyamanan pengelolaan data yang kompleks, antarmukanya tetap responsif dan bisa diakses dengan baik melalui Tablet dan Mobile."
     }
   ];
 
@@ -33,7 +33,7 @@ export function FaqSection() {
             Pertanyaan Umum
           </h2>
           <p className="mt-4 text-lg text-[#475569]">
-            Pelajari lebih lanjut tentang cara kerja EduLMS.
+            Pelajari lebih lanjut tentang cara kerja Veyora.
           </p>
         </div>
 
@@ -43,16 +43,16 @@ export function FaqSection() {
             return (
               <div
                 key={idx}
-                className={`rounded-xl border transition-colors ${isOpen ? 'border-[#004CCD] bg-white shadow-md' : 'border-[#E2E8F0] bg-white'}`}
+                className={`rounded-xl border transition-colors ${isOpen ? 'border-[#006ADB] bg-white shadow-md' : 'border-[#E2E8F0] bg-white'}`}
               >
                 <button
                   className="flex w-full items-center justify-between px-6 py-5 text-left focus:outline-none"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
                 >
-                  <span className={`font-semibold text-lg ${isOpen ? 'text-[#004CCD]' : 'text-[#0F172A]'}`}>
+                  <span className={`font-semibold text-lg ${isOpen ? 'text-[#006ADB]' : 'text-[#0F172A]'}`}>
                     {faq.q}
                   </span>
-                  <ChevronDown className={`h-5 w-5 text-[#475569] transition-transform ${isOpen ? 'rotate-180 text-[#004CCD]' : ''}`} />
+                  <ChevronDown className={`h-5 w-5 text-[#475569] transition-transform ${isOpen ? 'rotate-180 text-[#006ADB]' : ''}`} />
                 </button>
                 {isOpen && (
                   <div className="px-6 pb-5 text-[#475569] leading-relaxed">

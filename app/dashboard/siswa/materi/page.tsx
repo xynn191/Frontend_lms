@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, Search, Download, AlertCircle, Calendar } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, Search, Download, AlertCircle, Calendar, Paperclip, Image as ImageIcon, ArrowRight } from "lucide-react";
 import { apiRequest, ApiResponse, fileUrl } from "@/lib/api";
+import { parseAttachments } from "@/lib/attachments";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 
@@ -123,19 +125,57 @@ export default function SiswaMateriPage() {
                 <p className="mt-4 line-clamp-3 text-xs text-[#334155]">{m.Content || "Tidak ada deskripsi teks."}</p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
-                {m.AttachmentURL ? (
-                  <a
-                    href={fileUrl(m.AttachmentURL)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center rounded-lg bg-[#FFF0F3] px-3 py-2 text-xs font-semibold text-[#982040] hover:bg-[#FCE7EC] transition-colors"
-                  >
-                    <Download className="mr-1.5 h-4 w-4" /> Unduh Lampiran File
-                  </a>
-                ) : (
-                  <span className="text-xs text-[#94A3B8]">Tidak ada lampiran file</span>
+              <div className="mt-5 pt-4 border-t border-[#E8E2E4] space-y-2.5">
+                {m.AttachmentURL ? (() => {
+                  const atts = parseAttachments(m.AttachmentURL);
+                  if (atts.length === 0) {
+                    return <span className="text-xs text-[#9C8E93]">Tidak ada lampiran file</span>;
+                  }
+                  return (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs font-semibold text-[#574A4F]">
+                        <span className="flex items-center gap-1.5">
+                          <Paperclip className="h-3.5 w-3.5 text-[#982040]" />
+                          <span>{atts.length} Lampiran</span>
+                        </span>
+                        {atts.some((a) => a.file_type === "image") && (
+                          <span className="badge badge-gold text-[10px] py-0 px-1.5">Ada Screenshot</span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {atts.map((att, aIdx) => (
+                          <a
+                            key={aIdx}
+                            href={fileUrl(att.url)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#260D14] hover:bg-[#FFF0F3] hover:text-[#982040] hover:border-[#982040] transition-colors truncate max-w-[190px]"
+                            title={att.filename}
+                          >
+                            {att.file_type === "image" ? (
+                              <ImageIcon className="h-3 w-3 text-[#A8791E] shrink-0" />
+                            ) : (
+                              <Download className="h-3 w-3 text-[#982040] shrink-0" />
+                            )}
+                            <span className="truncate">{att.filename}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })() : (
+                  <span className="text-xs text-[#9C8E93]">Tidak ada lampiran file</span>
                 )}
+
+                <div className="pt-1">
+                  <Link
+                    href={`/dashboard/siswa/materi/${m.ID}`}
+                    className="inline-flex items-center justify-center gap-1.5 w-full rounded-xl bg-white border border-[#CBD5E1] px-3 py-2 text-xs font-bold text-[#260D14] hover:bg-[#FFF0F3] hover:border-[#982040] hover:text-[#982040] transition-colors"
+                  >
+                    <span>Buka Rincian Materi</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

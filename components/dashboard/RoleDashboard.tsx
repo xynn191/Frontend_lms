@@ -271,8 +271,8 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E8E2E4] pb-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F3] px-3.5 py-1 text-xs font-semibold text-[#982040] mb-2 border border-rose-200/60 shadow-2xs">
-            <Sparkles className="h-3.5 w-3.5 text-[#E5B869]" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FDF8EE] via-white to-[#FFF0F3] px-3.5 py-1 text-xs font-bold text-[#A8791E] mb-2 border border-[#E5B869]/40 shadow-2xs">
+            <Sparkles className="h-3.5 w-3.5 text-[#C59B27]" />
             <span>{config.badge}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#260D14]">
@@ -282,8 +282,8 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="badge badge-navy text-xs">
-            <Calendar className="mr-1 h-3.5 w-3.5 text-[#982040]" />
+          <span className="badge badge-gold text-xs shadow-2xs">
+            <Calendar className="mr-1 h-3.5 w-3.5 text-[#C59B27]" />
             T.A 2026/2027 Ganjil
           </span>
         </div>
@@ -293,18 +293,32 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card, idx) => {
           const Icon = card.icon;
+          const isGold = (role === "kurikulum" && idx === 0) || (role === "kepala_sekolah" && idx === 2);
           return (
             <div
               key={idx}
-              className="card p-5 card-hover flex flex-col justify-between"
+              className={`card p-5 card-hover flex flex-col justify-between ${
+                isGold ? "card-gold relative overflow-hidden" : ""
+              }`}
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#9C8E93]">
-                    {card.label}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#9C8E93]">
+                      {card.label}
+                    </span>
+                    {isGold && (
+                      <span className="badge badge-gold text-[10px] py-0 px-1.5 font-bold">
+                        ★ Utama
+                      </span>
+                    )}
+                  </div>
                   <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${card.color} shadow-2xs`}
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                      isGold
+                        ? "text-[#A8791E] bg-[#FDF8EE] border border-[#E5B869]/40 shadow-2xs"
+                        : `${card.color} shadow-2xs`
+                    }`}
                   >
                     <Icon className="h-5 w-5" />
                   </div>

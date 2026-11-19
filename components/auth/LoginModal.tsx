@@ -44,7 +44,7 @@ export function LoginModal() {
       />
 
       {/* Modal Content */}
-      <div className="relative z-10 w-full max-w-md transform overflow-hidden rounded-3xl bg-white p-6 sm:p-8 shadow-2xl ring-1 ring-black/5 border border-[#E2E8F0] animate-fade-in">
+      <div className="relative z-10 w-full max-w-md transform overflow-hidden rounded-3xl bg-white p-6 sm:p-8 shadow-2xl ring-1 ring-[#E5B869]/25 border border-[#E8E2E4] animate-fade-in">
         <button
           type="button"
           onClick={closeModal}

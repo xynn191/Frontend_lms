@@ -42,6 +42,83 @@ Backend terhubung via REST API Golang di `http://localhost:8080/api`.
 
 ## Riwayat Pembuatan & Modul Selesai
 
+### [SELESAI] Fitur Edit Email pada CRUD User Admin (Siswa, Guru, Kurikulum, Kepsek)
+- [x] **Dukungan Edit Email di Form Modal (`components/admin/CrudPage.tsx`)**:
+  * Menambahkan utilitas `getNestedValue` untuk membaca dot-notation path (seperti `User.Email`) dari objek data profil pengguna saat modal edit dibuka.
+  * Form modal kini merender nilai default email lama secara presisi pada input email.
+  * Menambahkan `key={editing ? 'edit-' + editing.ID : 'create'}` pada elemen `<form>` agar state form bersih dan ter-reset sempurna saat berpindah antar data atau mode tambah.
+- [x] **Aktivasi Kolom Email pada Seluruh Halaman CRUD Pengguna**:
+  * `app/dashboard/admin/siswa/page.tsx`: Melepaskan flag `createOnly: true` pada field email sehingga dapat diubah saat modal edit dibuka.
+  * `app/dashboard/admin/guru/page.tsx`: Melepaskan flag `createOnly: true` pada field email.
+  * `app/dashboard/admin/kurikulum/page.tsx`: Melepaskan flag `createOnly: true` pada field email.
+  * `app/dashboard/admin/kepsek/page.tsx`: Melepaskan flag `createOnly: true` pada field email.
+- [x] **Verifikasi Kualitas**:
+  * `npx tsc --noEmit` &rarr; 0 error.
+  * `npm run lint` &rarr; 0 error / 0 warning.
+
+### [SELESAI] Penyempurnaan Template Excel & Impor Massal CRUD User (Siswa, Guru, Kurikulum, Kepsek)
+- [x] **Smart Header & Alias Matching (`components/admin/CrudPage.tsx`)**:
+  * Menambahkan kamus alias dan pencocokan case-insensitive/trimmed untuk semua kolom (e.g. `Kelas`, `class_id`, `Nama Lengkap`, `Jenis Kelamin`, `No HP`, dll.).
+- [x] **Resolusi Otomatis Kolom Kelas (`class_id`)**:
+  * Mendukung input berupa ID angka riil maupun **Nama Kelas teks** (e.g. *"X RPL 1"*, *"XII TKJ 2"*). Sistem otomatis memetakan nama kelas ke ID kelas yang sesuai dari daftar aktif sekolah.
+  * Menampilkan pesan ramah jika nama kelas tidak ditemukan beserta daftar nama kelas yang tersedia.
+- [x] **Resolusi Otomatis Gender & Nilai Default**:
+  * Menormalisasi variasi input: *"Laki-laki"*, *"Pria"*, *"L"* &rarr; `"L"`, serta *"Perempuan"*, *"Wanita"*, *"P"* &rarr; `"P"`.
+  * Auto-fill password default (`Veyora@123`) jika kolom password dikosongkan pada baris data Excel.
+- [x] **Template Excel Multi-Sheet yang Lebih Informatif**:
+  * Baris sampel otomatis menggunakan data ID kelas dan role yang benar-benar aktif di sistem.
+  * Menambahkan sheet kedua `"Referensi_Data"` yang memuat daftar ID & nama kelas aktif serta panduan kode gender.
+- [x] **Verifikasi Kualitas**:
+  * `npx tsc --noEmit` &rarr; 0 error.
+  * `npm run lint` &rarr; 0 error / 0 warning.
+
+### [SELESAI] Multi-File Attachment Materi (Screenshot & Paste) & Penjadwalan Assessment Fleksibel (H+1)
+- [x] **Multi-File Attachment & Paste Screenshot Materi Guru (`lib/attachments.ts` & `dashboard/guru/materi/page.tsx`)**:
+  * Shared parser & serializer `lib/attachments.ts` yang mendukung array JSON lampiran sekaligus backward-compatible 100% dengan single URL lawas.
+  * Dropzone interaktif dengan drag & drop dan dukungan paste clipboard gambar (`Ctrl+V` / `Cmd+V`) langsung ke form modal.
+  * Live thumbnail preview untuk gambar/screenshot dan dokumen dengan tombol hapus per-lampiran.
+  * Kartu materi di guru menampilkan badge lampiran terpasang dan preview file terlampir.
+- [x] **Galeri Lampiran & Pratinjau Screenshot Siswa (`dashboard/siswa/materi/page.tsx` & `[id]/page.tsx`)**:
+  * Daftar materi siswa menampilkan pill badge lampiran dengan akses cepat unduh.
+  * Halaman detail materi dinamis dengan inline image viewer screenshot (klik untuk memperbesar dalam lightbox) serta kartu unduh dokumen pendukung.
+- [x] **Default Jadwal Assessment H+1 (07:00 – 14:00 WIB)**:
+  * Pembuatan assessment baru otomatis mengisi `start_time` ke hari esok (H+1) pukul 07:00 dan `end_time` pukul 14:00.
+- [x] **Tombol Cepat "Atur / Perpanjang Jadwal" (`dashboard/guru/assessment/page.tsx`)**:
+  * Tombol aksi cepat beraksen Champagne Gold pada kartu assessment guru untuk membuka modal atur jadwal tanpa memuat form pembuat soal.
+  * Tombol pintas preset: `★ Besok (07:00 - 14:00)`, `+3 Hari (07:00 - 14:00)`, `Buka Sekarang`, dan `+2 Jam dari Selesai`.
+  * Integrasi ke endpoint backend `PATCH /api/teacher/assessments/:id/schedule`.
+- [x] **Proteksi Jadwal & Tampilan Countdown Siswa (`dashboard/siswa/assessment/page.tsx` & `[id]/page.tsx`)**:
+  * Kartu ujian siswa menampilkan badge `★ Terjadwal` dan tombol terkunci berikon `Lock` saat `now < start`.
+  * Halaman ujian `/dashboard/siswa/assessment/[id]` menampilkan layar kunci ramah jika ujian belum tiba waktunya beserta tanggal dan jam mulai.
+- [x] **Verifikasi Kualitas**:
+  * `npx tsc --noEmit` &rarr; 0 error.
+  * `npm run lint` &rarr; 0 error / 0 warning.
+
+### [SELESAI] Implementasi Formula Warna 60 - 25 - 15 (Golden Harmony Architecture)
+- [x] **Dokumentasi Desain & Standarisasi Rasio (`DESIGN.md` & `globals.css`)**:
+  * Standarisasi rasio warna seimbang: **60% Dominan** (Kanvas `#FAF7F8`/`#FFFFFF`, teks utama `#260D14`), **25% Struktural** (Crimson Wine `#982040` untuk navigasi, tombol primer, dan kartu standar), dan **15% Luxury Accent** (Champagne Gold `#E5B869`, `#C59B27`, `#FDF8EE`, `#A8791E`).
+  * Tokens & Utility classes di `globals.css`: `.badge-gold`, `.card-gold`, `.ring-gold`, dan `.text-gold-gradient`.
+- [x] **Featured Stat Card (1 Kartu Unggulan per Dashboard)**:
+  * **Admin (`/dashboard/admin`)**: Kartu "Total Siswa" menggunakan `.card-gold` dengan badge `★ Utama` dan wadah ikon emas hangat.
+  * **Guru (`/dashboard/guru`)**: Kartu "Kelas Diampu" menggunakan `.card-gold` dengan badge `★ Utama`.
+  * **Siswa (`/dashboard/siswa`)**: Kartu "Target Belajar" berformat `.card-gold` dengan ikon `Award` emas.
+  * **Kurikulum (`/dashboard/kurikulum`)**: Kartu "Keterisian Silabus" (88% Siap) menggunakan `.card-gold` dengan badge `★ Utama`.
+  * **Kepala Sekolah (`/dashboard/kepala-sekolah`)**: Kartu "Capaian Rerata Sekolah" (84.5 / 100) menggunakan `.card-gold` dengan badge `★ Utama`.
+- [x] **Meteran Capaian Akademik & Evaluasi ($\ge 85$)**:
+  * `dashboard/siswa/page.tsx`: Indikator progress bar mata pelajaran dengan nilai tuntas tinggi ($\ge 85$) bertransformasi ke gradasi emas-ke-wine (`from-[#E5B869] to-[#982040]`).
+  * `dashboard/guru/nilai/page.tsx`: Penanda lencana `★ Top` dan skor emas untuk siswa peraih peringkat atas.
+- [x] **Grafik Visualisasi Interaktif (`GuruWeeklyActivityChart.tsx`)**:
+  * Linear gradient Recharts area fill berevolusi: Sunrise Gold (`#E5B869`, 45% opacity) &rarr; Crimson Wine (`#982040`, 20% opacity) &rarr; Deep Wine Noir (`#260D14`, 0% opacity).
+  * Active dot interaktif berganti menjadi emas `#E5B869` dengan ring wine `#982040`.
+- [x] **Tabel Data Master Interaktif (`CrudPage.tsx`)**:
+  * Header tabel beraksen border bawah emas halus (`border-b-2 border-[#E5B869]/30`).
+  * Hover baris tabel interaktif: strip vertikal kiri emas (`border-l-4 border-l-[#E5B869]`) dengan background tint champagne lembut (`#FDF8EE]/60`).
+  * Pagination aktif disorot dengan ring emas halus (`ring-1 ring-[#E5B869]/60`).
+- [x] **Landing Page & Shell Navigasi Global**:
+  * Hero title gradasi teks mewah emas ke wine, badge *"Veyora 2.0 Gold Edition"*, dan card *"500+ Sekolah Terdaftar"*.
+  * Shell `Sidebar.tsx`: Badge `v2.0` emas di logo, indikator Tahun Ajaran aktif beraksen emas di footer sidebar.
+  * Shell `Topbar.tsx`: Search shortcut `⌘K` beraksen emas, avatar profil dengan ring emas, dan bintang emas khusus role eksekutif (Admin & Kepala Sekolah).
+
 ### [SELESAI] Veyora Wine Design System, Audit Visual & UX Fixes
 - [x] **Global Wine Design System Migration (`globals.css`)**:
   - Standarisasi 3 warna utama brand: `#260D14` (Deep Wine Noir), `#28191D` (Plum Bordeaux), dan `#982040` (Crimson Carmine).
@@ -66,6 +143,31 @@ Backend terhubung via REST API Golang di `http://localhost:8080/api`.
   - Menyelaraskan warna slice chart dari hijau/emas ke palet wine (`#982040`, `#260D14`, `#B0284D`, `#FFE4E8`).
 - [x] **Pembaruan Logo Veyora (`public/logo.png`)**:
   - Menghasilkan monogram "V" 512x512 RGBA dengan gradasi Crimson-Wine modern, menggantikan aset logo biru lama di Navbar, Sidebar, Login, dan Favicon.
+- [x] **Implementasi Champagne Gold Luxury Accent Sistemik (Landing Page & Seluruh Dashboard)**:
+  - **Standarisasi Tokens (`globals.css`)**:
+    * Menambahkan token `--gold` (`#E5B869`), `--gold-hover` (`#C59B27`), `--gold-soft` (`#FDF8EE`), `--gold-border` (`rgba(229, 184, 105, 0.4)`), dan `--gold-text` (`#A8791E`).
+    * Menyediakan utility classes: `.badge-gold`, `.card-gold`, `.ring-gold`, dan `.text-gold-gradient`.
+  - **Dokumentasi Desain (`DESIGN.md`)**:
+    * Memperbarui Bagian 3 COLOR SYSTEM dengan aturan baku **60-30-10 Rule** (maksimal 10% Champagne Gold untuk elemen prestisius, medali nilai, target terlampaui, dan otoritas eksekutif).
+  - **Landing Page & Login Page**:
+    * Hero pill badge *"Veyora 2.0 Gold Edition"* dengan border dan ring emas halus.
+    * Card *"500+ Sekolah Terdaftar"* dengan container emas hangat, ikon award champagne, dan badge "Top".
+    * Shimmer ring emas tipis pada tombol CTA utama (Navbar, Hero, dan CTA banner footer).
+    * Hover border emas elegan pada kartu fitur di `FeaturesSection.tsx`.
+    * Puncak bar chart aktivitas bulanan (Jun 98%) dengan golden cap highlight.
+    * Gradasi teks judul Hero pada kata *"Terpadu & Cerdas"* (`#C59B27` &rarr; `#982040` &rarr; `#260D14`).
+    * Panel branding kiri `/login`: Badge eksklusif *"★ 2.0 Gold Edition"* dan ring emas pada social proof card.
+    * Modal Login `?login=true`: Ring emas halus pada container modal dialog.
+  - **Shell Navigasi Global (`Sidebar.tsx` & `Topbar.tsx`)**:
+    * `Sidebar.tsx`: Badge versi `v2.0` emas di logo, indikator Tahun Ajaran aktif (`T.A 2026/2027`) beraksen emas di footer sidebar, dan strip indikator aktif emas pada menu yang dipilih.
+    * `Topbar.tsx`: Shortcut pencarian `⌘K` beraksen emas hangat, avatar profil dengan ring emas, serta penanda bintang emas khusus role eksekutif (Admin & Kepala Sekolah).
+  - **Dashboard Peran (Admin, Siswa, Guru, Kurikulum, Kepsek)**:
+    * `dashboard/admin/page.tsx`: Status pill *"Aktual Realtime"* menggunakan `.badge-gold` dengan ikon `Sparkles` emas, serta ring emas pada tombol *"Tambah Data Siswa"*.
+    * `dashboard/siswa/page.tsx`: Lencana pencapaian *"★ Target akademik terlampaui"* pada Donut Chart dalam format `.badge-gold`, dan kartu Target Belajar dengan wadah ikon `Award` emas hangat.
+    * `dashboard/guru/page.tsx`: Badge header *"Workspace Pendidik"* dengan gradasi emas lembut dan ring emas pada tombol aksi utama.
+    * `dashboard/guru/nilai/page.tsx`: Penanda bintang emas `★ Top` dan badge skor emas pada siswa peraih nilai tertinggi ($\ge 85$).
+    * `components/dashboard/RoleDashboard.tsx`: Lencana monitoring dan pill semester dalam format `.badge-gold`.
+    * `components/admin/CrudPage.tsx`: Ring emas halus pada tombol aksi utama pembuatan data master.
 
 ### [SELESAI] Modern UI & Visual Polish (Beautification)
 - [x] **Global CSS & Animasi**:

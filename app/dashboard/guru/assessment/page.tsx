@@ -64,6 +64,30 @@ type AssessmentSubmission = {
   SubmittedAt: string;
 };
 
+// Helper default jadwal H+1 (07:00 - 14:00 WIB)
+function getDefaultSchedule() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const year = tomorrow.getFullYear();
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+
+  const startTimeStr = `${year}-${month}-${day}T07:00`;
+  const endTimeStr = `${year}-${month}-${day}T14:00`;
+  return { startTimeStr, endTimeStr };
+}
+
+function formatDatetimeLocal(d: Date | string): string {
+  const date = typeof d === "string" ? new Date(d) : d;
+  if (isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
 export default function GuruAssessmentPage() {
   const searchParams = useSearchParams();
   const filterCsId = searchParams.get("class_subject_id");
@@ -85,6 +109,16 @@ export default function GuruAssessmentPage() {
   const [selectedAsmForResults, setSelectedAsmForResults] = useState<Assessment | null>(null);
   const [results, setResults] = useState<AssessmentSubmission[]>([]);
   const [isLoadingResults, setIsLoadingResults] = useState(false);
+
+  // Quick Schedule Modal State
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [selectedAsmForSchedule, setSelectedAsmForSchedule] = useState<Assessment | null>(null);
+  const [scheduleForm, setScheduleForm] = useState({
+    start_time: "",
+    end_time: "",
+    duration_minutes: 60,
+  });
+  const [isSavingSchedule, setIsSavingSchedule] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -150,12 +184,13 @@ export default function GuruAssessmentPage() {
 
   const openCreateModal = () => {
     setEditingAsm(null);
+    const { startTimeStr, endTimeStr } = getDefaultSchedule();
     setFormData({
       class_subject_id: filterCsId || (classSubjects[0] ? String(classSubjects[0].ID) : ""),
       title: "",
       description: "",
-      start_time: new Date().toISOString().slice(0, 16),
-      end_time: new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16),
+      start_time: startTimeStr,
+      end_time: endTimeStr,
       duration_minutes: 60,
       is_published: false,
       questions: [
@@ -175,6 +210,95 @@ export default function GuruAssessmentPage() {
     setIsModalOpen(true);
   };
 
+  const openScheduleModal = (a: Assessment) => {
+    setSelectedAsmForSchedule(a);
+    setScheduleForm({
+      start_time: formatDatetimeLocal(a.StartTime),
+      end_time: formatDatetimeLocal(a.EndTime),
+      duration_minutes: a.DurationMinutes || 60,
+    });
+    setIsScheduleModalOpen(true);
+  };
+
+  const handleApplyPreset = (type: "h1" | "h3" | "now" | "extend2h") => {
+    if (type === "h1") {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const y = tomorrow.getFullYear();
+      const m = String(tomorrow.getMonth() + 1).padStart(2, "0");
+      const d = String(tomorrow.getDate()).padStart(2, "0");
+      setScheduleForm((prev) => ({
+        ...prev,
+        start_time: `${y}-${m}-${d}T07:00`,
+        end_time: `${y}-${m}-${d}T14:00`,
+      }));
+    } else if (type === "h3") {
+      const in3Days = new Date();
+      in3Days.setDate(in3Days.getDate() + 3);
+      const y = in3Days.getFullYear();
+      const m = String(in3Days.getMonth() + 1).padStart(2, "0");
+      const d = String(in3Days.getDate()).padStart(2, "0");
+      setScheduleForm((prev) => ({
+        ...prev,
+        start_time: `${y}-${m}-${d}T07:00`,
+        end_time: `${y}-${m}-${d}T14:00`,
+      }));
+    } else if (type === "now") {
+      const now = new Date();
+      const end = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+      setScheduleForm((prev) => ({
+        ...prev,
+        start_time: formatDatetimeLocal(now),
+        end_time: formatDatetimeLocal(end),
+      }));
+    } else if (type === "extend2h") {
+      const currentEnd = scheduleForm.end_time ? new Date(scheduleForm.end_time) : new Date();
+      const newEnd = new Date(currentEnd.getTime() + 2 * 60 * 60 * 1000);
+      setScheduleForm((prev) => ({
+        ...prev,
+        end_time: formatDatetimeLocal(newEnd),
+      }));
+    }
+  };
+
+  const handleSaveSchedule = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!selectedAsmForSchedule) return;
+
+    const start = new Date(scheduleForm.start_time);
+    const end = new Date(scheduleForm.end_time);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      setError("Format tanggal dan jam tidak valid!");
+      return;
+    }
+
+    if (end <= start) {
+      setError("Waktu selesai ujian harus setelah waktu mulai!");
+      return;
+    }
+
+    setIsSavingSchedule(true);
+    setError("");
+    try {
+      await apiRequest(`/teacher/assessments/${selectedAsmForSchedule.ID}/schedule`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          start_time: start.toISOString(),
+          end_time: end.toISOString(),
+          duration_minutes: Number(scheduleForm.duration_minutes),
+        }),
+      });
+      setNotice(`Jadwal assessment "${selectedAsmForSchedule.Title}" berhasil diperbarui!`);
+      setIsScheduleModalOpen(false);
+      await refreshData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memperbarui jadwal.");
+    } finally {
+      setIsSavingSchedule(false);
+    }
+  };
+
   const openEditModal = async (a: Assessment) => {
     try {
       // Fetch detail with questions
@@ -186,8 +310,8 @@ export default function GuruAssessmentPage() {
         class_subject_id: String(detail.ClassSubjectID),
         title: detail.Title,
         description: detail.Description || "",
-        start_time: detail.StartTime ? new Date(detail.StartTime).toISOString().slice(0, 16) : "",
-        end_time: detail.EndTime ? new Date(detail.EndTime).toISOString().slice(0, 16) : "",
+        start_time: detail.StartTime ? formatDatetimeLocal(detail.StartTime) : "",
+        end_time: detail.EndTime ? formatDatetimeLocal(detail.EndTime) : "",
         duration_minutes: detail.DurationMinutes,
         is_published: detail.IsPublished,
         questions: (detail.Questions || []).map((q) => ({
@@ -529,7 +653,10 @@ export default function GuruAssessmentPage() {
                 <div className="mt-4 space-y-1.5 text-xs text-[#64748B]">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-3.5 w-3.5 text-[#982040]" />
-                    <span>Jadwal: {new Date(a.StartTime).toLocaleDateString("id-ID")} - {new Date(a.EndTime).toLocaleDateString("id-ID")}</span>
+                    <span>
+                      Jadwal: {new Date(a.StartTime).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} s.d.{" "}
+                      {new Date(a.EndTime).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="h-3.5 w-3.5 text-[#982040]" />
@@ -542,19 +669,29 @@ export default function GuruAssessmentPage() {
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
-                <button
-                  onClick={() => void openResultsModal(a)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF0F3] px-3 py-1.5 text-xs font-semibold text-[#982040] hover:bg-[#FCE7EC] transition-colors"
-                >
-                  <GraduationCap className="h-4 w-4" /> Hasil Siswa
-                </button>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#E8E2E4] pt-4">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => void openResultsModal(a)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF0F3] px-2.5 py-1.5 text-xs font-semibold text-[#982040] hover:bg-[#FCE7EC] transition-colors"
+                  >
+                    <GraduationCap className="h-4 w-4" /> Hasil Siswa
+                  </button>
+                  <button
+                    onClick={() => openScheduleModal(a)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E5B869] bg-[#FDF8EE] px-2.5 py-1.5 text-xs font-bold text-[#A8791E] hover:bg-[#FCE7EC] hover:text-[#982040] hover:border-[#982040] transition-colors shadow-2xs cursor-pointer"
+                    title="Atur atau Perpanjang Jadwal Ujian Cepat"
+                  >
+                    <Clock className="h-3.5 w-3.5 text-[#C59B27]" />
+                    <span>Atur Jadwal</span>
+                  </button>
+                </div>
 
                 <div className="flex gap-1">
                   <button
                     onClick={() => void openEditModal(a)}
                     className="rounded-md p-1.5 text-[#982040] hover:bg-[#FFF0F3]"
-                    title="Ubah Assessment"
+                    title="Ubah Assessment & Soal"
                   >
                     <Edit3 className="h-4 w-4" />
                   </button>
@@ -858,6 +995,131 @@ KUNCI: A`}</pre>
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Schedule Modal */}
+      {isScheduleModalOpen && selectedAsmForSchedule && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#260D14]/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden border border-[#E8E2E4]">
+            <div className="flex items-center justify-between border-b border-[#E8E2E4] px-6 py-4 bg-gradient-to-r from-white to-[#FAF7F8]">
+              <div>
+                <div className="inline-flex items-center gap-1 rounded-full bg-[#FDF8EE] border border-[#E5B869]/40 px-2.5 py-0.5 text-[10px] font-bold text-[#A8791E] mb-1">
+                  <Clock className="h-3 w-3 text-[#C59B27]" />
+                  <span>Aksi Cepat Jadwal</span>
+                </div>
+                <h3 className="font-extrabold text-base text-[#260D14]">Atur / Perpanjang Waktu Ujian</h3>
+                <p className="text-xs text-[#574A4F] truncate max-w-[280px]">
+                  {selectedAsmForSchedule.Title}
+                </p>
+              </div>
+              <button
+                onClick={() => setIsScheduleModalOpen(false)}
+                className="rounded-lg p-1 text-[#574A4F] hover:bg-[#FFF0F3] hover:text-[#982040] transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={(e) => void handleSaveSchedule(e)} className="p-6 space-y-4">
+              {/* Presets */}
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#574A4F] mb-1.5">
+                  Tombol Pintas Preset Waktu
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPreset("h1")}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] px-2.5 py-2 text-xs font-bold text-[#260D14] hover:border-[#982040] hover:bg-[#FFF0F3] hover:text-[#982040] transition-all cursor-pointer shadow-2xs"
+                  >
+                    <span>★ Besok (07:00 - 14:00)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPreset("h3")}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] px-2.5 py-2 text-xs font-bold text-[#260D14] hover:border-[#982040] hover:bg-[#FFF0F3] hover:text-[#982040] transition-all cursor-pointer shadow-2xs"
+                  >
+                    <span>+3 Hari (07:00 - 14:00)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPreset("now")}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] px-2.5 py-2 text-xs font-bold text-[#260D14] hover:border-[#982040] hover:bg-[#FFF0F3] hover:text-[#982040] transition-all cursor-pointer shadow-2xs"
+                  >
+                    <span>Buka Sekarang</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPreset("extend2h")}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E5B869] bg-[#FDF8EE] px-2.5 py-2 text-xs font-bold text-[#A8791E] hover:border-[#982040] hover:bg-[#FFF0F3] hover:text-[#982040] transition-all cursor-pointer shadow-2xs"
+                  >
+                    <span>+2 Jam dari Selesai</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Start & End Inputs */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F] mb-1">
+                  Waktu Mulai Ujian <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="datetime-local"
+                  required
+                  value={scheduleForm.start_time}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, start_time: e.target.value })}
+                  className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F] mb-1">
+                  Waktu Selesai Ujian <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="datetime-local"
+                  required
+                  value={scheduleForm.end_time}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, end_time: e.target.value })}
+                  className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F] mb-1">
+                  Durasi Pengerjaan Siswa (Menit)
+                </label>
+                <input
+                  type="number"
+                  min={5}
+                  max={300}
+                  required
+                  value={scheduleForm.duration_minutes}
+                  onChange={(e) => setScheduleForm({ ...scheduleForm, duration_minutes: Number(e.target.value) })}
+                  className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#E8E2E4]">
+                <button
+                  type="button"
+                  onClick={() => setIsScheduleModalOpen(false)}
+                  className="rounded-xl border border-[#CBD5E1] px-4 py-2 text-xs font-bold text-[#574A4F] hover:bg-[#FAF7F8] transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingSchedule}
+                  className="btn btn-primary text-xs cursor-pointer shadow-sm disabled:opacity-60"
+                >
+                  {isSavingSchedule && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Simpan Perubahan Jadwal
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

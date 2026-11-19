@@ -39,7 +39,7 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
             className="flex items-center gap-3 group transition-transform duration-200 hover:scale-[1.02]"
             onClick={onClose}
           >
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 p-1 ring-1 ring-white/15">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 p-1 ring-1 ring-[#E5B869]/30">
               <Image
                 src="/logo.png"
                 alt="Veyora Logo"
@@ -50,9 +50,14 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
               />
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-bold tracking-tight text-white leading-none">
-                Veyora
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-lg font-bold tracking-tight text-white leading-none">
+                  Veyora
+                </span>
+                <span className="rounded-sm bg-[#E5B869]/20 px-1.5 py-0.2 text-[9px] font-bold text-[#E5B869] border border-[#E5B869]/30">
+                  v2.0
+                </span>
+              </div>
               <span className="text-[10px] font-medium tracking-wider uppercase text-rose-200/60 mt-1">
                 Learning Hub
               </span>
@@ -103,6 +108,16 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
               </ul>
             </div>
           ))}
+        </div>
+
+        {/* Academic Year Badge */}
+        <div className="px-4 pb-2">
+          <div className="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-xs">
+            <span className="text-[11px] font-medium text-rose-200/70">T.A 2026/2027</span>
+            <span className="rounded-full bg-[#FDF8EE] border border-[#E5B869]/40 px-2 py-0.5 text-[10px] font-bold text-[#A8791E]">
+              Aktif
+            </span>
+          </div>
         </div>
 
         {/* Bottom Logout */}

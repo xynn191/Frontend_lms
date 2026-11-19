@@ -78,8 +78,8 @@ export default function GuruDashboardPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F3] px-3 py-1 text-xs font-semibold text-[#982040] mb-2">
-            <Sparkles className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FDF8EE] via-white to-[#FFF0F3] border border-[#E5B869]/40 px-3 py-1 text-xs font-bold text-[#A8791E] mb-2 shadow-2xs">
+            <Sparkles className="h-3.5 w-3.5 text-[#C59B27]" />
             <span>Workspace Pendidik</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#260D14]">
@@ -94,7 +94,7 @@ export default function GuruDashboardPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/guru/materi"
-            className="btn btn-primary text-xs shadow-xs hover:shadow-sm"
+            className="btn btn-primary text-xs shadow-xs hover:shadow-sm ring-1 ring-[#E5B869]/30 hover:ring-[#E5B869]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Tambah Materi</span>
@@ -159,18 +159,23 @@ export default function GuruDashboardPage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-          {/* Kelas Diampu */}
-          <div className="card p-4.5 card-hover">
+          {/* Kelas Diampu - Featured Gold Card */}
+          <div className="card card-gold p-4.5 card-hover">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                Kelas
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A8791E]">
+                Kelas Diampu
               </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDF8EE] text-[#C59B27] border border-[#E5B869]/40 shadow-2xs">
                 <Library className="h-4.5 w-4.5" />
               </div>
             </div>
-            <p className="mt-3 text-2xl font-extrabold text-[#260D14]">{stats?.total_classes ?? 0}</p>
-            <span className="text-[10px] text-emerald-600 font-semibold mt-1 block">Aktif diampu</span>
+            <div className="mt-3 flex items-baseline gap-1.5">
+              <p className="text-2xl font-extrabold text-[#260D14]">{stats?.total_classes ?? 0}</p>
+              <span className="rounded-sm bg-[#FDF8EE] border border-[#E5B869]/30 px-1 py-0.2 text-[8px] font-bold text-[#A8791E]">
+                ★ Utama
+              </span>
+            </div>
+            <span className="text-[10px] text-[#A8791E] font-semibold mt-1 block">Rombel aktif diampu</span>
           </div>
 
           {/* Mata Pelajaran */}
@@ -179,7 +184,7 @@ export default function GuruDashboardPage() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
                 Mata Pelajaran
               </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040]">
                 <BookOpen className="h-4.5 w-4.5" />
               </div>
             </div>

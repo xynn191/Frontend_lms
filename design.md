@@ -75,12 +75,23 @@ Veyora LMS menggunakan **Wine Design System** dengan 3 warna brand utama:
 | Warning | #E9A23B | Status peringatan, batas waktu dekat |
 | Danger | #DC4C4C | Error message, tombol hapus, status terlambat |
 | Info | #982040 | Status informatif, label kurikulum |
+| Gold Accent | #E5B869 | Aksen mewah (maksimal 10%), badge prestasi, ring tombol |
+| Gold Hover | #C59B27 | State hover aksen emas, icon highlight |
+| Gold Soft | #FDF8EE | Background lencana emas, kartu ranking khusus |
+| Gold Text | #A8791E | Teks kontras tinggi pada badge emas |
+| Gold Border | rgba(229, 184, 105, 0.4) | Border halus pada kartu prestasi dan lencana |
 
 Rules:
-- 90% - 98% tampilan halaman harus berpusat pada 3 warna utama (#260D14, #28191D, #982040).
+- Terapkan **60-25-15 Rule**: 60% Dominan (Kanvas & Teks Wine Noir), 25% Struktural (Tombol Crimson & Sidebar), dan **15% Luxury Accent (Gold)**.
+- Gold Accent diterapkan secara terukur pada 4 area kunci:
+  1. **Featured Highlight Card**: 1 kartu metrik unggulan di dashboard menggunakan `.card-gold` (gradasi champagne halus dengan border emas terdefinisi).
+  2. **High-Achievement Progress Bars**: Batang capaian nilai/silabus tinggi ($\ge 85$) menggunakan gradasi Emas &rarr; Crimson (`from-[#E5B869] to-[#982040]`).
+  3. **Table & Filter Selection State**: Baris tabel data master saat di-hover/dipilih menampilkan highlight champagne dan border kiri emas (`border-l-4 border-[#E5B869] bg-[#FDF8EE]/50`).
+  4. **Badges & Executive Highlights**: Lencana pencapaian akademik (Ranking nilai, predikat luar biasa, target terlampaui), status eksekutif (Admin & Kepala Sekolah), dan shimmer ring tombol CTA.
+- DILARANG menggunakan warna emas sebagai latar tombol utama penuh atau teks panjang (menghindari pelanggaran kontras WCAG).
 - Gunakan warna semantic (Success, Warning, Danger) HANYA untuk indikator status riil, bukan sebagai dekorasi umum.
 - Latar belakang kartu gelap (dark container) wajib menggunakan teks putih (#FFFFFF) atau rose muda (#FFF0F3 / rose-200) untuk menjaga kontras tinggi (aksesibilitas).
-- Gunakan token warna / CSS variable yang didefinisikan di globals.css, hindari hardcoded hex biru/hijau/emas di luar kebutuhan semantik.
+- Gunakan token warna / CSS variable yang didefinisikan di globals.css (`.badge-gold`, `.card-gold`, `.ring-gold`, `.text-gold-gradient`).
 
 # 4. TYPOGRAPHY
 

@@ -78,6 +78,16 @@ type CrudPageProps = {
 const displayValue = (value: unknown) =>
   value === null || value === undefined || value === "" ? "—" : String(value);
 
+function getNestedValue(obj: RecordItem | null | undefined, path: string): unknown {
+  if (!obj || !path) return undefined;
+  return path.split(".").reduce<unknown>((acc, part) => {
+    if (acc && typeof acc === "object" && part in (acc as Record<string, unknown>)) {
+      return (acc as Record<string, unknown>)[part];
+    }
+    return undefined;
+  }, obj);
+}
+
 export function CrudPage({
   title,
   description,
@@ -295,14 +305,33 @@ export function CrudPage({
   };
 
   const downloadTemplate = () => {
-    const headers = fields.map((f) => f.name);
-    const sampleRow = fields.reduce<Record<string, string>>((acc, f) => {
-      if (f.type === "select" && (f.options ?? []).length > 0) {
-        acc[f.name] = (f.options ?? [])[0]?.value ?? "";
+    // Only include fields that can be created
+    const createFields = fields.filter((f) => f.createOnly !== false);
+    const headers = createFields.map((f) => f.name);
+
+    // Build intelligent, valid sample row
+    const sampleRow = createFields.reduce<Record<string, string>>((acc, f) => {
+      const fieldOpts = f.options ?? options[f.name] ?? [];
+
+      if (f.name === "class_id") {
+        acc[f.name] = fieldOpts[0]?.value ?? "1";
+      } else if (f.name === "gender") {
+        acc[f.name] = "L";
       } else if (f.type === "password") {
-        acc[f.name] = "password123";
+        acc[f.name] = "Veyora@123";
       } else if (f.type === "email") {
-        acc[f.name] = "contoh@email.com";
+        const prefix = singular.toLowerCase().replace(/[^a-z0-9]/g, "");
+        acc[f.name] = `${prefix}1@sekolah.sch.id`;
+      } else if (f.name === "nisn") {
+        acc[f.name] = "1029384756";
+      } else if (f.name === "nip") {
+        acc[f.name] = "198507122010011005";
+      } else if (f.name === "phone_number") {
+        acc[f.name] = "081234567890";
+      } else if (f.name === "name") {
+        acc[f.name] = `Contoh Nama ${singular}`;
+      } else if (fieldOpts.length > 0) {
+        acc[f.name] = fieldOpts[0]?.value ?? "";
       } else if (f.valueType === "number") {
         acc[f.name] = "1";
       } else {
@@ -312,8 +341,43 @@ export function CrudPage({
     }, {});
 
     const ws = XLSX.utils.json_to_sheet([sampleRow], { header: headers });
+
+    // Set column widths for clean readability
+    ws["!cols"] = headers.map((h) => ({
+      wch: Math.max(h.length, 18),
+    }));
+
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Template");
+
+    // Add Panduan / Referensi Sheet if there are select options (like class_id, gender)
+    const refData: Record<string, string>[] = [];
+    if (options["class_id"] && options["class_id"].length > 0) {
+      options["class_id"].forEach((c) => {
+        refData.push({
+          Kategori: "Kelas",
+          "ID / Nilai": c.value,
+          "Keterangan / Label": c.label,
+        });
+      });
+    }
+    const genderField = fields.find((f) => f.name === "gender");
+    if (genderField && genderField.options) {
+      genderField.options.forEach((g) => {
+        refData.push({
+          Kategori: "Gender",
+          "ID / Nilai": g.value,
+          "Keterangan / Label": g.label,
+        });
+      });
+    }
+
+    if (refData.length > 0) {
+      const refWs = XLSX.utils.json_to_sheet(refData);
+      refWs["!cols"] = [{ wch: 15 }, { wch: 15 }, { wch: 30 }];
+      XLSX.utils.book_append_sheet(wb, refWs, "Referensi_Data");
+    }
+
     XLSX.writeFile(wb, `template_${singular.toLowerCase().replace(/\s+/g, "_")}.xlsx`);
   };
 
@@ -324,32 +388,171 @@ export function CrudPage({
     setIsImporting(true);
     setError("");
     setNotice("");
+
+    // Known alias dictionary for flexible matching
+    const aliases: Record<string, string[]> = {
+      email: ["email", "surel", "e-mail", "alamat email", "user email"],
+      password: ["password", "kata sandi", "pass", "sandi", "pwd"],
+      nisn: ["nisn", "nomor induk siswa nasional", "no induk siswa", "no_induk"],
+      nip: ["nip", "nomor induk pegawai", "no induk pegawai", "no_pegawai"],
+      name: ["name", "nama", "nama lengkap", "fullname", "nama_lengkap", "nama siswa", "nama guru"],
+      gender: ["gender", "jenis kelamin", "jk", "kelamin", "sex", "jenis_kelamin"],
+      class_id: ["class_id", "kelas", "class", "id kelas", "id_kelas", "nama kelas", "nama_kelas", "rombel"],
+      phone_number: ["phone_number", "phone", "telepon", "nomor telepon", "no hp", "no. hp", "no telp", "no_hp", "nohp"],
+    };
+
     try {
       const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const sheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
       if (!sheet) throw new Error("Sheet Excel tidak ditemukan.");
       const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
-      if (!rows.length) throw new Error("File Excel tidak memiliki data.");
-      const allowed = new Set(fields.map((field) => field.name));
+      if (!rows.length) throw new Error("File Excel tidak memiliki data baris.");
+
+      const allowedFields = fields.filter((f) => f.createOnly !== false);
       let imported = 0;
+
       for (const [index, row] of rows.entries()) {
-        const payload: Record<string, unknown> = {};
-        for (const field of fields) {
-          if (field.createOnly === false || !allowed.has(field.name)) continue;
-          const raw = row[field.name] ?? row[field.label];
-          if (field.omitIfEmpty && (raw === undefined || raw === "")) continue;
-          payload[field.name] = field.valueType === "number" ? Number(raw) : String(raw ?? "");
-        }
-        await apiRequest(`${endpoint}`, { method: "POST", body: JSON.stringify(payload) }).catch(
-          (err) => {
-            throw new Error(
-              `Baris ${index + 2}: ${err instanceof Error ? err.message : "data tidak valid"}`
-            );
+        const rowNum = index + 2; // Excel row numbering (1-indexed + header)
+
+        // Helper to find cell value in row using fuzzy matching
+        const getRawValue = (fieldName: string, fieldLabel: string) => {
+          if (row[fieldName] !== undefined && String(row[fieldName]).trim() !== "") {
+            return row[fieldName];
           }
+          if (row[fieldLabel] !== undefined && String(row[fieldLabel]).trim() !== "") {
+            return row[fieldLabel];
+          }
+
+          const aliasList = [fieldName, fieldLabel, ...(aliases[fieldName] || [])];
+          const normalizedAliases = aliasList.map((a) => a.toLowerCase().replace(/[^a-z0-9]/g, ""));
+
+          for (const [key, val] of Object.entries(row)) {
+            const normKey = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+            if (normalizedAliases.includes(normKey) && String(val).trim() !== "") {
+              return val;
+            }
+          }
+          return undefined;
+        };
+
+        const payload: Record<string, unknown> = {};
+
+        for (const field of allowedFields) {
+          const raw = getRawValue(field.name, field.label);
+          const strVal = raw !== undefined && raw !== null ? String(raw).trim() : "";
+
+          // Class ID resolution
+          if (field.name === "class_id") {
+            const classOpts = options["class_id"] || [];
+            if (!strVal) {
+              if (field.required) {
+                throw new Error(`Baris ${rowNum}: Kolom Kelas (class_id) wajib diisi.`);
+              }
+              continue;
+            }
+
+            // 1. Direct value match
+            const directMatch = classOpts.find((c) => c.value === strVal);
+            if (directMatch) {
+              payload["class_id"] = Number(directMatch.value);
+            } else {
+              // 2. Label match (e.g. "X RPL 1")
+              const labelMatch = classOpts.find(
+                (c) => c.label.toLowerCase().trim() === strVal.toLowerCase().trim()
+              );
+              if (labelMatch) {
+                payload["class_id"] = Number(labelMatch.value);
+              } else {
+                // 3. Fallback numeric parse
+                const num = Number(strVal);
+                if (!isNaN(num) && num > 0) {
+                  payload["class_id"] = num;
+                } else if (classOpts.length > 0) {
+                  const sampleNames = classOpts.slice(0, 4).map((c) => `"${c.label}"`).join(", ");
+                  throw new Error(
+                    `Baris ${rowNum}: Kelas "${strVal}" tidak ditemukan. Contoh kelas yang terdaftar: ${sampleNames}.`
+                  );
+                } else {
+                  throw new Error(`Baris ${rowNum}: Nilai kelas "${strVal}" tidak valid.`);
+                }
+              }
+            }
+            continue;
+          }
+
+          // Gender resolution
+          if (field.name === "gender") {
+            const lower = strVal.toLowerCase();
+            if (["l", "laki-laki", "laki - laki", "laki", "pria", "male", "m"].includes(lower)) {
+              payload["gender"] = "L";
+            } else if (["p", "perempuan", "wanita", "female", "f"].includes(lower)) {
+              payload["gender"] = "P";
+            } else if (strVal) {
+              payload["gender"] = strVal.toUpperCase();
+            } else if (field.required) {
+              throw new Error(`Baris ${rowNum}: Jenis Kelamin (L/P) wajib diisi.`);
+            }
+            continue;
+          }
+
+          // Password auto-fill default if empty
+          if (field.type === "password") {
+            payload["password"] = strVal || "Veyora@123";
+            continue;
+          }
+
+          // Email lower-case & trim
+          if (field.type === "email" || field.name === "email") {
+            if (!strVal && field.required) {
+              throw new Error(`Baris ${rowNum}: Alamat Email wajib diisi.`);
+            }
+            payload["email"] = strVal.toLowerCase();
+            continue;
+          }
+
+          // Number field
+          if (field.valueType === "number") {
+            if (strVal === "") {
+              if (field.required) {
+                throw new Error(`Baris ${rowNum}: Kolom ${field.label} wajib diisi.`);
+              }
+            } else {
+              payload[field.name] = Number(strVal);
+            }
+            continue;
+          }
+
+          // Default string field
+          if (field.required && !strVal) {
+            throw new Error(`Baris ${rowNum}: Kolom ${field.label} wajib diisi.`);
+          }
+          if (strVal !== "" || !field.omitIfEmpty) {
+            payload[field.name] = strVal;
+          }
+        }
+
+        // Check if row is completely empty
+        const hasValues = Object.values(payload).some(
+          (v) => v !== "" && v !== undefined && v !== 0 && v !== "Veyora@123"
         );
+        if (!hasValues) continue;
+
+        // Execute API creation
+        await apiRequest(`${endpoint}`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }).catch((err) => {
+          const detail = payload["name"] || payload["email"] || `Baris ${rowNum}`;
+          throw new Error(
+            `Baris ${rowNum} (${detail}): ${err instanceof Error ? err.message : "data tidak valid"}`
+          );
+        });
+
         imported += 1;
       }
-      setNotice(`${imported} ${singular.toLowerCase()} berhasil diimpor dari Excel.`);
+
+      setNotice(`Berhasil mengimpor ${imported} data ${singular.toLowerCase()} dari Excel.`);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "File Excel gagal diimpor.");
@@ -400,7 +603,7 @@ export function CrudPage({
           </label>
           <button
             onClick={openCreate}
-            className="btn btn-primary text-xs shadow-sm hover:shadow-md cursor-pointer"
+            className="btn btn-primary text-xs shadow-sm hover:shadow-md ring-1 ring-[#E5B869]/30 hover:ring-[#E5B869] cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah {singular}</span>
@@ -535,7 +738,7 @@ export function CrudPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-[#260D14] text-xs font-bold uppercase tracking-wider text-white">
+              <thead className="bg-[#260D14] text-xs font-bold uppercase tracking-wider text-white border-b-2 border-[#E5B869]/30">
                 <tr>
                   <th className="px-5 py-3.5 w-12 text-center text-rose-200/70">#</th>
                   {columns.map((column) => (
@@ -552,7 +755,7 @@ export function CrudPage({
                   return (
                     <tr
                       key={String(item.ID)}
-                      className="odd:bg-white even:bg-[#FAF7F8]/60 hover:bg-[#FFF0F3]/70 transition-colors"
+                      className="odd:bg-white even:bg-[#FAF7F8]/60 hover:bg-[#FDF8EE]/60 border-l-4 border-l-transparent hover:border-l-[#E5B869] transition-all"
                     >
                       <td className="px-5 py-3.5 text-xs text-center font-bold text-[#9C8E93]">
                         {rowNumber}
@@ -631,7 +834,7 @@ export function CrudPage({
                       onClick={() => setCurrentPage(pageNum)}
                       className={`h-7 w-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                         currentPage === pageNum
-                          ? "bg-[#982040] text-white shadow-2xs"
+                          ? "bg-[#982040] text-white shadow-2xs ring-1 ring-[#E5B869]/60"
                           : "border border-[#CBD5E1] bg-white text-[#574A4F] hover:bg-[#FAF7F8]"
                       }`}
                     >
@@ -696,11 +899,15 @@ export function CrudPage({
               </button>
             </div>
 
-            <form onSubmit={(event) => void submit(event)} className="flex flex-col flex-1 overflow-hidden">
+            <form
+              key={editing ? `edit-${editing.ID}` : "create"}
+              onSubmit={(event) => void submit(event)}
+              className="flex flex-col flex-1 overflow-hidden"
+            >
               <div className="flex-1 overflow-y-auto space-y-4 p-6">
                 {formFields.map((field) => {
                   const key = field.responseKey ?? field.name;
-                  const initial = editing?.[key];
+                  const initial = getNestedValue(editing, key);
                   const fieldOptions = field.options ?? options[field.name] ?? [];
                   return (
                     <label key={field.name} className="block text-xs font-bold text-[#334155]">

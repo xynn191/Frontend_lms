@@ -120,7 +120,7 @@ export default function AdminDashboardPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/dashboard/admin/siswa"
-            className="btn btn-primary text-xs shadow-sm hover:shadow-md"
+            className="btn btn-primary text-xs shadow-sm hover:shadow-md ring-1 ring-[#E5B869]/35 hover:ring-[#E5B869]"
           >
             <UserPlus className="h-4 w-4" />
             <span>Tambah Data Siswa</span>
@@ -146,21 +146,26 @@ export default function AdminDashboardPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {/* Total Siswa - Highlight Blue */}
-          <div className="card-highlight-blue p-5 transition-transform duration-200 hover:-translate-y-1">
+          {/* Total Siswa - Featured Gold Card */}
+          <div className="card card-gold p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-white/80">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#A8791E]">
                 Total Siswa
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur-xs">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF8EE] text-[#C59B27] border border-[#E5B869]/40 shadow-2xs">
                 <Users className="h-5 w-5" />
               </div>
             </div>
-            <p className="mt-4 text-3xl font-extrabold text-white">
-              {stats?.TotalStudents?.toLocaleString("id-ID") ?? 0}
-            </p>
-            <div className="mt-2 flex items-center gap-1.5 text-xs text-white/90 font-medium">
-              <TrendingUp className="h-3.5 w-3.5" />
+            <div className="mt-4 flex items-baseline gap-2">
+              <p className="text-3xl font-extrabold text-[#260D14]">
+                {stats?.TotalStudents?.toLocaleString("id-ID") ?? 0}
+              </p>
+              <span className="rounded-sm bg-[#FDF8EE] border border-[#E5B869]/40 px-1.5 py-0.2 text-[9px] font-bold text-[#A8791E]">
+                ★ Utama
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-[#574A4F] font-medium">
+              <TrendingUp className="h-3.5 w-3.5 text-[#C59B27]" />
               <span>Siswa aktif terdaftar</span>
             </div>
           </div>
@@ -238,7 +243,10 @@ export default function AdminDashboardPage() {
                 Perbandingan kuantitas data master sekolah yang terhubung
               </p>
             </div>
-            <span className="badge badge-primary text-xs">Aktual Realtime</span>
+            <span className="badge badge-gold text-xs shadow-2xs">
+              <Sparkles className="h-3 w-3 text-[#C59B27] mr-1" />
+              Aktual Realtime
+            </span>
           </div>
 
           {/* Interactive Recharts Bar Chart */}

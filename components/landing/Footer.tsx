@@ -11,7 +11,7 @@ export function CtaSection() {
       </div>
 
       <div className="container relative z-10 mx-auto max-w-4xl px-4 sm:px-6 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white mb-6 backdrop-blur-md">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#E5B869]/40 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white mb-6 backdrop-blur-md ring-1 ring-[#E5B869]/25">
           <Sparkles className="h-3.5 w-3.5 text-[#E5B869]" />
           <span>Transformasi Digital Sekolah Anda Dimulai Hari Ini</span>
         </div>
@@ -29,7 +29,7 @@ export function CtaSection() {
           <Link
             href="?login=true"
             scroll={false}
-            className="inline-flex h-13 w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#982040] to-[#B0284D] px-8 text-base font-bold text-white shadow-xl shadow-[#982040]/30 transition-all hover:from-[#801B36] hover:to-[#982040] hover:scale-[1.02] cursor-pointer"
+            className="inline-flex h-13 w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#982040] to-[#B0284D] px-8 text-base font-bold text-white shadow-xl shadow-[#982040]/30 ring-1 ring-[#E5B869]/30 hover:ring-[#E5B869] transition-all hover:from-[#801B36] hover:to-[#982040] hover:scale-[1.02] cursor-pointer"
           >
             <span>Masuk ke Portal Sekolah</span>
             <ArrowRight className="h-5 w-5" />

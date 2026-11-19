@@ -15,6 +15,11 @@
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-border: var(--gold-border);
+  --color-gold-text: var(--gold-text);
 }
 
 :root {
@@ -25,6 +30,11 @@
   --primary-active: #260D14;
   --primary-soft: #FFF0F3;
   --primary-border: #FECDD6;
+  --gold: #E5B869;
+  --gold-hover: #C59B27;
+  --gold-soft: #FDF8EE;
+  --gold-border: rgba(229, 184, 105, 0.4);
+  --gold-text: #A8791E;
   --bg-app: #FAF7F8;
   --bg-card: #FFFFFF;
   --border-subtle: #E8E2E4;
@@ -281,6 +291,33 @@ body {
   .badge-danger {
     background: var(--danger-bg);
     color: var(--danger-text);
+  }
+
+  .badge-gold {
+    border: 1px solid var(--gold-border);
+    background: var(--gold-soft);
+    color: var(--gold-text);
+    font-weight: 700;
+  }
+
+  .card-gold {
+    border: 1px solid var(--gold-border);
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFFDF9 50%, #FDF8EE 100%);
+    box-shadow: 0 1px 3px 0 rgba(168, 121, 30, 0.05);
+  }
+
+  .ring-gold {
+    box-shadow: 0 0 0 1px rgba(229, 184, 105, 0.35);
+  }
+
+  .ring-gold:hover {
+    box-shadow: 0 0 0 1px #E5B869, 0 4px 12px rgba(229, 184, 105, 0.15);
+  }
+
+  .text-gold-gradient {
+    background: linear-gradient(to right, #C59B27, #982040, #260D14);
+    -webkit-background-clip: text;
+    color: transparent;
   }
 
   .input-field {

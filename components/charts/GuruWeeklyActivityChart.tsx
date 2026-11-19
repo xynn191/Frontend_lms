@@ -68,8 +68,9 @@ export function GuruWeeklyActivityChart({ data }: { data: WeeklyData[] }) {
         >
           <defs>
             <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#982040" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#982040" stopOpacity={0.0} />
+              <stop offset="0%" stopColor="#E5B869" stopOpacity={0.45} />
+              <stop offset="60%" stopColor="#982040" stopOpacity={0.2} />
+              <stop offset="100%" stopColor="#260D14" stopOpacity={0.0} />
             </linearGradient>
           </defs>
           <CartesianGrid
@@ -99,8 +100,8 @@ export function GuruWeeklyActivityChart({ data }: { data: WeeklyData[] }) {
             fill="url(#colorActivity)"
             activeDot={{
               r: 6,
-              fill: "#260D14",
-              stroke: "#fff",
+              fill: "#E5B869",
+              stroke: "#982040",
               strokeWidth: 2,
             }}
           />

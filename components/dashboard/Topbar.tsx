@@ -70,23 +70,29 @@ export function Topbar({ onOpenSidebar, roleName, email }: TopbarProps) {
             placeholder="Cari data, materi, kelas..."
             className="block w-64 lg:w-72 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] pl-10 pr-12 py-2 text-xs font-medium text-[#1F1518] placeholder:text-[#94A3B8] focus:border-[#982040] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#982040]/15 transition-all shadow-xs"
           />
-          <kbd className="absolute right-2.5 hidden sm:inline-flex items-center rounded border border-[#E8E2E4] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#64748B] shadow-2xs pointer-events-none">
+          <kbd className="absolute right-2.5 hidden sm:inline-flex items-center rounded border border-[#E5B869]/30 bg-[#FDF8EE] px-1.5 py-0.5 text-[10px] font-bold text-[#A8791E] shadow-2xs pointer-events-none">
             ⌘K
           </kbd>
         </div>
 
         {/* User Profile Pill */}
-        <div className="flex items-center gap-3 rounded-xl border border-[#E8E2E4] bg-white px-2.5 py-1.5 shadow-2xs transition-all hover:border-[#D5CCD0]">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-[#260D14] to-[#982040] text-xs font-bold text-white shadow-xs">
+        <div className="flex items-center gap-3 rounded-xl border border-[#E8E2E4] bg-white px-2.5 py-1.5 shadow-2xs transition-all hover:border-[#E5B869]/40 hover:ring-1 hover:ring-[#E5B869]/20">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-[#260D14] to-[#982040] text-xs font-bold text-white shadow-xs ring-1 ring-[#E5B869]/30">
             {initial}
           </div>
           <div className="hidden sm:flex flex-col">
             <span className="max-w-[150px] truncate text-xs font-bold text-[#1F1518] leading-tight">
               {email}
             </span>
-            <span className="text-[10px] font-semibold text-[#982040] uppercase tracking-wider mt-0.5">
-              {roleName.replace("-", " ")}
-            </span>
+            {roleName === "admin" || roleName === "kepala-sekolah" || roleName === "kepala_sekolah" ? (
+              <span className="text-[10px] font-bold text-[#A8791E] uppercase tracking-wider mt-0.5 inline-flex items-center gap-1">
+                <span>★</span> {roleName.replace("-", " ")}
+              </span>
+            ) : (
+              <span className="text-[10px] font-semibold text-[#982040] uppercase tracking-wider mt-0.5">
+                {roleName.replace("-", " ")}
+              </span>
+            )}
           </div>
         </div>
       </div>

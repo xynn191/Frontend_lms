@@ -10,7 +10,7 @@ export default function StudentsPage() {
       singular="Siswa"
       endpoint="/admin/students"
       fields={[
-        { name: "email", responseKey: "User.Email", label: "Email", type: "email", required: true, createOnly: true },
+        { name: "email", responseKey: "User.Email", label: "Email", type: "email", required: true },
         { name: "password", label: "Password", type: "password", required: true, createOnly: true },
         { name: "nisn", responseKey: "NISN", label: "NISN", required: true },
         { name: "name", responseKey: "Name", label: "Nama Lengkap", required: true },

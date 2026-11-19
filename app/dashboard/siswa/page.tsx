@@ -249,7 +249,7 @@ export default function SiswaDashboardPage() {
                 <p className="text-xs text-[#64748B]">Persentase pemenuhan materi dan tugas mandiri</p>
               </div>
             </div>
-            <span className="badge badge-primary text-xs">Aktual</span>
+            <span className="badge badge-gold text-xs shadow-2xs">★ Capaian Riil</span>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-[1fr_13rem] items-center">
@@ -257,12 +257,23 @@ export default function SiswaDashboardPage() {
               {learningProgress.map((item, idx) => (
                 <div key={idx}>
                   <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                    <span className="text-[#334155]">{item.subject}</span>
+                    <span className="text-[#334155] flex items-center gap-1">
+                      <span>{item.subject}</span>
+                      {item.score >= 85 && (
+                        <span className="text-[10px] font-bold text-[#A8791E] bg-[#FDF8EE] px-1 py-0.2 rounded border border-[#E5B869]/30">
+                          ★ Top
+                        </span>
+                      )}
+                    </span>
                     <span className="text-[#260D14] font-bold">{item.score}%</span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-[#FFF0F3] overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${item.color} transition-all duration-500`}
+                      className={`h-full rounded-full ${
+                        item.score >= 85
+                          ? "bg-gradient-to-r from-[#E5B869] to-[#982040] shadow-xs"
+                          : item.color
+                      } transition-all duration-500`}
                       style={{ width: `${item.score}%` }}
                     />
                   </div>
@@ -271,34 +282,39 @@ export default function SiswaDashboardPage() {
             </div>
 
             {/* Interactive Doughnut Chart Metric */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#260D14] to-[#28191D] p-4 text-white flex flex-col items-center justify-center text-center shadow-xs">
+            <div className="rounded-2xl bg-gradient-to-br from-[#260D14] to-[#28191D] p-4 text-white flex flex-col items-center justify-center text-center shadow-xs ring-1 ring-[#E5B869]/25">
               <SiswaProgressChart />
               <p className="mt-2 text-xs font-semibold text-slate-200">
                 Pencapaian Semester
               </p>
-              <span className="text-[10px] text-rose-300 font-semibold mt-0.5">
-                ● Target akademik terlampaui
+              <span className="badge badge-gold text-[10px] py-0.5 px-2 mt-1">
+                ★ Target akademik terlampaui
               </span>
             </div>
           </div>
         </div>
 
-        {/* Target Belajar Card (1 Col) */}
-        <div className="card p-6 flex flex-col justify-between">
+        {/* Target Belajar Card (1 Col) - Featured Gold Card */}
+        <div className="card card-gold p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0] mb-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5B869]/30 mb-4">
               <div>
-                <h3 className="text-base font-bold text-[#260D14]">Target Mingguan</h3>
-                <p className="text-xs text-[#64748B]">Checklist target belajar mandiri</p>
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-base font-bold text-[#260D14]">Target Mingguan</h3>
+                  <span className="rounded-sm bg-[#FDF8EE] border border-[#E5B869]/40 px-1.5 py-0.2 text-[9px] font-bold text-[#A8791E]">
+                    ★ Prioritas
+                  </span>
+                </div>
+                <p className="text-xs text-[#574A4F]">Checklist target belajar mandiri</p>
               </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDF8EE] text-[#C59B27] border border-[#E5B869]/40 shadow-2xs">
                 <Target className="h-4.5 w-4.5" />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="rounded-2xl border border-[#E5B869]/30 bg-white/95 p-4 shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#982040] shadow-2xs">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF8EE] text-[#C59B27] border border-[#E5B869]/30 shadow-2xs">
                   <Award className="h-5 w-5" />
                 </div>
                 <div>

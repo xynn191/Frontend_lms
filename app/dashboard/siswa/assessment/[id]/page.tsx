@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Award,
@@ -61,6 +62,7 @@ export default function KerjakanAssessmentPage() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionResult, setSubmissionResult] = useState<{ Score: number } | null>(null);
+  const [isBeforeStart, setIsBeforeStart] = useState(false);
 
   // Timer state
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
@@ -79,13 +81,19 @@ export default function KerjakanAssessmentPage() {
           setAssessmentData(res.data);
 
           if (!res.data.submission) {
-            // Hitung countdown timer
             const now = Date.now();
-            const end = new Date(res.data.Assessment.EndTime).getTime();
-            const maxDurationSec = (res.data.Assessment.DurationMinutes || 60) * 60;
-            const diffToEndSec = Math.max(0, Math.floor((end - now) / 1000));
-            const initialSec = Math.min(maxDurationSec, diffToEndSec);
-            setRemainingSeconds(initialSec);
+            const start = new Date(res.data.Assessment.StartTime).getTime();
+            if (now < start) {
+              setIsBeforeStart(true);
+            } else {
+              setIsBeforeStart(false);
+              // Hitung countdown timer
+              const end = new Date(res.data.Assessment.EndTime).getTime();
+              const maxDurationSec = (res.data.Assessment.DurationMinutes || 60) * 60;
+              const diffToEndSec = Math.max(0, Math.floor((end - now) / 1000));
+              const initialSec = Math.min(maxDurationSec, diffToEndSec);
+              setRemainingSeconds(initialSec);
+            }
           }
         }
       } catch (err) {
@@ -189,17 +197,72 @@ export default function KerjakanAssessmentPage() {
     );
   }
 
-  if (!assessmentData) {
+  if (error || !assessmentData) {
+    const isScheduled = error?.toLowerCase().includes("belum dimulai");
     return (
-      <div className="max-w-2xl mx-auto py-12 text-center">
-        <h2 className="text-xl font-bold text-[#0F172A] mb-2">Ujian Tidak Tersedia</h2>
-        <p className="text-sm text-[#475569] mb-6">Ujian tidak ditemukan, belum dimulai, atau jadwalnya telah berakhir.</p>
-        <Link
-          href="/dashboard/siswa/assessment"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-[#982040] text-white rounded-lg text-sm font-medium hover:bg-[#801B36]"
-        >
-          <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Ujian
-        </Link>
+      <div className="max-w-2xl mx-auto my-12 animate-fade-in text-center">
+        <div className="bg-white border border-[#E8E2E4] rounded-3xl shadow-sm p-8 sm:p-12">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#FDF8EE] text-[#A8791E] border border-[#E5B869]/50 mb-5 shadow-2xs">
+            {isScheduled ? <Clock className="h-10 w-10 text-[#C59B27]" /> : <AlertCircle className="h-10 w-10 text-red-500" />}
+          </div>
+
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#260D14] mb-2">
+            {isScheduled ? "Ujian Belum Dimulai" : "Ujian Tidak Tersedia"}
+          </h2>
+          <p className="text-xs text-[#574A4F] mb-6 max-w-md mx-auto">
+            {error || "Ujian tidak ditemukan, belum dipublikasikan, atau jadwalnya telah berakhir."}
+          </p>
+
+          <div>
+            <Link
+              href="/dashboard/siswa/assessment"
+              className="btn btn-primary text-xs inline-flex items-center gap-2 shadow-sm"
+            >
+              <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Ujian
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Jika waktu ujian belum tiba
+  if (isBeforeStart) {
+    const start = new Date(assessmentData.Assessment.StartTime);
+    return (
+      <div className="max-w-2xl mx-auto my-12 animate-fade-in text-center">
+        <div className="bg-white border border-[#E8E2E4] rounded-3xl shadow-sm p-8 sm:p-12">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#FDF8EE] text-[#A8791E] border border-[#E5B869]/50 mb-4 shadow-2xs">
+            <Clock className="h-10 w-10 text-[#C59B27]" />
+          </div>
+
+          <span className="badge badge-gold text-xs font-bold mb-3">★ Jadwal Belum Terbuka</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#260D14] mb-2">
+            Ujian Belum Dimulai
+          </h2>
+          <p className="text-xs text-[#574A4F] mb-3 max-w-md mx-auto">
+            Assessment ini dijadwalkan dibuka oleh guru pengampu pada:
+          </p>
+          <div className="inline-block rounded-xl border border-[#CBD5E1] bg-[#FAF7F8] px-4 py-2.5 text-xs font-bold text-[#260D14] mb-6 shadow-2xs">
+            {start.toLocaleDateString("id-ID", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })} WIB
+          </div>
+
+          <div>
+            <Link
+              href="/dashboard/siswa/assessment"
+              className="btn btn-primary text-xs inline-flex items-center gap-2 shadow-sm"
+            >
+              <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Ujian
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }

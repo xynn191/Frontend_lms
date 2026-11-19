@@ -3,34 +3,39 @@ import { ArrowRight, PlayCircle, Sparkles, TrendingUp, Users, Award, ShieldCheck
 
 export function HeroSection() {
   const stats = [
-    { value: "500+", label: "Sekolah Terdaftar", icon: Award },
-    { value: "45.000+", label: "Siswa & Guru Aktif", icon: Users },
-    { value: "5 Role", label: "RBAC Terintegrasi", icon: ShieldCheck },
-    { value: "99.9%", label: "Uptime Sistem", icon: TrendingUp },
+    { value: "500+", label: "Sekolah Terdaftar", icon: Award, isGold: true },
+    { value: "45.000+", label: "Siswa & Guru Aktif", icon: Users, isGold: false },
+    { value: "5 Role", label: "RBAC Terintegrasi", icon: ShieldCheck, isGold: false },
+    { value: "99.9%", label: "Uptime Sistem", icon: TrendingUp, isGold: false },
   ];
 
   return (
-    <section id="tentang" className="relative overflow-hidden bg-gradient-to-b from-[#F8FAFC] via-[#F1F6FC] to-[#F8FAFC] pt-20 pb-28 md:pt-28 md:pb-36">
+    <section id="tentang" className="relative overflow-hidden bg-gradient-to-b from-[#FAF7F8] via-white to-[#FAF7F8] pt-20 pb-28 md:pt-28 md:pb-36">
       {/* Background Decorative Mesh & Glows */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <div className="absolute -top-32 -left-32 h-[32rem] w-[32rem] rounded-full bg-[#982040]/10 blur-3xl opacity-70" />
         <div className="absolute top-1/4 right-0 h-[36rem] w-[36rem] -translate-y-1/2 translate-x-1/3 rounded-full bg-[#260D14]/8 blur-3xl" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 h-80 w-80 rounded-full bg-[#E5B869]/10 blur-3xl" />
         <div className="absolute bottom-10 left-1/3 h-72 w-72 rounded-full bg-[#FECDD6]/25 blur-2xl" />
       </div>
 
       <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 md:px-8 text-center">
-        {/* Animated Pill Badge */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#982040]/20 bg-white/90 px-4 py-1.5 text-xs font-semibold text-[#982040] mb-8 shadow-xs backdrop-blur-sm animate-fade-in">
-          <span className="flex h-2 w-2 rounded-full bg-[#982040] animate-ping" />
-          <span className="relative flex h-2 w-2 rounded-full bg-[#982040] -ml-4" />
-          <Sparkles className="h-3.5 w-3.5 text-[#E5B869]" />
-          <span>Veyora 2.0 — Platform LMS Modern untuk Sekolah</span>
+        {/* Animated Pill Badge with Gold Accent */}
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#E5B869]/40 bg-gradient-to-r from-white via-[#FFFDF9] to-[#FFF5F7] px-4 py-1.5 text-xs font-semibold text-[#260D14] mb-8 shadow-xs backdrop-blur-sm animate-fade-in ring-1 ring-[#E5B869]/20">
+          <span className="flex h-2 w-2 rounded-full bg-[#E5B869] animate-ping" />
+          <span className="relative flex h-2 w-2 rounded-full bg-[#E5B869] -ml-4" />
+          <Sparkles className="h-3.5 w-3.5 text-[#C59B27]" />
+          <span className="font-extrabold text-[#982040]">Veyora 2.0</span>
+          <span className="text-[#845314] font-medium hidden sm:inline">— Platform LMS Unggulan untuk Sekolah</span>
+          <span className="rounded-full bg-[#FDF6E9] border border-[#E5B869]/40 px-2 py-0.5 text-[10px] font-bold text-[#A8791E] uppercase tracking-wider ml-1">
+            Gold Edition
+          </span>
         </div>
 
         {/* Hero Title */}
         <h1 className="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-[#260D14] sm:text-5xl md:text-6xl lg:text-7xl leading-[1.1] animate-fade-in">
           Sistem Manajemen Pembelajaran{" "}
-          <span className="bg-gradient-to-r from-[#982040] via-[#801B36] to-[#260D14] bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[#C59B27] via-[#982040] to-[#260D14] bg-clip-text text-transparent">
             Terpadu & Cerdas
           </span>
         </h1>
@@ -46,7 +51,7 @@ export function HeroSection() {
           <Link
             href="?login=true"
             scroll={false}
-            className="flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#982040] to-[#B0284D] px-8 text-base font-bold text-white shadow-md hover:shadow-lg hover:from-[#801B36] hover:to-[#982040] transition-all cursor-pointer"
+            className="flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#982040] to-[#B0284D] px-8 text-base font-bold text-white shadow-md shadow-[#982040]/25 hover:shadow-lg hover:from-[#801B36] hover:to-[#982040] ring-1 ring-[#E5B869]/30 hover:ring-[#E5B869] transition-all cursor-pointer"
           >
             <span>Mulai Sekarang</span>
             <ArrowRight className="h-5 w-5" />
@@ -60,22 +65,39 @@ export function HeroSection() {
           </Link>
         </div>
 
-        {/* Stats Counter Bar */}
+        {/* Stats Counter Bar with Luxury Gold Highlight */}
         <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
           {stats.map((s, idx) => {
             const Icon = s.icon;
             return (
               <div
                 key={idx}
-                className="flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white/80 p-4 shadow-xs backdrop-blur-sm card-hover text-left"
+                className={`flex items-center gap-3.5 rounded-2xl border p-4 shadow-xs backdrop-blur-sm card-hover text-left transition-all ${
+                  s.isGold
+                    ? "border-[#E5B869]/50 bg-gradient-to-br from-white via-[#FFFDF9] to-[#FDF8EE] ring-1 ring-[#E5B869]/25 shadow-amber-900/5"
+                    : "border-[#E2E8F0] bg-white/80"
+                }`}
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040]">
+                <div
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                    s.isGold
+                      ? "bg-[#FDF6E9] text-[#C59B27] border border-[#E5B869]/40 shadow-xs"
+                      : "bg-[#FFF0F3] text-[#982040]"
+                  }`}
+                >
                   <Icon className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div>
-                  <p className="text-xl sm:text-2xl font-extrabold text-[#260D14] leading-tight">
-                    {s.value}
-                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xl sm:text-2xl font-extrabold text-[#260D14] leading-tight">
+                      {s.value}
+                    </p>
+                    {s.isGold && (
+                      <span className="text-[10px] font-bold text-[#A8791E] bg-[#FDF6E9] px-1.5 py-0.2 rounded-sm border border-[#E5B869]/30">
+                        Top
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs font-medium text-[#64748B] mt-0.5">{s.label}</p>
                 </div>
               </div>
@@ -208,9 +230,9 @@ export function HeroSection() {
                           height: `${bar.val}%`,
                           background:
                             i === 5
-                              ? "linear-gradient(to top, #260D14, #982040)"
+                              ? "linear-gradient(to top, #260D14, #982040 80%, #E5B869 100%)"
                               : "#FFF0F3",
-                          borderTop: i === 5 ? "none" : "2px solid #FECDD6",
+                          borderTop: i === 5 ? "2px solid #E5B869" : "2px solid #FECDD6",
                         }}
                       />
                       <span className="text-[9px] font-medium text-[#64748B]">{bar.label}</span>

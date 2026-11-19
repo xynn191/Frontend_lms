@@ -396,7 +396,14 @@ export default function GuruNilaiPage() {
                       return (
                         <tr key={`${item.student_id}-${idx}`} className="hover:bg-[#F8FAFC]">
                           <td className="whitespace-nowrap px-5 py-4 font-medium text-[#64748B]">{item.student_nisn}</td>
-                          <td className="whitespace-nowrap px-5 py-4 font-bold text-[#0F172A]">{item.student_name}</td>
+                          <td className="whitespace-nowrap px-5 py-4 font-bold text-[#0F172A]">
+                            <span>{item.student_name}</span>
+                            {final >= 85 && (
+                              <span className="ml-2 inline-flex items-center rounded-sm bg-[#FDF8EE] border border-[#E5B869]/40 px-1.5 py-0.2 text-[9px] font-bold text-[#A8791E] shadow-2xs">
+                                ★ Top
+                              </span>
+                            )}
+                          </td>
                           <td className="whitespace-nowrap px-5 py-4 text-[#475569]">{item.class_name}</td>
                           <td className="whitespace-nowrap px-5 py-4 text-[#475569]">{item.subject_name}</td>
                           <td className="whitespace-nowrap px-5 py-4 text-center">
@@ -407,15 +414,15 @@ export default function GuruNilaiPage() {
                           </td>
                           <td className="whitespace-nowrap px-5 py-4 text-right">
                             <span
-                              className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
+                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
                                 final >= 85
-                                  ? "bg-emerald-100 text-emerald-800"
+                                  ? "bg-[#FDF8EE] text-[#A8791E] border border-[#E5B869]/40 shadow-2xs"
                                   : final >= 70
                                   ? "bg-[#FFF0F3] text-[#982040] border border-rose-200"
                                   : "bg-amber-100 text-amber-800"
                               }`}
                             >
-                              {final} / 100
+                              {final >= 85 ? `★ ${final} / 100` : `${final} / 100`}
                             </span>
                           </td>
                         </tr>

@@ -43,18 +43,18 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-2xl font-black tracking-tight text-white">Veyora</span>
-                <span className="rounded-full bg-[#E5B869]/20 px-2 py-0.5 text-[10px] font-bold text-[#E5B869] border border-[#E5B869]/30">
-                  2.0
+                <span className="rounded-full bg-gradient-to-r from-[#FDF8EE] to-[#FFF5E6] px-2.5 py-0.5 text-[10px] font-black text-[#A8791E] border border-[#E5B869]/50 shadow-2xs">
+                  ★ 2.0 Gold Edition
                 </span>
               </div>
-              <p className="text-xs text-rose-200/70 font-medium">Smart Learning Hub</p>
+              <p className="text-xs text-rose-200/80 font-semibold tracking-wide">Smart Learning Hub</p>
             </div>
           </div>
         </div>
 
         {/* Center: Educational Value Pitch */}
         <div className="relative z-10 my-10 lg:my-0 space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-rose-200 border border-white/10 backdrop-blur-sm">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-rose-200 border border-[#E5B869]/30 backdrop-blur-sm ring-1 ring-[#E5B869]/20">
             <Sparkles className="h-3.5 w-3.5 text-[#E5B869]" />
             <span>Ekosistem Akademik Sekolah Terpadu</span>
           </div>
@@ -73,7 +73,7 @@ export default function LoginPage() {
           </div>
 
           {/* Social Proof Mini Card */}
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md shadow-lg">
+          <div className="rounded-2xl border border-[#E5B869]/25 bg-white/10 p-4 backdrop-blur-md shadow-lg ring-1 ring-[#E5B869]/15">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-bold text-white">
                 <ShieldCheck className="h-4 w-4 text-emerald-400" />

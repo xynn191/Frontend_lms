@@ -75,7 +75,7 @@ export function Navbar() {
             href="?login=true"
             scroll={false}
             onClick={() => setIsMobileMenuOpen(false)}
-            className="hidden md:inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#982040] to-[#B0284D] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:shadow-md hover:from-[#801B36] hover:to-[#982040] transition-all cursor-pointer"
+            className="hidden md:inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#982040] to-[#B0284D] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:shadow-md hover:from-[#801B36] hover:to-[#982040] ring-1 ring-[#E5B869]/30 hover:ring-[#E5B869] transition-all cursor-pointer"
           >
             <span>Masuk ke Portal</span>
             <ArrowRight className="h-4 w-4" />

@@ -1,49 +1,258 @@
-import { ArrowLeft, Download, FileText, Calendar, User } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  Calendar,
+  Download,
+  ExternalLink,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
+  Paperclip,
+  User,
+  AlertCircle,
+  BookOpen,
+} from "lucide-react";
+import { apiRequest, ApiResponse, fileUrl } from "@/lib/api";
+import { parseAttachments, MaterialAttachment } from "@/lib/attachments";
+
+type MaterialDetail = {
+  ID: number;
+  Title: string;
+  Content: string;
+  AttachmentURL?: string;
+  ClassSubject?: {
+    Subject?: { Name: string; Code: string };
+    Teacher?: { Name: string };
+    Class?: { Name: string };
+  };
+  CreatedAt: string;
+};
 
 export default function DetailMateriPage() {
-  return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto">
-      <Link href="/dashboard/siswa/materi" className="inline-flex items-center text-sm font-medium text-[#475569] hover:text-[#982040]">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Kembali ke Daftar Materi
-      </Link>
+  const params = useParams();
+  const materialId = params?.id as string;
 
-      <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm overflow-hidden">
-        <div className="border-b border-[#E2E8F0] p-6 sm:p-8">
-          <span className="bg-[#FFF0F3] text-[#982040] px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-4 inline-block">
-            Pemrograman Web
-          </span>
-          <h1 className="text-3xl font-bold text-[#0F172A] mb-4">Pengenalan React Hooks</h1>
-          
-          <div className="flex flex-wrap gap-4 text-sm text-[#475569]">
-            <div className="flex items-center"><User className="h-4 w-4 mr-1.5 text-[#94A3B8]" /> Pak Budi Santoso</div>
-            <div className="flex items-center"><Calendar className="h-4 w-4 mr-1.5 text-[#94A3B8]" /> Diunggah: 12 Okt 2026</div>
+  const [material, setMaterial] = useState<MaterialDetail | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!materialId) return;
+    let ignore = false;
+
+    async function loadDetail() {
+      setIsLoading(true);
+      setError("");
+      try {
+        const res = await apiRequest<ApiResponse<MaterialDetail>>(`/student/materials/${materialId}`);
+        if (!ignore && res.data) {
+          setMaterial(res.data);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err instanceof Error ? err.message : "Materi tidak dapat dimuat.");
+        }
+      } finally {
+        if (!ignore) setIsLoading(false);
+      }
+    }
+
+    void loadDetail();
+    return () => {
+      ignore = true;
+    };
+  }, [materialId]);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-[#982040] mb-2" />
+        <p className="text-xs text-[#574A4F] font-semibold">Memuat rincian materi...</p>
+      </div>
+    );
+  }
+
+  if (error || !material) {
+    return (
+      <div className="max-w-2xl mx-auto my-12 text-center p-8 bg-white rounded-2xl border border-[#E8E2E4]">
+        <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-3" />
+        <h2 className="text-xl font-bold text-[#260D14]">Materi Tidak Ditemukan</h2>
+        <p className="text-xs text-[#574A4F] mt-1 mb-6">
+          {error || "Materi mungkin belum diterbitkan atau tidak tersedia untuk kelas Anda."}
+        </p>
+        <Link
+          href="/dashboard/siswa/materi"
+          className="btn btn-primary text-xs inline-flex items-center gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Materi
+        </Link>
+      </div>
+    );
+  }
+
+  const attachments: MaterialAttachment[] = parseAttachments(material.AttachmentURL);
+  const imageAttachments = attachments.filter((a) => a.file_type === "image");
+  const docAttachments = attachments.filter((a) => a.file_type !== "image");
+
+  return (
+    <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
+      {/* Back button */}
+      <div>
+        <Link
+          href="/dashboard/siswa/materi"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#574A4F] hover:text-[#982040] transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Materi
+        </Link>
+      </div>
+
+      {/* Main Material Card */}
+      <div className="card overflow-hidden">
+        {/* Header Bar */}
+        <div className="border-b border-[#E8E2E4] p-6 sm:p-8 bg-gradient-to-r from-white via-white to-[#FAF7F8]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span className="badge badge-primary text-xs">
+              <BookOpen className="mr-1 h-3.5 w-3.5" />
+              {material.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
+            </span>
+            <span className="text-xs text-[#9C8E93] flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5 text-[#982040]" />
+              Diterbitkan: {new Date(material.CreatedAt).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#260D14] tracking-tight">
+            {material.Title}
+          </h1>
+
+          <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#574A4F]">
+            <User className="h-4 w-4 text-[#982040]" />
+            <span>Guru Pengampu: <strong>{material.ClassSubject?.Teacher?.Name || "Pendidik"}</strong></span>
           </div>
         </div>
-        
-        <div className="p-6 sm:p-8">
-          <div className="prose max-w-none text-[#475569] mb-8">
-            <p>React Hooks adalah fitur yang diperkenalkan pada React 16.8 yang memungkinkan Anda menggunakan state dan fitur React lainnya tanpa menulis kelas. Pada materi ini kita akan fokus membahas <strong>useState</strong> dan <strong>useEffect</strong>.</p>
-            <p>Silakan pelajari modul terlampir sebelum kelas minggu depan dimulai. Pastikan Anda sudah menginstall Node.js di komputer masing-masing.</p>
+
+        {/* Content Body */}
+        <div className="p-6 sm:p-8 space-y-6">
+          <div className="text-sm leading-relaxed text-[#260D14] whitespace-pre-wrap">
+            {material.Content || "Tidak ada deskripsi teks pada materi ini."}
           </div>
-          
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-5">
-            <h3 className="font-semibold text-[#0F172A] mb-3">Lampiran</h3>
-            <div className="flex items-center justify-between bg-white border border-[#E2E8F0] p-4 rounded-md">
-              <div className="flex items-center">
-                <div className="bg-red-100 p-2 rounded mr-3"><FileText className="h-5 w-5 text-red-600" /></div>
-                <div>
-                  <p className="font-medium text-sm text-[#0F172A]">Modul-1-React-Hooks.pdf</p>
-                  <p className="text-xs text-[#94A3B8]">2.4 MB</p>
-                </div>
+
+          {/* Screenshot Gallery (Inline Image Preview) */}
+          {imageAttachments.length > 0 && (
+            <div className="pt-4 border-t border-[#E8E2E4] space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#574A4F] flex items-center gap-1.5">
+                  <ImageIcon className="h-4 w-4 text-[#A8791E]" />
+                  Tangkapan Layar & Gambar ({imageAttachments.length})
+                </h3>
+                <span className="text-[11px] text-[#A8791E] font-semibold">Klik gambar untuk memperbesar</span>
               </div>
-              <button className="flex items-center text-sm font-medium text-[#982040] hover:text-[#801B36] bg-[#FFF0F3] px-3 py-1.5 rounded-md transition-colors">
-                <Download className="h-4 w-4 mr-1.5" /> Unduh
-              </button>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {imageAttachments.map((img, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => setSelectedImage(fileUrl(img.url))}
+                    className="group relative cursor-pointer overflow-hidden rounded-2xl border border-[#E8E2E4] bg-slate-50 shadow-2xs hover:border-[#E5B869] hover:shadow-md transition-all"
+                  >
+                    <div className="aspect-video w-full overflow-hidden bg-slate-100 flex items-center justify-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={fileUrl(img.url)}
+                        alt={img.filename}
+                        className="h-full w-full object-contain group-hover:scale-102 transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="p-3 bg-white border-t border-[#E8E2E4] flex items-center justify-between">
+                      <div className="min-w-0 pr-2">
+                        <p className="truncate text-xs font-bold text-[#260D14]">{img.filename}</p>
+                        <span className="badge badge-gold text-[9px] py-0 px-1.5 mt-0.5">Screenshot</span>
+                      </div>
+                      <a
+                        href={fileUrl(img.url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="rounded-lg p-1.5 text-[#574A4F] hover:text-[#982040] hover:bg-[#FFF0F3] transition-colors"
+                        title="Unduh / Buka di tab baru"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+
+          {/* Document Attachments */}
+          {docAttachments.length > 0 && (
+            <div className="pt-4 border-t border-[#E8E2E4] space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#574A4F] flex items-center gap-1.5">
+                <Paperclip className="h-4 w-4 text-[#982040]" />
+                Dokumen & Modul Lampiran ({docAttachments.length})
+              </h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {docAttachments.map((doc, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] p-3.5 hover:bg-white hover:border-[#982040] transition-colors shadow-2xs"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 pr-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF0F3] text-[#982040]">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-[#260D14]">{doc.filename}</p>
+                        <p className="text-[10px] text-[#64748B]">Dokumen Pendukung</p>
+                      </div>
+                    </div>
+                    <a
+                      href={fileUrl(doc.url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#982040] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#801B36] transition-colors shrink-0 shadow-2xs"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Unduh</span>
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Lightbox Modal for Image Fullscreen */}
+      {selectedImage && (
+        <div
+          onClick={() => setSelectedImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in"
+        >
+          <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl bg-white p-2 shadow-2xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={selectedImage}
+              alt="Preview Screenshot"
+              className="max-h-[85vh] w-auto max-w-full rounded-xl object-contain mx-auto"
+            />
+            <p className="text-center text-xs text-[#574A4F] pt-2 font-semibold">
+              Klik di mana saja untuk menutup pratinjau
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

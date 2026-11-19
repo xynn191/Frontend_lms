@@ -1,8 +1,10 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
+  AlertTriangle,
   Calendar,
   Check,
   CheckCircle2,
@@ -13,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { apiRequest, ApiResponse } from "@/lib/api";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SkeletonCard } from "@/components/ui/Skeleton";
 
 type Option = {
   ID: number;
@@ -61,6 +65,7 @@ export default function SiswaAssessmentPage() {
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
   const [isSubmittingQuiz, setIsSubmittingQuiz] = useState(false);
   const [quizScoreResult, setQuizScoreResult] = useState<number | null>(null);
+  const [showIncompleteConfirm, setShowIncompleteConfirm] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -95,6 +100,7 @@ export default function SiswaAssessmentPage() {
     setNotice("");
     setQuizScoreResult(null);
     setUserAnswers({});
+    setShowIncompleteConfirm(false);
     setCurrentQuizItem(item);
     setIsQuizModalOpen(true);
 
@@ -111,8 +117,8 @@ export default function SiswaAssessmentPage() {
     setUserAnswers((prev) => ({ ...prev, [questionID]: optionID }));
   };
 
-  const handleSubmitQuiz = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmitQuiz = async (e?: FormEvent, force = false) => {
+    if (e) e.preventDefault();
     if (!currentQuizItem) return;
 
     const answerArray = Object.entries(userAnswers).map(([qId, oId]) => ({
@@ -120,10 +126,12 @@ export default function SiswaAssessmentPage() {
       selected_option_id: Number(oId),
     }));
 
-    if (answerArray.length < activeQuestions.length) {
-      if (!window.confirm("Ada pertanyaan yang belum dijawab. Yakin ingin mengumpulkan?")) return;
+    if (!force && answerArray.length < activeQuestions.length) {
+      setShowIncompleteConfirm(true);
+      return;
     }
 
+    setShowIncompleteConfirm(false);
     setIsSubmittingQuiz(true);
     setError("");
     try {
@@ -162,13 +170,17 @@ export default function SiswaAssessmentPage() {
       )}
 
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : assessments.length === 0 ? (
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
-          Belum ada assessment yang diterbitkan untuk kelas Anda.
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="Belum Ada Assessment Diterbitkan"
+          description="Belum ada assessment pilihan ganda yang diterbitkan untuk kelas Anda."
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {assessments.map((item) => {
@@ -183,7 +195,7 @@ export default function SiswaAssessmentPage() {
               <div key={asm.ID} className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-3">
-                    <span className="bg-[#EBF3FC] text-[#006ADB] px-2.5 py-1 rounded-full text-xs font-semibold">
+                    <span className="bg-[#FFF0F3] text-[#982040] px-2.5 py-1 rounded-full text-xs font-semibold">
                       {asm.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
                     </span>
                     {isSubmitted ? (
@@ -191,7 +203,7 @@ export default function SiswaAssessmentPage() {
                         <CheckCircle2 className="h-3 w-3" /> Selesai
                       </span>
                     ) : isActiveSchedule ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800 animate-pulse">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF0F3] border border-rose-200 px-2.5 py-1 text-xs font-bold text-[#982040] animate-pulse">
                         Jadwal Aktif
                       </span>
                     ) : now < start ? (
@@ -206,7 +218,7 @@ export default function SiswaAssessmentPage() {
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="bg-[#F4F6FB] p-2.5 rounded-lg text-[#006ADB]">
+                    <div className="bg-[#F4F6FB] p-2.5 rounded-lg text-[#982040]">
                       <FileText className="h-6 w-6" />
                     </div>
                     <div>
@@ -219,11 +231,11 @@ export default function SiswaAssessmentPage() {
 
                   <div className="mt-4 space-y-1 text-xs text-[#64748B]">
                     <div className="flex items-center gap-2">
-                      <Calendar className="h-3.5 w-3.5 text-[#006ADB]" />
+                      <Calendar className="h-3.5 w-3.5 text-[#982040]" />
                       <span>{start.toLocaleDateString("id-ID")} - {end.toLocaleDateString("id-ID")}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 text-[#006ADB]" />
+                      <Clock className="h-3.5 w-3.5 text-[#982040]" />
                       <span>Durasi: {asm.DurationMinutes} Menit</span>
                     </div>
                   </div>
@@ -241,12 +253,21 @@ export default function SiswaAssessmentPage() {
                       Anda telah mengumpulkan assessment ini.
                     </div>
                   ) : isActiveSchedule ? (
-                    <button
-                      onClick={() => void openQuizRunner(item)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#006ADB] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0058B6] transition-colors shadow-sm"
-                    >
-                      <PlayCircle className="h-4 w-4" /> Kerjakan Assessment Sekarang
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void openQuizRunner(item)}
+                        className="flex-1 inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-semibold text-[#0F172A] hover:bg-gray-50 transition-colors"
+                      >
+                        Mode Modal
+                      </button>
+                      <Link
+                        href={`/dashboard/siswa/assessment/${item.Assessment.ID}`}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#982040] px-2.5 py-2 text-xs font-semibold text-white hover:bg-[#801B36] transition-colors shadow-sm"
+                      >
+                        <PlayCircle className="h-3.5 w-3.5" /> Halaman Ujian
+                      </Link>
+                    </div>
                   ) : (
                     <button
                       disabled
@@ -290,7 +311,7 @@ export default function SiswaAssessmentPage() {
                   <div className="pt-4">
                     <button
                       onClick={() => setIsQuizModalOpen(false)}
-                      className="rounded-lg bg-[#006ADB] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0058B6]"
+                      className="rounded-lg bg-[#982040] px-5 py-2 text-xs font-semibold text-white hover:bg-[#801B36]"
                     >
                       Tutup Modal
                     </button>
@@ -298,7 +319,7 @@ export default function SiswaAssessmentPage() {
                 </div>
               ) : activeQuestions.length === 0 ? (
                 <div className="flex h-32 items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-[#982040]" />
                 </div>
               ) : (
                 <form onSubmit={(e) => void handleSubmitQuiz(e)} className="space-y-6">
@@ -314,7 +335,7 @@ export default function SiswaAssessmentPage() {
                             <label
                               key={opt.ID}
                               className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer text-xs transition-colors ${
-                                isSelected ? "border-[#006ADB] bg-[#EBF3FC] font-semibold text-[#006ADB]" : "border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F1F5F9]"
+                                isSelected ? "border-[#982040] bg-[#FFF0F3] font-semibold text-[#982040]" : "border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F1F5F9]"
                               }`}
                             >
                               <input
@@ -322,7 +343,7 @@ export default function SiswaAssessmentPage() {
                                 name={`q_${q.ID}`}
                                 checked={isSelected}
                                 onChange={() => handleSelectOption(q.ID, opt.ID)}
-                                className="h-4 w-4 text-[#006ADB] focus:ring-[#006ADB]"
+                                className="h-4 w-4 text-[#982040] focus:ring-[#982040]"
                               />
                               <span>
                                 <strong className="mr-1">{String.fromCharCode(65 + oIndex)}.</strong> {opt.OptionText}
@@ -333,6 +354,34 @@ export default function SiswaAssessmentPage() {
                       </div>
                     </div>
                   ))}
+
+                  {showIncompleteConfirm && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2">
+                      <div className="flex items-center gap-2 text-amber-800 text-xs font-bold">
+                        <AlertTriangle className="h-4 w-4 shrink-0" />
+                        <span>Perhatian: Masih ada {activeQuestions.length - Object.keys(userAnswers).length} soal yang belum Anda jawab.</span>
+                      </div>
+                      <p className="text-[11px] text-amber-700">
+                        Soal yang tidak dijawab akan bernilai 0. Yakin ingin mengumpulkan sekarang?
+                      </p>
+                      <div className="flex gap-2 justify-end pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowIncompleteConfirm(false)}
+                          className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-50"
+                        >
+                          Periksa Kembali
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleSubmitQuiz(undefined, true)}
+                          className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+                        >
+                          Tetap Kumpulkan
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
                     <button
@@ -345,7 +394,7 @@ export default function SiswaAssessmentPage() {
                     <button
                       type="submit"
                       disabled={isSubmittingQuiz}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#006ADB] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0058B6] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#982040] px-5 py-2 text-xs font-semibold text-white hover:bg-[#801B36] disabled:opacity-60"
                     >
                       {isSubmittingQuiz && <Loader2 className="h-4 w-4 animate-spin" />}
                       Kumpulkan Jawaban

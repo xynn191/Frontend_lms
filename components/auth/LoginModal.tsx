@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X, ExternalLink } from "lucide-react";
 import Link from "next/link";
@@ -10,9 +11,13 @@ export function LoginModal() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const showLogin = searchParams.get("login");
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
-    // Prevent scrolling when modal is open
     if (showLogin) {
       document.body.style.overflow = "hidden";
     } else {
@@ -24,26 +29,26 @@ export function LoginModal() {
     };
   }, [showLogin]);
 
-  if (!showLogin) return null;
+  if (!showLogin || !mounted) return null;
 
   const closeModal = () => {
-    // Remove login=true from URL without full reload
     router.push("/", { scroll: false });
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[#0F172A]/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-[#0F172A]/50 backdrop-blur-sm transition-opacity animate-fade-in"
         onClick={closeModal}
       />
 
       {/* Modal Content */}
-      <div className="relative z-10 w-full max-w-md scale-100 transform overflow-hidden rounded-2xl bg-white p-6 md:p-8 shadow-2xl transition-all m-4 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative z-10 w-full max-w-md transform overflow-hidden rounded-3xl bg-white p-6 sm:p-8 shadow-2xl ring-1 ring-black/5 border border-[#E2E8F0] animate-fade-in">
         <button
+          type="button"
           onClick={closeModal}
-          className="absolute right-4 top-4 rounded-full p-2 text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] focus:outline-none transition-colors"
+          className="absolute right-4 top-4 rounded-full p-2 text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition-colors cursor-pointer"
         >
           <X className="h-5 w-5" />
           <span className="sr-only">Tutup</span>
@@ -51,17 +56,18 @@ export function LoginModal() {
 
         <LoginForm />
 
-        <div className="mt-8 pt-6 border-t border-[#E2E8F0] text-center">
+        <div className="mt-6 pt-5 border-t border-[#E2E8F0] text-center">
           <Link
             href="/login"
             onClick={closeModal}
-            className="inline-flex items-center text-sm font-medium text-[#475569] hover:text-[#006ADB]"
+            className="inline-flex items-center text-xs font-semibold text-[#64748B] hover:text-[#982040] transition-colors"
           >
-            Buka di halaman penuh
-            <ExternalLink className="ml-1.5 h-4 w-4" />
+            <span>Buka di halaman penuh (/login)</span>
+            <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

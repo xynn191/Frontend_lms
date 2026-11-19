@@ -16,7 +16,10 @@ import {
   X,
   ExternalLink,
 } from "lucide-react";
-import { apiRequest, ApiResponse } from "@/lib/api";
+import { apiRequest, ApiResponse, fileUrl } from "@/lib/api";
+import { DeleteDialog } from "@/components/ui/DeleteDialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SkeletonCard } from "@/components/ui/Skeleton";
 
 type ClassSubject = {
   ID: number;
@@ -49,6 +52,8 @@ export default function GuruMateriPage() {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Material | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -138,22 +143,13 @@ export default function GuruMateriPage() {
     setIsUploading(true);
     setError("");
     try {
-      const token = localStorage.getItem("auth_token");
       const uploadFormData = new FormData();
       uploadFormData.append("file", file);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/upload`, {
+      const payload = await apiRequest<{ url: string }>("/upload", {
         method: "POST",
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
         body: uploadFormData,
       });
-
-      const payload = await res.json();
-      if (!res.ok) {
-        throw new Error(payload.error || "Gagal mengunggah file");
-      }
 
       setFormData((prev) => ({ ...prev, attachment_url: payload.url }));
       setNotice(`File "${file.name}" berhasil diunggah!`);
@@ -223,16 +219,20 @@ export default function GuruMateriPage() {
     }
   };
 
-  const handleDelete = async (m: Material) => {
-    if (!window.confirm(`Hapus materi "${m.Title}"? Tindakan ini tidak dapat dibatalkan.`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
     setError("");
     setNotice("");
     try {
-      await apiRequest(`/teacher/materials/${m.ID}`, { method: "DELETE" });
+      await apiRequest(`/teacher/materials/${deleteTarget.ID}`, { method: "DELETE" });
       setNotice("Materi berhasil dihapus.");
+      setDeleteTarget(null);
       await refreshData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menghapus materi.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -248,7 +248,7 @@ export default function GuruMateriPage() {
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#006ADB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0058B6] transition-colors shadow-sm"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#982040] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#801B36] transition-colors shadow-sm"
         >
           <Plus className="h-4 w-4" /> Tambah Materi Baru
         </button>
@@ -270,23 +270,31 @@ export default function GuruMateriPage() {
 
       {/* Material List */}
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : materials.length === 0 ? (
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
-          Belum ada materi pembelajaran yang dibuat. Klik tombol di atas untuk membuat materi pertama Anda.
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="Belum Ada Materi Pembelajaran"
+          description="Belum ada materi pembelajaran yang dibuat. Klik tombol di atas untuk membuat materi pertama Anda."
+          action={{
+            label: "Tambah Materi Baru",
+            onClick: openCreateModal,
+          }}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {materials.map((m) => (
             <div
               key={m.ID}
-              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-all hover:border-[#006ADB] hover:shadow-md"
+              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-all hover:border-[#982040] hover:shadow-md"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#EBF3FC] px-2.5 py-1 text-xs font-semibold text-[#006ADB]">
+                  <span className="rounded-full bg-[#FFF0F3] px-2.5 py-1 text-xs font-semibold text-[#982040]">
                     {m.ClassSubject?.Class?.Name} • {m.ClassSubject?.Subject?.Name}
                   </span>
                   <button
@@ -310,12 +318,12 @@ export default function GuruMateriPage() {
 
                 {m.AttachmentURL && (
                   <div className="mt-4 flex items-center gap-2 rounded-lg bg-[#F8FAFC] p-2.5 border border-[#E2E8F0]">
-                    <FileText className="h-4 w-4 text-[#006ADB] shrink-0" />
+                    <FileText className="h-4 w-4 text-[#982040] shrink-0" />
                     <a
-                      href={`${process.env.NEXT_PUBLIC_API_URL}${m.AttachmentURL}`}
+                      href={fileUrl(m.AttachmentURL)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="truncate text-xs font-medium text-[#006ADB] hover:underline flex items-center gap-1"
+                      className="truncate text-xs font-medium text-[#982040] hover:underline flex items-center gap-1"
                     >
                       Buka Lampiran File <ExternalLink className="h-3 w-3" />
                     </a>
@@ -328,13 +336,13 @@ export default function GuruMateriPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => openEditModal(m)}
-                    className="rounded-md p-1.5 text-[#006ADB] hover:bg-[#EBF3FC]"
+                    className="rounded-md p-1.5 text-[#982040] hover:bg-[#FFF0F3]"
                     title="Ubah Materi"
                   >
                     <Edit3 className="h-4 w-4" />
                   </button>
                   <button
-                    onClick={() => void handleDelete(m)}
+                    onClick={() => setDeleteTarget(m)}
                     className="rounded-md p-1.5 text-rose-600 hover:bg-rose-50"
                     title="Hapus Materi"
                   >
@@ -373,7 +381,7 @@ export default function GuruMateriPage() {
                   onChange={(e) => setFormData({ ...formData, class_subject_id: e.target.value })}
                   required
                   disabled={!!editingMaterial}
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm outline-none focus:border-[#006ADB] focus:ring-1 focus:ring-[#006ADB]"
+                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 >
                   <option value="" disabled>
                     Pilih Kelas & Mapel
@@ -396,7 +404,7 @@ export default function GuruMateriPage() {
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Contoh: Pengenalan HTML & CSS Dasar"
                   required
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#006ADB] focus:ring-1 focus:ring-[#006ADB]"
+                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
@@ -407,7 +415,7 @@ export default function GuruMateriPage() {
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="Tuliskan materi penjelasan lengkap di sini..."
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#006ADB] focus:ring-1 focus:ring-[#006ADB]"
+                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
@@ -416,7 +424,7 @@ export default function GuruMateriPage() {
                   Lampiran File (PDF, Office, Gambar, Audio, Video max 25 MB)
                 </label>
                 <div className="mt-1 flex items-center gap-3">
-                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#EBF3FC] transition-colors">
+                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#FFF0F3] transition-colors">
                     {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                     {isUploading ? "Mengunggah..." : "Pilih File"}
                     <input
@@ -438,7 +446,7 @@ export default function GuruMateriPage() {
                   id="is_published"
                   checked={formData.is_published}
                   onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300 text-[#006ADB] focus:ring-[#006ADB]"
+                  className="h-4 w-4 rounded border-gray-300 text-[#982040] focus:ring-[#982040]"
                 />
                 <label htmlFor="is_published" className="cursor-pointer text-xs font-medium text-[#0F172A]">
                   Terbitkan Langsung (Jika tidak dicentang, materi disimpan sebagai Draf)
@@ -456,7 +464,7 @@ export default function GuruMateriPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#006ADB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0058B6] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#982040] px-4 py-2 text-xs font-semibold text-white hover:bg-[#801B36] disabled:opacity-60"
                 >
                   {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   Simpan Materi
@@ -466,6 +474,14 @@ export default function GuruMateriPage() {
           </div>
         </div>
       )}
+      {/* Delete Confirmation Dialog */}
+      <DeleteDialog
+        isOpen={!!deleteTarget}
+        itemName={deleteTarget?.Title}
+        isDeleting={isDeleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

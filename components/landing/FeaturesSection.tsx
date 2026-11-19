@@ -1,61 +1,150 @@
 "use client";
 
 import { useState } from "react";
-import { Shield, BookOpen, User, LineChart, GraduationCap } from "lucide-react";
+import {
+  Shield,
+  BookOpen,
+  User,
+  LineChart,
+  GraduationCap,
+  Database,
+  Users2,
+  LayoutDashboard,
+  FileText,
+  CheckCircle2,
+  BarChart2,
+  Sparkles,
+  ClipboardList,
+  Clock,
+  Compass,
+  FileCheck,
+  TrendingUp,
+  Landmark,
+  Eye,
+  PieChart,
+} from "lucide-react";
 
 export function FeaturesSection() {
   const [activeRole, setActiveRole] = useState("admin");
 
   const roles = [
-    { id: "admin", label: "Admin", icon: Shield },
-    { id: "guru", label: "Guru", icon: BookOpen },
+    { id: "admin", label: "Administrator", icon: Shield },
+    { id: "guru", label: "Guru Pengajar", icon: BookOpen },
     { id: "siswa", label: "Siswa", icon: User },
-    { id: "kurikulum", label: "Kurikulum", icon: LineChart },
+    { id: "kurikulum", label: "Tim Kurikulum", icon: LineChart },
     { id: "kepsek", label: "Kepala Sekolah", icon: GraduationCap },
   ];
 
   const features = {
     admin: [
-      { title: "Master Data", desc: "Kelola data jurusan, kelas, dan mata pelajaran secara terpusat." },
-      { title: "Manajemen User", desc: "Kontrol akses penuh untuk Siswa, Guru, Kurikulum, dan Kepala Sekolah." },
-      { title: "Dashboard Overview", desc: "Pantau total pengguna dan aktivitas terbaru dalam satu layar." },
+      {
+        icon: Database,
+        title: "Master Data Terpadu",
+        desc: "Kelola tahun akademik, jurusan, rombongan belajar (kelas), dan master mata pelajaran secara terpusat tanpa duplikasi.",
+      },
+      {
+        icon: Users2,
+        title: "Manajemen Akun Terpusat",
+        desc: "Kontrol akses penuh untuk Siswa, Guru, Kurikulum, dan Kepala Sekolah lengkap dengan import Excel massal.",
+      },
+      {
+        icon: LayoutDashboard,
+        title: "Dashboard Kontrol Penuh",
+        desc: "Pantau kesehatan sistem, statistik total pengguna sekolah, dan aktivitas akademik terbaru dalam satu layar.",
+      },
     ],
     guru: [
-      { title: "Mata Pelajaran", desc: "Kelola materi belajar dengan dukungan text, file, PDF, video, dan link." },
-      { title: "Assessment (MC)", desc: "Buat soal pilihan ganda yang otomatis dinilai oleh sistem." },
-      { title: "Rekap Nilai", desc: "Akses penuh ke nilai siswa, tugas, dan ujian untuk kelas yang diajar." },
+      {
+        icon: FileText,
+        title: "Manajemen Materi Multi-format",
+        desc: "Unggah bahan ajar berbasis teks, dokumen PDF, link materi eksternal, hingga video pembelajaran terstruktur.",
+      },
+      {
+        icon: CheckCircle2,
+        title: "Assessment Pilihan Ganda",
+        desc: "Buat bank soal ujian dengan sistem auto-grading instan begitu siswa selesai mengerjakan assessment.",
+      },
+      {
+        icon: BarChart2,
+        title: "Evaluasi & Rekap Nilai",
+        desc: "Periksa pengumpulan tugas siswa, berikan umpan balik langsung, dan rekap penilaian akademik tiap kelas.",
+      },
     ],
     siswa: [
-      { title: "Pembelajaran Fokus", desc: "Akses materi, tugas, dan ujian tanpa distraksi. Tidak ada akses nilai untuk menjaga fokus." },
-      { title: "Progress Belajar", desc: "Pantau tugas aktif, tugas mendatang, dan riwayat pengumpulan dengan mudah." },
-      { title: "Assessment Online", desc: "Kerjakan ujian langsung dari dashboard dengan sistem timer dan auto-submit." },
+      {
+        icon: Sparkles,
+        title: "Fokus Pembelajaran Murni",
+        desc: "Akses materi pelajaran terstruktur tanpa distraksi menu yang tidak relevan demi kenyamanan fokus belajar.",
+      },
+      {
+        icon: ClipboardList,
+        title: "Manajemen Tugas Terjadwal",
+        desc: "Pantau deadline tugas aktif, unggah jawaban file tugas, dan tinjau riwayat tugas yang telah dikumpulkan.",
+      },
+      {
+        icon: Clock,
+        title: "Ujian Online Terintegrasi",
+        desc: "Ikuti assessment dan kuis kelas langsung dari dashboard siswa dengan timer otomatis dan countdown transparan.",
+      },
     ],
     kurikulum: [
-      { title: "Monitoring Akademik", desc: "Akses penuh ke data nilai seluruh siswa, kelas, dan mata pelajaran." },
-      { title: "Aktivitas Guru", desc: "Pantau progress pembelajaran dan keaktifan guru di platform." },
-      { title: "Laporan Komprehensif", desc: "Generate laporan akademik untuk evaluasi kurikulum." },
+      {
+        icon: Compass,
+        title: "Monitoring Standar Kurikulum",
+        desc: "Pantau distribusi jam ajar, kesesuaian penugasan mata pelajaran guru, dan kesiapan materi semester.",
+      },
+      {
+        icon: TrendingUp,
+        title: "Analitik Perkembangan Belajar",
+        desc: "Akses analisis data nilai siswa lintas kelas dan angkatan untuk evaluasi mutu kurikulum sekolah.",
+      },
+      {
+        icon: FileCheck,
+        title: "Laporan Akademik Komprehensif",
+        desc: "Hasilkan rangkuman capaian belajar dan progres penyelesaian silabus materi untuk bahan rapat dewan guru.",
+      },
     ],
     kepsek: [
-      { title: "Monitoring Sekolah", desc: "Pantau aktivitas guru dan siswa dari level tertinggi." },
-      { title: "Akses Data Nilai", desc: "Lihat ringkasan nilai siswa untuk pengambilan keputusan strategis." },
-      { title: "Laporan Eksekutif", desc: "Export laporan komprehensif terkait kinerja sekolah." },
+      {
+        icon: Landmark,
+        title: "Executive School Dashboard",
+        desc: "Pantau denyut operasional sekolah dari level tertinggi dengan statistik keaktifan guru dan partisipasi siswa.",
+      },
+      {
+        icon: Eye,
+        title: "Supervisi Pembelajaran",
+        desc: "Tinjau transparansi kegiatan belajar mengajar serta rekap capaian nilai siswa per tingkatan kelas.",
+      },
+      {
+        icon: PieChart,
+        title: "Laporan Strategis Sekolah",
+        desc: "Dasar pengambilan keputusan berbasis data riil mengenai efektivitas proses pembelajaran sekolah.",
+      },
     ],
   };
 
   return (
-    <section id="fitur" className="py-24 bg-white">
-      <div className="container mx-auto max-w-7xl px-4 md:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
-            Solusi Spesifik untuk <span className="text-[#006ADB]">Setiap Peran</span>
+    <section id="fitur" className="py-24 bg-white relative">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-8">
+        {/* Section Header */}
+        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F3] border border-rose-200 px-3.5 py-1 text-xs font-bold text-[#982040] mb-4 shadow-2xs">
+            <span>Solusi Spesifik Peran</span>
+          </div>
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#260D14] sm:text-4xl md:text-5xl">
+            Satu Sistem untuk{" "}
+            <span className="bg-gradient-to-r from-[#982040] to-[#260D14] bg-clip-text text-transparent">
+              Semua Pemangku Kepentingan
+            </span>
           </h2>
-          <p className="mt-4 text-lg text-[#475569]">
-            Veyora menggunakan Role-Based Access Control (RBAC) yang memastikan setiap pengguna hanya melihat fitur yang relevan dengan tugasnya.
+          <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed">
+            Veyora dirancang dengan Role-Based Access Control (RBAC) ketat agar setiap pengguna
+            mendapatkan pengalaman kerja yang terfokus, rapi, dan sesuai wewenang.
           </p>
         </div>
 
-        {/* Role Tabs */}
-        <div className="flex flex-wrap justify-center gap-2 mb-12">
+        {/* Role Pill Navigation (Horizontal swipeable on mobile) */}
+        <div className="flex items-center justify-start sm:justify-center gap-2 mb-12 overflow-x-auto pb-3 sm:pb-0 px-1 sm:px-0 scrollbar-none">
           {roles.map((role) => {
             const Icon = role.icon;
             const isActive = activeRole === role.id;
@@ -63,34 +152,50 @@ export function FeaturesSection() {
               <button
                 key={role.id}
                 onClick={() => setActiveRole(role.id)}
-                className={`flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-all ${isActive
-                    ? "bg-[#006ADB] text-white shadow-md"
-                    : "bg-[#F8FAFC] text-[#475569] hover:bg-[#EBF3FC] hover:text-[#006ADB]"
-                  }`}
+                type="button"
+                className={`flex shrink-0 items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? "bg-[#260D14] text-white shadow-md shadow-[#260D14]/25 scale-[1.02]"
+                    : "bg-[#F8FAFC] text-[#475569] hover:bg-[#FFF0F3] hover:text-[#982040] border border-[#E2E8F0]"
+                }`}
               >
-                <Icon className="h-5 w-5" />
-                {role.label}
+                <Icon className={`h-4 w-4 ${isActive ? "text-[#E5B869]" : "text-[#64748B]"}`} />
+                <span>{role.label}</span>
               </button>
-            )
+            );
           })}
         </div>
 
-        {/* Feature Cards for Active Role */}
-        <div className="grid md:grid-cols-3 gap-8">
-          {features[activeRole as keyof typeof features].map((feature, idx) => (
-            <div key={idx} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-8 transition-shadow hover:shadow-lg">
-              <div className="h-12 w-12 rounded-lg bg-[#EBF3FC] text-[#006ADB] flex items-center justify-center mb-6">
-                <div className="h-6 w-6 rounded-full bg-[#006ADB]/20 flex items-center justify-center">
-                  <div className="h-2 w-2 rounded-full bg-[#006ADB]"></div>
+        {/* Feature Cards Grid */}
+        <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
+          {features[activeRole as keyof typeof features].map((feature, idx) => {
+            const Icon = feature.icon;
+            return (
+              <div
+                key={idx}
+                className="group relative flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/50 p-7 transition-all duration-300 hover:border-[#982040]/40 hover:bg-white hover:shadow-xl hover:-translate-y-1.5"
+              >
+                <div>
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#982040] shadow-xs border border-[#E2E8F0] mb-6 group-hover:bg-gradient-to-tr group-hover:from-[#982040] group-hover:to-[#B0284D] group-hover:text-white group-hover:border-transparent transition-all duration-300">
+                    <Icon className="h-7 w-7 stroke-[1.75]" />
+                  </div>
+                  <h3 className="text-xl font-bold text-[#260D14] mb-3 group-hover:text-[#982040] transition-colors">
+                    {feature.title}
+                  </h3>
+                  <p className="text-[#475569] text-sm leading-relaxed">
+                    {feature.desc}
+                  </p>
+                </div>
+
+                <div className="mt-8 pt-4 border-t border-slate-200/60 flex items-center gap-2 text-xs font-semibold text-[#982040]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#982040]" />
+                  <span>Fitur Aktif di Veyora</span>
                 </div>
               </div>
-              <h3 className="text-xl font-semibold text-[#0F172A] mb-3">{feature.title}</h3>
-              <p className="text-[#475569] leading-relaxed">{feature.desc}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
-

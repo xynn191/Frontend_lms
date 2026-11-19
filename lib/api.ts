@@ -11,7 +11,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const response = await fetch(`${apiUrl}${path}`, {
     ...init,
     headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.body && !(init.body instanceof FormData)
+        ? { "Content-Type": "application/json" }
+        : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
@@ -30,3 +32,8 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
 export type ApiResponse<T> = { data: T };
 
+export function fileUrl(path: string | undefined): string {
+  if (!path) return "";
+  const base = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/api\/?$/, "");
+  return `${base}${path}`;
+}

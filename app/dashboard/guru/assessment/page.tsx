@@ -19,6 +19,9 @@ import {
   X,
 } from "lucide-react";
 import { apiRequest, ApiResponse } from "@/lib/api";
+import { DeleteDialog } from "@/components/ui/DeleteDialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SkeletonCard } from "@/components/ui/Skeleton";
 
 type ClassSubject = {
   ID: number;
@@ -75,6 +78,8 @@ export default function GuruAssessmentPage() {
   // Modals
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAsm, setEditingAsm] = useState<Assessment | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Assessment | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const [isResultsModalOpen, setIsResultsModalOpen] = useState(false);
   const [selectedAsmForResults, setSelectedAsmForResults] = useState<Assessment | null>(null);
@@ -222,7 +227,7 @@ export default function GuruAssessmentPage() {
 
   const removeQuestion = (qIndex: number) => {
     if (formData.questions.length <= 1) {
-      alert("Assessment harus memiliki setidaknya 1 soal!");
+      setError("Assessment harus memiliki setidaknya 1 soal!");
       return;
     }
     setFormData((prev) => ({
@@ -413,16 +418,20 @@ export default function GuruAssessmentPage() {
     }
   };
 
-  const handleDelete = async (a: Assessment) => {
-    if (!window.confirm(`Hapus assessment "${a.Title}"? Tindakan ini tidak dapat dibatalkan.`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
     setError("");
     setNotice("");
     try {
-      await apiRequest(`/teacher/assessments/${a.ID}`, { method: "DELETE" });
+      await apiRequest(`/teacher/assessments/${deleteTarget.ID}`, { method: "DELETE" });
       setNotice("Assessment berhasil dihapus.");
+      setDeleteTarget(null);
       await refreshData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menghapus assessment.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -452,7 +461,7 @@ export default function GuruAssessmentPage() {
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#006ADB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0058B6] transition-colors shadow-sm"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#982040] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#801B36] transition-colors shadow-sm"
         >
           <Plus className="h-4 w-4" /> Buat Assessment Baru
         </button>
@@ -474,23 +483,31 @@ export default function GuruAssessmentPage() {
 
       {/* Assessment List */}
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : assessments.length === 0 ? (
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
-          Belum ada assessment pilihan ganda yang dibuat. Klik tombol di atas untuk membuat assessment baru.
-        </div>
+        <EmptyState
+          icon={GraduationCap}
+          title="Belum Ada Assessment"
+          description="Belum ada assessment pilihan ganda yang dibuat. Klik tombol di atas untuk membuat assessment baru."
+          action={{
+            label: "Buat Assessment Baru",
+            onClick: openCreateModal,
+          }}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {assessments.map((a) => (
             <div
               key={a.ID}
-              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-all hover:border-[#006ADB] hover:shadow-md"
+              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-all hover:border-[#982040] hover:shadow-md"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#EBF3FC] px-2.5 py-1 text-xs font-semibold text-[#006ADB]">
+                  <span className="rounded-full bg-[#FFF0F3] px-2.5 py-1 text-xs font-semibold text-[#982040]">
                     {a.ClassSubject?.Class?.Name} • {a.ClassSubject?.Subject?.Name}
                   </span>
                   <button
@@ -511,15 +528,15 @@ export default function GuruAssessmentPage() {
 
                 <div className="mt-4 space-y-1.5 text-xs text-[#64748B]">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-3.5 w-3.5 text-[#006ADB]" />
+                    <Calendar className="h-3.5 w-3.5 text-[#982040]" />
                     <span>Jadwal: {new Date(a.StartTime).toLocaleDateString("id-ID")} - {new Date(a.EndTime).toLocaleDateString("id-ID")}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-[#006ADB]" />
+                    <Clock className="h-3.5 w-3.5 text-[#982040]" />
                     <span>Durasi: {a.DurationMinutes} Menit</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <HelpCircle className="h-3.5 w-3.5 text-[#006ADB]" />
+                    <HelpCircle className="h-3.5 w-3.5 text-[#982040]" />
                     <span>Total Soal: {a.Questions?.length ?? 0} Pilihan Ganda</span>
                   </div>
                 </div>
@@ -528,7 +545,7 @@ export default function GuruAssessmentPage() {
               <div className="mt-6 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
                 <button
                   onClick={() => void openResultsModal(a)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#EBF3FC] px-3 py-1.5 text-xs font-semibold text-[#006ADB] hover:bg-[#D3E4FA] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF0F3] px-3 py-1.5 text-xs font-semibold text-[#982040] hover:bg-[#FCE7EC] transition-colors"
                 >
                   <GraduationCap className="h-4 w-4" /> Hasil Siswa
                 </button>
@@ -536,13 +553,13 @@ export default function GuruAssessmentPage() {
                 <div className="flex gap-1">
                   <button
                     onClick={() => void openEditModal(a)}
-                    className="rounded-md p-1.5 text-[#006ADB] hover:bg-[#EBF3FC]"
+                    className="rounded-md p-1.5 text-[#982040] hover:bg-[#FFF0F3]"
                     title="Ubah Assessment"
                   >
                     <Edit3 className="h-4 w-4" />
                   </button>
                   <button
-                    onClick={() => void handleDelete(a)}
+                    onClick={() => setDeleteTarget(a)}
                     className="rounded-md p-1.5 text-rose-600 hover:bg-rose-50"
                     title="Hapus Assessment"
                   >
@@ -578,7 +595,7 @@ export default function GuruAssessmentPage() {
                   onChange={(e) => setFormData({ ...formData, class_subject_id: e.target.value })}
                   required
                   disabled={!!editingAsm}
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm outline-none focus:border-[#006ADB] focus:ring-1 focus:ring-[#006ADB]"
+                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 >
                   <option value="" disabled>
                     Pilih Kelas & Mapel
@@ -601,7 +618,7 @@ export default function GuruAssessmentPage() {
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Contoh: Kuis Pilihan Ganda Bab 1"
                   required
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#006ADB] focus:ring-1 focus:ring-[#006ADB]"
+                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
@@ -613,7 +630,7 @@ export default function GuruAssessmentPage() {
                     value={formData.start_time}
                     onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
                     required
-                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#006ADB]"
+                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
                   />
                 </div>
                 <div>
@@ -623,7 +640,7 @@ export default function GuruAssessmentPage() {
                     value={formData.end_time}
                     onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
                     required
-                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#006ADB]"
+                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
                   />
                 </div>
                 <div>
@@ -634,7 +651,7 @@ export default function GuruAssessmentPage() {
                     value={formData.duration_minutes}
                     onChange={(e) => setFormData({ ...formData, duration_minutes: Number(e.target.value) })}
                     required
-                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#006ADB]"
+                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
                   />
                 </div>
               </div>
@@ -668,7 +685,7 @@ export default function GuruAssessmentPage() {
                     <button
                       type="button"
                       onClick={addQuestion}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#006ADB] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#982040] hover:underline"
                     >
                       <Plus className="h-3.5 w-3.5" /> Tambah Soal
                     </button>
@@ -709,7 +726,7 @@ KUNCI: A`}</pre>
                 {formData.questions.map((q, qIndex) => (
                   <div key={qIndex} className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#006ADB]">Soal #{qIndex + 1}</span>
+                      <span className="text-xs font-bold text-[#982040]">Soal #{qIndex + 1}</span>
                       <button
                         type="button"
                         onClick={() => removeQuestion(qIndex)}
@@ -725,7 +742,7 @@ KUNCI: A`}</pre>
                       onChange={(e) => updateQuestionText(qIndex, e.target.value)}
                       placeholder="Tuliskan teks pertanyaan di sini..."
                       required
-                      className="block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs outline-none focus:border-[#006ADB]"
+                      className="block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs outline-none focus:border-[#982040]"
                     />
 
                     <div className="space-y-2">
@@ -737,7 +754,7 @@ KUNCI: A`}</pre>
                             name={`correct_opt_${qIndex}`}
                             checked={opt.is_correct}
                             onChange={() => setCorrectOption(qIndex, oIndex)}
-                            className="h-4 w-4 text-[#006ADB] focus:ring-[#006ADB]"
+                            className="h-4 w-4 text-[#982040] focus:ring-[#982040]"
                           />
                           <input
                             type="text"
@@ -762,7 +779,7 @@ KUNCI: A`}</pre>
                   id="is_published_asm"
                   checked={formData.is_published}
                   onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300 text-[#006ADB] focus:ring-[#006ADB]"
+                  className="h-4 w-4 rounded border-gray-300 text-[#982040] focus:ring-[#982040]"
                 />
                 <label htmlFor="is_published_asm" className="cursor-pointer text-xs font-medium text-[#0F172A]">
                   Terbitkan Langsung (Siswa hanya dapat mengerjakan pada waktu mulai & aktif)
@@ -780,7 +797,7 @@ KUNCI: A`}</pre>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#006ADB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0058B6] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#982040] px-4 py-2 text-xs font-semibold text-white hover:bg-[#801B36] disabled:opacity-60"
                 >
                   {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   Simpan Assessment
@@ -808,7 +825,7 @@ KUNCI: A`}</pre>
             <div className="p-6 overflow-y-auto flex-1">
               {isLoadingResults ? (
                 <div className="flex h-48 items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-[#982040]" />
                 </div>
               ) : results.length === 0 ? (
                 <div className="p-8 text-center text-sm text-[#64748B]">Belum ada siswa yang mengerjakan assessment ini.</div>
@@ -844,6 +861,14 @@ KUNCI: A`}</pre>
           </div>
         </div>
       )}
+      {/* Delete Confirmation Dialog */}
+      <DeleteDialog
+        isOpen={!!deleteTarget}
+        itemName={deleteTarget?.Title}
+        isDeleting={isDeleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

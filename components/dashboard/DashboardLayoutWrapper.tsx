@@ -41,11 +41,11 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
   }, [role, router]);
 
   if (!role || authorizedRole !== role) {
-    return <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]"><div className="h-8 w-8 animate-spin rounded-full border-4 border-[#006ADB] border-t-transparent" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-[#FAF7F8]"><div className="h-8 w-8 animate-spin rounded-full border-4 border-[#982040] border-t-transparent" /></div>;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen overflow-hidden bg-[#FAF7F8]">
       <Sidebar
         role={role}
         isOpen={isSidebarOpen}

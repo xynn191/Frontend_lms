@@ -1,115 +1,464 @@
-"use client"
-import { useState } from "react";
-import { Clock, AlertCircle } from "lucide-react";
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Clock,
+  HelpCircle,
+  Loader2,
+  Send,
+  X,
+} from "lucide-react";
+import { apiRequest, ApiResponse } from "@/lib/api";
+
+type Option = {
+  ID: number;
+  OptionText: string;
+};
+
+type Question = {
+  ID: number;
+  QuestionText: string;
+  Options: Option[];
+};
+
+type Assessment = {
+  ID: number;
+  Title: string;
+  Description: string;
+  StartTime: string;
+  EndTime: string;
+  DurationMinutes: number;
+  Questions?: Question[];
+  ClassSubject?: {
+    Subject?: { Name: string };
+    Teacher?: { Name: string };
+  };
+};
+
+type StudentAssessmentDetail = {
+  Assessment: Assessment;
+  submission?: {
+    ID: number;
+    Score?: number | null;
+    SubmittedAt: string;
+  };
+};
 
 export default function KerjakanAssessmentPage() {
-  const [currentNumber, setCurrentNumber] = useState(1);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
-  const [isFinished, setIsFinished] = useState(false);
+  const params = useParams();
+  const assessmentId = params?.id as string;
 
-  const questions = [
-    { id: 1, text: "Apa kepanjangan dari HTML?", options: ["Hyper Text Markup Language", "Hyperlinks and Text Markup Language", "Home Tool Markup Language", "Hyper Tool Markup Language"] },
-    { id: 2, text: "Di dalam React, hook apa yang digunakan untuk mengatur state?", options: ["useEffect", "useState", "useContext", "useReducer"] },
-    { id: 3, text: "Apa fungsi utama dari CSS?", options: ["Membuat database", "Mengatur logika website", "Mengatur gaya dan tampilan (styling) website", "Menyimpan data user"] },
-  ];
+  const [assessmentData, setAssessmentData] = useState<StudentAssessmentDetail | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (isFinished) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionResult, setSubmissionResult] = useState<{ Score: number } | null>(null);
+
+  // Timer state
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const hasAutoSubmitted = useRef(false);
+
+  useEffect(() => {
+    if (!assessmentId) return;
+    let ignore = false;
+
+    async function loadAssessment() {
+      setIsLoading(true);
+      setError("");
+      try {
+        const res = await apiRequest<ApiResponse<StudentAssessmentDetail>>(`/student/assessments/${assessmentId}`);
+        if (!ignore && res.data) {
+          setAssessmentData(res.data);
+
+          if (!res.data.submission) {
+            // Hitung countdown timer
+            const now = Date.now();
+            const end = new Date(res.data.Assessment.EndTime).getTime();
+            const maxDurationSec = (res.data.Assessment.DurationMinutes || 60) * 60;
+            const diffToEndSec = Math.max(0, Math.floor((end - now) / 1000));
+            const initialSec = Math.min(maxDurationSec, diffToEndSec);
+            setRemainingSeconds(initialSec);
+          }
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err instanceof Error ? err.message : "Gagal memuat ujian online.");
+        }
+      } finally {
+        if (!ignore) setIsLoading(false);
+      }
+    }
+
+    void loadAssessment();
+    return () => {
+      ignore = true;
+    };
+  }, [assessmentId]);
+
+  const questions = useMemo(() => {
+    return assessmentData?.Assessment.Questions || [];
+  }, [assessmentData]);
+
+  // Countdown Interval
+  useEffect(() => {
+    if (remainingSeconds === null || remainingSeconds <= 0 || assessmentData?.submission || submissionResult) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setRemainingSeconds((prev) => {
+        if (prev === null || prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [remainingSeconds, assessmentData?.submission, submissionResult]);
+
+  const handleSubmit = useCallback(
+    async (isAuto = false) => {
+      if (isSubmitting || hasAutoSubmitted.current) return;
+      if (isAuto) {
+        hasAutoSubmitted.current = true;
+      } else {
+        const answeredCount = Object.keys(selectedAnswers).length;
+        if (answeredCount < questions.length) {
+          const confirmed = window.confirm(
+            `Anda baru menjawab ${answeredCount} dari ${questions.length} soal. Yakin ingin mengumpulkan sekarang?`
+          );
+          if (!confirmed) return;
+        }
+      }
+
+      setIsSubmitting(true);
+      setError("");
+
+      try {
+        const answerPayload = Object.entries(selectedAnswers).map(([qId, oId]) => ({
+          question_id: Number(qId),
+          selected_option_id: Number(oId),
+        }));
+
+        const res = await apiRequest<ApiResponse<{ Score: number }>>(
+          `/student/assessments/${assessmentId}/submit`,
+          {
+            method: "POST",
+            body: JSON.stringify({ answers: answerPayload }),
+          }
+        );
+
+        setSubmissionResult(res.data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Gagal mengirimkan jawaban ujian.");
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [assessmentId, isSubmitting, questions.length, selectedAnswers]
+  );
+
+  // Auto-submit when timer reaches 0
+  useEffect(() => {
+    if (
+      remainingSeconds === 0 &&
+      !hasAutoSubmitted.current &&
+      !assessmentData?.submission &&
+      !submissionResult
+    ) {
+      void handleSubmit(true);
+    }
+  }, [remainingSeconds, assessmentData?.submission, submissionResult, handleSubmit]);
+
+  if (isLoading) {
     return (
-      <div className="max-w-2xl mx-auto mt-12 text-center animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-10">
-          <div className="bg-green-100 text-green-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl font-bold">
-            90
+      <div className="flex flex-col items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-[#982040] mb-2" />
+        <p className="text-sm text-[#475569]">Memuat lembar ujian online...</p>
+      </div>
+    );
+  }
+
+  if (!assessmentData) {
+    return (
+      <div className="max-w-2xl mx-auto py-12 text-center">
+        <h2 className="text-xl font-bold text-[#0F172A] mb-2">Ujian Tidak Tersedia</h2>
+        <p className="text-sm text-[#475569] mb-6">Ujian tidak ditemukan, belum dimulai, atau jadwalnya telah berakhir.</p>
+        <Link
+          href="/dashboard/siswa/assessment"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-[#982040] text-white rounded-lg text-sm font-medium hover:bg-[#801B36]"
+        >
+          <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Ujian
+        </Link>
+      </div>
+    );
+  }
+
+  // Jika sudah dikumpulkan sebelumnya atau baru saja dikumpulkan
+  const finalScore = submissionResult?.Score ?? assessmentData.submission?.Score;
+  if (assessmentData.submission || submissionResult) {
+    return (
+      <div className="max-w-2xl mx-auto my-12 animate-fade-in text-center">
+        <div className="bg-white border border-[#E2E8F0] rounded-3xl shadow-sm p-8 sm:p-12">
+          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 mb-6 ring-8 ring-emerald-50">
+            <Award className="h-12 w-12" />
           </div>
-          <h2 className="text-2xl font-bold text-[#0F172A] mb-2">Ujian Selesai!</h2>
-          <p className="text-[#475569] mb-8">Terima kasih, jawaban Anda telah tersimpan otomatis di dalam sistem.</p>
-          <Link href="/dashboard/siswa/assessment" className="bg-[#006ADB] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#0058B6] transition-colors">
-            Kembali ke Daftar Ujian
-          </Link>
+
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#260D14] mb-2">
+            Ujian Telah Tuntas!
+          </h2>
+          <p className="text-sm text-[#475569] mb-6">
+            Jawaban Anda telah tersimpan dan dievaluasi secara otomatis oleh sistem LMS Veyora.
+          </p>
+
+          <div className="inline-flex flex-col items-center justify-center rounded-2xl bg-gradient-to-b from-[#F8FAFC] to-[#FFF0F3] border border-[#CBD5E1] p-6 mb-8 min-w-[200px]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#982040]">Nilai Akhir Anda</span>
+            <span className="text-5xl font-black text-[#260D14] mt-1">
+              {finalScore !== null && finalScore !== undefined ? finalScore : "—"}
+            </span>
+            <span className="text-[11px] text-[#64748B] mt-1">Skala Maksimal 100</span>
+          </div>
+
+          <div>
+            <Link
+              href="/dashboard/siswa/assessment"
+              className="inline-flex items-center gap-2 bg-[#982040] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#801B36] transition-colors shadow-sm text-sm"
+            >
+              <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Ujian
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
-  const handleSelect = (ans: string) => {
-    setSelectedAnswers(prev => ({ ...prev, [currentNumber]: ans }));
+  if (questions.length === 0) {
+    return (
+      <div className="max-w-2xl mx-auto py-12 text-center bg-white rounded-2xl border border-[#E2E8F0] p-8">
+        <HelpCircle className="h-12 w-12 text-amber-500 mx-auto mb-3" />
+        <h3 className="text-lg font-bold text-[#0F172A] mb-1">Belum Ada Soal</h3>
+        <p className="text-sm text-[#475569] mb-6">Guru pengampu belum mengunggah butir pertanyaan untuk ujian ini.</p>
+        <Link
+          href="/dashboard/siswa/assessment"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-[#982040] text-white rounded-lg text-sm font-medium hover:bg-[#801B36]"
+        >
+          <ArrowLeft className="h-4 w-4" /> Kembali
+        </Link>
+      </div>
+    );
+  }
+
+  const currentQuestion = questions[currentIndex];
+  const formatTimer = (totalSeconds: number) => {
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    if (hours > 0) {
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   };
 
-  const activeQuestion = questions.find(q => q.id === currentNumber);
+  const isLowTime = remainingSeconds !== null && remainingSeconds < 300; // < 5 mins
 
   return (
-    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="lg:col-span-3 space-y-6">
-        <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-6 flex justify-between items-center">
-          <div>
-            <h1 className="text-xl font-bold text-[#0F172A]">Ujian Tengah Semester (UTS)</h1>
-            <p className="text-sm text-[#475569]">Pemrograman Web</p>
-          </div>
-          <div className="flex items-center text-red-600 bg-red-50 border border-red-200 px-4 py-2 rounded-lg font-mono font-bold text-lg">
-            <Clock className="h-5 w-5 mr-2" /> 01:29:45
-          </div>
+    <div className="max-w-6xl mx-auto space-y-6 animate-fade-in pb-12">
+      {/* Top Bar Ujian */}
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-4 z-20">
+        <div>
+          <span className="bg-[#FFF0F3] text-[#982040] px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
+            {assessmentData.Assessment.ClassSubject?.Subject?.Name || "Ujian Online"}
+          </span>
+          <h1 className="text-xl sm:text-2xl font-black text-[#260D14] mt-1">
+            {assessmentData.Assessment.Title}
+          </h1>
         </div>
 
-        <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm overflow-hidden">
-          <div className="bg-[#F8FAFC] border-b border-[#E2E8F0] px-6 py-4 flex justify-between items-center">
-            <h3 className="font-semibold text-[#0F172A]">Soal Nomor {currentNumber}</h3>
-            <span className="text-sm font-medium text-[#475569] bg-white px-3 py-1 rounded border border-[#E2E8F0]">Bobot: 10 Poin</span>
+        {remainingSeconds !== null && (
+          <div
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-base font-extrabold border shadow-sm ${
+              isLowTime
+                ? "bg-red-50 border-red-300 text-red-600 animate-pulse"
+                : "bg-[#FFF0F3] border-[#CBD5E1] text-[#982040]"
+            }`}
+          >
+            <Clock className="h-5 w-5" />
+            <span>Sisa Waktu: {formatTimer(remainingSeconds)}</span>
           </div>
-          <div className="p-6 sm:p-8">
-            <p className="text-lg text-[#0F172A] mb-8 leading-relaxed">{activeQuestion?.text}</p>
-            <div className="space-y-3">
-              {activeQuestion?.options.map((opt, i) => (
-                <button 
-                  key={i} 
-                  onClick={() => handleSelect(opt)}
-                  className={`w-full text-left p-4 rounded-lg border-2 transition-all ${selectedAnswers[currentNumber] === opt ? 'border-[#006ADB] bg-[#EBF3FC] text-[#006ADB] font-medium' : 'border-[#E2E8F0] hover:border-gray-300 text-[#475569]'}`}
-                >
-                  <span className="inline-block w-6 font-bold mr-2">{String.fromCharCode(65 + i)}.</span> {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] px-6 py-4 flex justify-between items-center">
-            <button 
-              disabled={currentNumber === 1}
-              onClick={() => setCurrentNumber(c => c - 1)}
-              className="px-5 py-2 rounded-lg font-medium border border-[#E2E8F0] bg-white text-[#475569] hover:bg-gray-50 disabled:opacity-50"
-            >
-              Sebelumnya
-            </button>
-            
-            {currentNumber < questions.length ? (
-              <button 
-                onClick={() => setCurrentNumber(c => c + 1)}
-                className="px-5 py-2 rounded-lg font-medium bg-[#006ADB] text-white hover:bg-[#0058B6]"
-              >
-                Selanjutnya
-              </button>
-            ) : (
-               <button 
-                onClick={() => setIsFinished(true)}
-                className="px-5 py-2 rounded-lg font-bold bg-green-600 text-white hover:bg-green-700"
-              >
-                Selesai & Kumpulkan
-              </button>
-            )}
-          </div>
-        </div>
+        )}
       </div>
 
-      <div className="lg:col-span-1">
-        <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm p-6 sticky top-6">
-          <h3 className="font-semibold text-[#0F172A] mb-4 flex items-center"><AlertCircle className="h-4 w-4 mr-2 text-[#006ADB]" /> Navigasi Soal</h3>
-          <div className="grid grid-cols-5 gap-2">
-            {questions.map((q) => (
+      {error && (
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between">
+          <span>{error}</span>
+          <button onClick={() => setError("")}><X className="h-4 w-4" /></button>
+        </div>
+      )}
+
+      {/* Grid: Lembar Soal & Navigasi Nomor */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        {/* Kolom Soal (3 Cols) */}
+        <div className="lg:col-span-3 space-y-6">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-[#F8FAFC] border-b border-[#E2E8F0] px-6 py-4 flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#982040]">
+                Soal Nomor {currentIndex + 1} dari {questions.length}
+              </span>
+              <span className="text-xs text-[#64748B] bg-white px-3 py-1 rounded-md border border-[#E2E8F0]">
+                Pilihan Ganda
+              </span>
+            </div>
+
+            <div className="p-6 sm:p-8 space-y-6">
+              <p className="text-base sm:text-lg font-medium text-[#0F172A] leading-relaxed whitespace-pre-wrap">
+                {currentQuestion.QuestionText}
+              </p>
+
+              <div className="space-y-3 pt-2">
+                {currentQuestion.Options.map((opt, idx) => {
+                  const isSelected = selectedAnswers[currentQuestion.ID] === opt.ID;
+                  const letter = String.fromCharCode(65 + idx);
+
+                  return (
+                    <button
+                      key={opt.ID}
+                      type="button"
+                      onClick={() =>
+                        setSelectedAnswers((prev) => ({
+                          ...prev,
+                          [currentQuestion.ID]: opt.ID,
+                        }))
+                      }
+                      className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${
+                        isSelected
+                          ? "border-[#982040] bg-[#FFF0F3] text-[#260D14] shadow-sm font-medium"
+                          : "border-[#E2E8F0] bg-white hover:border-[#CBD5E1] text-[#334155]"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                          isSelected
+                            ? "bg-[#982040] text-white"
+                            : "bg-[#F1F5F9] text-[#475569]"
+                        }`}
+                      >
+                        {letter}
+                      </span>
+                      <span className="text-sm pt-0.5 leading-relaxed">{opt.OptionText}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Navigasi Prev / Next */}
+            <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] px-6 py-4 flex items-center justify-between">
               <button
-                key={q.id}
-                onClick={() => setCurrentNumber(q.id)}
-                className={`w-10 h-10 flex items-center justify-center rounded font-medium border text-sm transition-colors ${currentNumber === q.id ? 'ring-2 ring-[#006ADB] ring-offset-2 border-[#006ADB] bg-[#006ADB] text-white' : selectedAnswers[q.id] ? 'bg-[#EBF3FC] border-[#006ADB] text-[#006ADB]' : 'border-[#E2E8F0] text-[#475569] hover:bg-gray-50'}`}
+                type="button"
+                disabled={currentIndex === 0}
+                onClick={() => setCurrentIndex((c) => c - 1)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-[#CBD5E1] bg-white text-[#475569] hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                {q.id}
+                <ArrowLeft className="h-4 w-4" /> Soal Sebelumnya
               </button>
-            ))}
+
+              {currentIndex < questions.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setCurrentIndex((c) => c + 1)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-[#982040] text-white hover:bg-[#801B36] transition-colors shadow-sm"
+                >
+                  Soal Berikutnya <ArrowRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handleSubmit(false)}
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Mengumpulkan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      <span>Selesai & Kumpulkan</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Kolom Lembar Nomor Soal (1 Col) */}
+        <div className="lg:col-span-1 space-y-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-5 space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#260D14]">
+              Daftar Nomor Soal
+            </h4>
+
+            <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 gap-2">
+              {questions.map((q, idx) => {
+                const isAnswered = selectedAnswers[q.ID] !== undefined;
+                const isCurrent = idx === currentIndex;
+
+                return (
+                  <button
+                    key={q.ID}
+                    type="button"
+                    onClick={() => setCurrentIndex(idx)}
+                    className={`h-10 rounded-xl text-xs font-bold transition-all flex items-center justify-center ${
+                      isCurrent
+                        ? "ring-2 ring-offset-2 ring-[#982040] bg-[#982040] text-white shadow-md"
+                        : isAnswered
+                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                        : "bg-[#F8FAFC] text-[#64748B] border border-[#CBD5E1] hover:bg-gray-100"
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-3 border-t border-[#E2E8F0] space-y-2 text-[11px] text-[#475569]">
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full bg-emerald-500" />
+                <span>Sudah Dijawab ({Object.keys(selectedAnswers).length})</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full bg-[#CBD5E1]" />
+                <span>Belum Dijawab ({questions.length - Object.keys(selectedAnswers).length})</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleSubmit(false)}
+              disabled={isSubmitting}
+              className="w-full mt-4 flex items-center justify-center gap-2 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50"
+            >
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+              <span>Kumpulkan Ujian</span>
+            </button>
           </div>
         </div>
       </div>

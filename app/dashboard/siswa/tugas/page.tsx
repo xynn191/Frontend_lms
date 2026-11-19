@@ -11,7 +11,10 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { apiRequest, ApiResponse } from "@/lib/api";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SkeletonCard } from "@/components/ui/Skeleton";
 
 type StudentTaskItem = {
   ID: number;
@@ -94,22 +97,13 @@ export default function SiswaTugasPage() {
     setIsUploading(true);
     setError("");
     try {
-      const token = localStorage.getItem("auth_token");
       const uploadFormData = new FormData();
       uploadFormData.append("file", file);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/upload`, {
+      const payload = await apiRequest<{ url: string }>("/upload", {
         method: "POST",
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
         body: uploadFormData,
       });
-
-      const payload = await res.json();
-      if (!res.ok) {
-        throw new Error(payload.error || "Gagal mengunggah file");
-      }
 
       setFileUrl(payload.url);
       setNotice(`File "${file.name}" berhasil diunggah!`);
@@ -169,13 +163,17 @@ export default function SiswaTugasPage() {
       )}
 
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : tasks.length === 0 ? (
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
-          Belum ada tugas yang diterbitkan untuk kelas Anda.
-        </div>
+        <EmptyState
+          icon={ClipboardList}
+          title="Belum Ada Tugas Diterbitkan"
+          description="Belum ada tugas yang diterbitkan untuk kelas Anda."
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {tasks.map((t) => {
@@ -185,7 +183,7 @@ export default function SiswaTugasPage() {
               <div key={t.ID} className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-3">
-                    <span className="bg-[#EBF3FC] text-[#006ADB] px-2.5 py-1 rounded-full text-xs font-semibold">
+                    <span className="bg-[#FFF0F3] text-[#982040] px-2.5 py-1 rounded-full text-xs font-semibold">
                       {t.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
                     </span>
                     {isSubmitted ? (
@@ -200,7 +198,7 @@ export default function SiswaTugasPage() {
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="bg-[#F4F6FB] p-2.5 rounded-lg text-[#006ADB]">
+                    <div className="bg-[#F4F6FB] p-2.5 rounded-lg text-[#982040]">
                       <ClipboardList className="h-6 w-6" />
                     </div>
                     <div>
@@ -226,12 +224,18 @@ export default function SiswaTugasPage() {
                   )}
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
+                <div className="mt-5 pt-4 border-t border-[#E2E8F0] flex gap-2">
+                  <Link
+                    href={`/dashboard/siswa/tugas/${t.ID}`}
+                    className="flex-1 inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-gray-50 transition-colors"
+                  >
+                    Detail Tugas
+                  </Link>
                   <button
                     onClick={() => openSubmitModal(t)}
-                    className="w-full inline-flex items-center justify-center rounded-lg bg-[#006ADB] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0058B6] transition-colors"
+                    className="flex-1 inline-flex items-center justify-center rounded-lg bg-[#982040] px-3 py-2 text-xs font-semibold text-white hover:bg-[#801B36] transition-colors"
                   >
-                    {isSubmitted ? "Ubah Pengumpulkan Tugas" : "Kumpulkan Tugas"}
+                    {isSubmitted ? "Ubah Kumpul" : "Kumpulkan"}
                   </button>
                 </div>
               </div>
@@ -258,7 +262,7 @@ export default function SiswaTugasPage() {
               <div>
                 <label className="block text-xs font-semibold text-[#334155]">Upload File Jawaban (Max 25 MB)</label>
                 <div className="mt-1 flex items-center gap-3">
-                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#EBF3FC] transition-colors">
+                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#FFF0F3] transition-colors">
                     {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                     {isUploading ? "Mengunggah..." : "Pilih File"}
                     <input type="file" className="sr-only" onChange={(e) => void handleFileUpload(e)} disabled={isUploading} />
@@ -274,7 +278,7 @@ export default function SiswaTugasPage() {
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#006ADB]"
+                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040]"
                 />
               </div>
 
@@ -289,7 +293,7 @@ export default function SiswaTugasPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#006ADB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0058B6] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#982040] px-4 py-2 text-xs font-semibold text-white hover:bg-[#801B36] disabled:opacity-60"
                 >
                   {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   Kirim Jawaban

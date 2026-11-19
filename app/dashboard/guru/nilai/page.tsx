@@ -17,6 +17,8 @@ import {
   X,
 } from "lucide-react";
 import { apiRequest, ApiResponse } from "@/lib/api";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SkeletonTable } from "@/components/ui/Skeleton";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -88,7 +90,7 @@ function ScoreBadge({ score }: { score: number | null | undefined }) {
     s >= 85
       ? "bg-emerald-100 text-emerald-700"
       : s >= 70
-      ? "bg-blue-100 text-blue-700"
+      ? "bg-[#FFF0F3] text-[#982040] border border-rose-200"
       : s >= 60
       ? "bg-amber-100 text-amber-700"
       : "bg-red-100 text-red-700";
@@ -174,7 +176,7 @@ function GradeEditModal({ student, taskTitle, submissionId, onClose, onSaved }: 
               value={score}
               onChange={(e) => setScore(e.target.value)}
               disabled={!submissionId}
-              className="mt-1.5 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#006ADB] focus:ring-1 focus:ring-[#006ADB] disabled:cursor-not-allowed disabled:bg-slate-50"
+              className="mt-1.5 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040] disabled:cursor-not-allowed disabled:bg-slate-50"
               placeholder="Masukkan nilai..."
             />
           </label>
@@ -185,7 +187,7 @@ function GradeEditModal({ student, taskTitle, submissionId, onClose, onSaved }: 
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               disabled={!submissionId}
-              className="mt-1.5 block w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#006ADB] focus:ring-1 focus:ring-[#006ADB] disabled:cursor-not-allowed disabled:bg-slate-50"
+              className="mt-1.5 block w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040] disabled:cursor-not-allowed disabled:bg-slate-50"
               placeholder="Opsional: tulis komentar untuk siswa..."
             />
           </label>
@@ -202,7 +204,7 @@ function GradeEditModal({ student, taskTitle, submissionId, onClose, onSaved }: 
           <button
             onClick={() => void handleSave()}
             disabled={isLoading || !submissionId}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#006ADB] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0058B6] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#982040] px-4 py-2 text-sm font-semibold text-white hover:bg-[#801B36] disabled:opacity-60"
           >
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Simpan Nilai
@@ -274,8 +276,14 @@ export default function GuruNilaiPage() {
 
   useEffect(() => {
     let ignore = false;
-    void loadAll().then(() => { if (ignore) return; });
-    return () => { ignore = true; };
+    const fetchData = async () => {
+      if (ignore) return;
+      await loadAll();
+    };
+    void fetchData();
+    return () => {
+      ignore = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCsId]);
 
@@ -308,7 +316,7 @@ export default function GuruNilaiPage() {
           <select
             value={selectedCsId}
             onChange={(e) => setSelectedCsId(e.target.value)}
-            className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] shadow-sm outline-none focus:border-[#006ADB]"
+            className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] shadow-sm outline-none focus:border-[#982040]"
           >
             <option value="">Semua Kelas &amp; Mapel Saya</option>
             {classSubjects.map((cs) => (
@@ -346,7 +354,7 @@ export default function GuruNilaiPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
               activeTab === tab.id
-                ? "bg-white text-[#006ADB] shadow-sm"
+                ? "bg-white text-[#982040] shadow-sm"
                 : "text-[#64748B] hover:text-[#0F172A]"
             }`}
           >
@@ -360,13 +368,13 @@ export default function GuruNilaiPage() {
       {activeTab === "ringkasan" && (
         <div>
           {isLoadingGrades ? (
-            <div className="flex h-64 items-center justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
-            </div>
+            <SkeletonTable rows={6} cols={7} />
           ) : grades.length === 0 ? (
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
-              Belum ada data nilai siswa untuk filter yang dipilih.
-            </div>
+            <EmptyState
+              icon={BarChart3}
+              title="Belum Ada Data Nilai"
+              description="Belum ada data nilai siswa untuk filter yang dipilih."
+            />
           ) : (
             <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
               <div className="overflow-x-auto">
@@ -403,7 +411,7 @@ export default function GuruNilaiPage() {
                                 final >= 85
                                   ? "bg-emerald-100 text-emerald-800"
                                   : final >= 70
-                                  ? "bg-blue-100 text-blue-800"
+                                  ? "bg-[#FFF0F3] text-[#982040] border border-rose-200"
                                   : "bg-amber-100 text-amber-800"
                               }`}
                             >
@@ -424,17 +432,17 @@ export default function GuruNilaiPage() {
       {/* Tab: Nilai Assessment (Auto) */}
       {activeTab === "assessment" && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+          <div className="rounded-xl border border-rose-200 bg-[#FFF0F3] p-4 text-sm text-[#982040]">
             <strong>ℹ️ Nilai Otomatis:</strong> Nilai assessment dihitung secara otomatis saat siswa selesai mengerjakan soal pilihan ganda. Tidak diperlukan input manual.
           </div>
           {isLoadingDetail ? (
-            <div className="flex h-48 items-center justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
-            </div>
+            <SkeletonTable rows={4} cols={4} />
           ) : allAssessments.length === 0 ? (
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
-              Belum ada assessment yang dibuat. Buat assessment terlebih dahulu di menu <strong>Assessment</strong>.
-            </div>
+            <EmptyState
+              icon={BookOpen}
+              title="Belum Ada Assessment Dibuat"
+              description="Belum ada data assessment. Buat assessment terlebih dahulu di menu Assessment."
+            />
           ) : (
             allAssessments.map((asm) => (
               <div key={asm.assessment_id} className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
@@ -448,7 +456,7 @@ export default function GuruNilaiPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-[#475569]">
                       Rata-rata:{" "}
-                      <strong className="text-[#006ADB]">
+                      <strong className="text-[#982040]">
                         {asm.students.filter((s) => s.score != null).length > 0
                           ? Math.round(
                               (asm.students.filter((s) => s.score != null).reduce((sum, s) => sum + (s.score ?? 0), 0) /
@@ -501,13 +509,13 @@ export default function GuruNilaiPage() {
             <strong>✏️ Nilai Manual:</strong> Klik ikon edit pada baris siswa untuk memasukkan nilai tugas secara manual. Pastikan siswa sudah mengumpulkan tugas terlebih dahulu.
           </div>
           {isLoadingDetail ? (
-            <div className="flex h-48 items-center justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
-            </div>
+            <SkeletonTable rows={4} cols={6} />
           ) : allTasks.length === 0 ? (
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
-              Belum ada tugas yang dibuat. Buat tugas terlebih dahulu di menu <strong>Tugas</strong>.
-            </div>
+            <EmptyState
+              icon={ClipboardList}
+              title="Belum Ada Tugas Dibuat"
+              description="Belum ada data tugas. Buat tugas terlebih dahulu di menu Tugas."
+            />
           ) : (
             allTasks.map((task) => (
               <div key={task.task_id} className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
@@ -584,7 +592,7 @@ export default function GuruNilaiPage() {
                                 })
                               }
                               disabled={!st.submission_id}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] px-3 py-1.5 text-xs font-medium text-[#006ADB] hover:bg-[#EBF3FC] disabled:cursor-not-allowed disabled:opacity-40"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] px-3 py-1.5 text-xs font-medium text-[#982040] hover:bg-[#FFF0F3] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Edit3 className="h-3.5 w-3.5" /> Beri Nilai
                             </button>

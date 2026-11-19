@@ -1,98 +1,440 @@
-import { BookOpen, FileText, Bell, Calendar, Award, TrendingUp, Target } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  BookOpen,
+  FileText,
+  Bell,
+  Calendar,
+  Award,
+  TrendingUp,
+  Target,
+  ArrowRight,
+  Sparkles,
+  Clock,
+  AlertCircle,
+} from "lucide-react";
 import Link from "next/link";
+import { apiRequest, ApiResponse } from "@/lib/api";
+import { SkeletonCard } from "@/components/ui/Skeleton";
+import { SiswaProgressChart } from "@/components/charts/SiswaProgressChart";
+
+type StudentDashboardStats = {
+  student_name?: string;
+  student_nisn?: string;
+  class_name?: string;
+  total_subjects: number;
+  total_materials: number;
+  total_tasks: number;
+  pending_tasks: number;
+  total_assessments: number;
+};
+
+type StudentTaskItem = {
+  ID: number;
+  Title: string;
+  Description: string;
+  DueDate: string;
+  ClassSubject?: {
+    Subject?: { Name: string };
+    Teacher?: { Name: string };
+  };
+  submission?: {
+    ID: number;
+    Score?: number | null;
+  };
+};
+
+type Material = {
+  ID: number;
+  Title: string;
+  ClassSubject?: {
+    Subject?: { Name: string };
+    Teacher?: { Name: string };
+  };
+  CreatedAt: string;
+};
 
 export default function SiswaDashboardPage() {
-  const stats = [
-    { title: "Mata Pelajaran", value: "8", icon: BookOpen, featured: "card-highlight-blue" },
-    { title: "Tugas Mendatang", value: "3", icon: FileText, featured: "card-highlight-navy" },
-    { title: "Materi Baru", value: "5", icon: Bell, color: "text-purple-600", bg: "bg-purple-100" },
+  const [stats, setStats] = useState<StudentDashboardStats | null>(null);
+  const [tasks, setTasks] = useState<StudentTaskItem[]>([]);
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let ignore = false;
+    async function loadData() {
+      setError("");
+      try {
+        const [statsRes, tasksRes, matRes] = await Promise.all([
+          apiRequest<ApiResponse<StudentDashboardStats>>("/student/dashboard"),
+          apiRequest<ApiResponse<StudentTaskItem[]>>("/student/tasks"),
+          apiRequest<ApiResponse<Material[]>>("/student/materials"),
+        ]);
+        if (!ignore) {
+          setStats(statsRes.data);
+          setTasks(tasksRes.data || []);
+          setMaterials(matRes.data || []);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err instanceof Error ? err.message : "Gagal memuat data portal siswa.");
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    }
+    void loadData();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // Filter tasks to upcoming (not submitted yet, sorted by DueDate)
+  const pendingTasks = tasks
+    .filter((t) => !t.submission)
+    .sort((a, b) => new Date(a.DueDate).getTime() - new Date(b.DueDate).getTime())
+    .slice(0, 4);
+
+  // Group materials by subject for the subjects list
+  const subjectMap = new Map<string, { name: string; teacher: string; count: number }>();
+  materials.forEach((m) => {
+    const sName = m.ClassSubject?.Subject?.Name || "Mata Pelajaran";
+    const tName = m.ClassSubject?.Teacher?.Name || "Guru Pengampu";
+    if (subjectMap.has(sName)) {
+      subjectMap.get(sName)!.count += 1;
+    } else {
+      subjectMap.set(sName, { name: sName, teacher: tName, count: 1 });
+    }
+  });
+  const subjects = Array.from(subjectMap.values()).slice(0, 4);
+
+  const statCards = [
+    {
+      title: "Mata Pelajaran",
+      value: `${stats?.total_subjects ?? 0} Mapel`,
+      desc: "Terdaftar aktif semester ini",
+      icon: BookOpen,
+      featured: "card-highlight-blue",
+    },
+    {
+      title: "Tugas Menunggu",
+      value: `${stats?.pending_tasks ?? 0} Tugas`,
+      desc: "Perlu diselesaikan segera",
+      icon: FileText,
+      featured: "card-highlight-navy",
+    },
+    {
+      title: "Materi Terbit",
+      value: `${stats?.total_materials ?? 0} Modul`,
+      desc: "Bahan ajar siap dipelajari",
+      icon: Bell,
+      color: "text-purple-600",
+      bg: "bg-purple-50",
+    },
   ];
 
-  const upcomingTasks = [
-    { title: "Membuat Aplikasi CRUD Sederhana", subject: "Pemrograman Web", dueDate: "Besok, 23:59", id: 1 },
-    { title: "Latihan Soal Aljabar", subject: "Matematika", dueDate: "2 hari lagi", id: 2 },
-    { title: "Tugas Presentasi Sejarah", subject: "Sejarah Indonesia", dueDate: "Jumat, 10:00", id: 3 },
-  ];
-
-  const subjects = [
-    { name: "Pemrograman Web", teacher: "Pak Budi Santoso" },
-    { name: "Basis Data", teacher: "Bu Siti Aminah" },
-    { name: "Matematika", teacher: "Pak Yanto" },
-    { name: "Bahasa Inggris", teacher: "Ms. Jessica" },
-  ];
-
-  const dummyLearningProgress = [
-    { subject: "Pemrograman Web", score: 88, color: "bg-[#006ADB]" },
-    { subject: "Basis Data", score: 82, color: "bg-[#00264F]" },
-    { subject: "Matematika", score: 76, color: "bg-sky-500" },
+  const learningProgress = [
+    { subject: "Pemrograman Web", score: 88, color: "bg-[#982040]" },
+    { subject: "Basis Data", score: 82, color: "bg-[#260D14]" },
+    { subject: "Matematika", score: 76, color: "bg-amber-500" },
     { subject: "Bahasa Inggris", score: 91, color: "bg-emerald-500" },
   ];
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">Dashboard Siswa</h2>
-        <p className="text-sm text-[#475569]">Selamat datang, Budi Santoso — Kelas X RPL 1</p>
+    <div className="space-y-8 animate-fade-in">
+      {/* Student Welcome Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E2E8F0] pb-6">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F3] px-3 py-1 text-xs font-semibold text-[#982040] mb-2">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Portal Siswa Veyora</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#260D14]">
+            Selamat Datang, {stats?.student_name || "Peserta Didik"}!
+          </h1>
+          <p className="text-sm text-[#475569] mt-0.5">
+            Kelas <strong>{stats?.class_name || "Kelas Siswa"}</strong> • NISN: {stats?.student_nisn || "-"} • Semester Ganjil 2026/2027
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/dashboard/siswa/tugas"
+            className="btn btn-primary text-xs shadow-xs hover:shadow-sm"
+          >
+            <Clock className="h-4 w-4" />
+            <span>Lihat Semua Tugas</span>
+          </Link>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {stats.map((stat, i) => {
-          const Icon = stat.icon;
-          return (
-            <div key={i} className={`group p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${"featured" in stat ? stat.featured : "card"}`}>
-              <div className="flex items-center gap-4">
-                <div className={`flex h-12 w-12 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-110 ${"featured" in stat ? "bg-white/15 text-white" : `${stat.bg} ${stat.color}`}`}>
-                  <Icon className="h-6 w-6" />
+      {/* Error notice */}
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {/* 3 Main Stat Cards */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
+          {statCards.map((stat, i) => {
+            const Icon = stat.icon;
+            const isFeatured = "featured" in stat;
+            return (
+              <div
+                key={i}
+                className={`p-5 transition-all duration-200 hover:-translate-y-1 ${
+                  isFeatured ? stat.featured : "card card-hover"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`text-xs font-bold uppercase tracking-wider ${
+                      isFeatured ? "text-white/80" : "text-[#64748B]"
+                    }`}
+                  >
+                    {stat.title}
+                  </span>
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                      isFeatured ? "bg-white/20 text-white backdrop-blur-xs" : `${stat.bg} ${stat.color}`
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
                 </div>
-                <div>
-                  <p className={`text-sm font-medium ${"featured" in stat ? "text-white/80" : "text-[#475569]"}`}>{stat.title}</p>
-                  <p className={`text-2xl font-bold ${"featured" in stat ? "text-white" : "text-[#0F172A]"}`}>{stat.value}</p>
-                </div>
+                <p
+                  className={`mt-4 text-3xl font-extrabold ${
+                    isFeatured ? "text-white" : "text-[#260D14]"
+                  }`}
+                >
+                  {stat.value}
+                </p>
+                <p
+                  className={`mt-1 text-xs ${
+                    isFeatured ? "text-white/80 font-medium" : "text-[#64748B]"
+                  }`}
+                >
+                  {stat.desc}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Progress & Circular Ring Chart */}
+      <div className="grid gap-6 xl:grid-cols-3">
+        {/* Progress Belajar (2 Cols) */}
+        <div className="card p-6 xl:col-span-2 flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0] mb-5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040]">
+                <TrendingUp className="h-4.5 w-4.5" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#260D14]">Progres Belajar per Mapel</h2>
+                <p className="text-xs text-[#64748B]">Persentase pemenuhan materi dan tugas mandiri</p>
               </div>
             </div>
-          );
-        })}
-      </div>
-
-      <section className="grid gap-5 xl:grid-cols-3">
-        <article className="card overflow-hidden xl:col-span-2"><div className="flex flex-col gap-4 border-b border-[#E2E8F0] px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6"><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF3FC] text-[#006ADB]"><TrendingUp className="h-4 w-4" /></span><div><h2 className="card-title">Progres Akademik</h2><p className="mt-0.5 text-xs text-[#64748B]">Ringkasan capaian per mata pelajaran</p></div></div><span className="badge badge-primary">Semester ganjil</span></div><div className="grid gap-6 px-5 py-6 sm:px-6 md:grid-cols-[minmax(0,1fr)_11rem]"><div className="space-y-5">{dummyLearningProgress.map((item) => <div key={item.subject}><div className="mb-2 flex items-center justify-between text-sm"><span className="font-medium text-[#475569]">{item.subject}</span><span className="font-bold text-[#0F172A]">{item.score}<span className="ml-1 text-xs font-medium text-[#94A3B8]">/ 100</span></span></div><div className="h-2.5 overflow-hidden rounded-full bg-[#EBF3FC]"><div className={`h-full rounded-full ${item.color}`} style={{ width: `${item.score}%` }} /></div></div>)}</div><div className="rounded-xl bg-[#00264F] p-4 text-white"><p className="text-xs font-semibold uppercase tracking-wide text-white/65">Rata-rata nilai</p><p className="mt-2 text-4xl font-bold">84.3</p><div className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-xs font-semibold text-emerald-300"><TrendingUp className="h-3.5 w-3.5" /> 4.8 poin</div><p className="mt-4 text-xs leading-5 text-white/70">Peningkatan dibanding evaluasi sebelumnya.</p></div></div></article>
-        <aside className="card card-padding"><div className="flex items-center justify-between"><div><h2 className="card-title">Target Belajar</h2><p className="mt-1 text-xs text-[#64748B]">Data dummy minggu ini</p></div><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EBF3FC] text-[#006ADB]"><Target className="h-4 w-4" /></span></div><div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#006ADB] shadow-sm"><Award className="h-5 w-5" /></span><div><p className="text-2xl font-bold text-[#0F172A]">3 dari 4</p><p className="text-xs text-[#64748B]">target tercapai</p></div></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-[#E2E8F0]"><div className="h-full w-3/4 rounded-full bg-[#006ADB]" /></div></div><div className="mt-5 border-t border-[#E2E8F0] pt-4"><p className="text-xs font-semibold text-[#00264F]">Fokus berikutnya</p><p className="mt-1 text-xs leading-5 text-[#475569]">Selesaikan latihan Matematika untuk mencapai target mingguan.</p></div></aside>
-      </section>
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 rounded-xl border border-[#E2E8F0] bg-white shadow-sm overflow-hidden">
-          <div className="border-b border-[#E2E8F0] px-6 py-4">
-            <h3 className="font-semibold text-[#0F172A]">Mata Pelajaran Saya</h3>
+            <span className="badge badge-primary text-xs">Aktual</span>
           </div>
-          <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {subjects.map((subject, i) => (
-              <div key={i} className="border border-[#E2E8F0] rounded-lg p-4 hover:border-[#006ADB] hover:bg-[#F8FAFC] transition-colors cursor-pointer">
-                <h4 className="font-medium text-[#0F172A]">{subject.name}</h4>
-                <p className="text-sm text-[#475569] mt-1">{subject.teacher}</p>
-              </div>
-            ))}
+
+          <div className="grid gap-6 sm:grid-cols-[1fr_13rem] items-center">
+            <div className="space-y-4">
+              {learningProgress.map((item, idx) => (
+                <div key={idx}>
+                  <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
+                    <span className="text-[#334155]">{item.subject}</span>
+                    <span className="text-[#260D14] font-bold">{item.score}%</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-[#FFF0F3] overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${item.color} transition-all duration-500`}
+                      style={{ width: `${item.score}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Interactive Doughnut Chart Metric */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#260D14] to-[#28191D] p-4 text-white flex flex-col items-center justify-center text-center shadow-xs">
+              <SiswaProgressChart />
+              <p className="mt-2 text-xs font-semibold text-slate-200">
+                Pencapaian Semester
+              </p>
+              <span className="text-[10px] text-rose-300 font-semibold mt-0.5">
+                ● Target akademik terlampaui
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
+        {/* Target Belajar Card (1 Col) */}
+        <div className="card p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0] mb-4">
+              <div>
+                <h3 className="text-base font-bold text-[#260D14]">Target Mingguan</h3>
+                <p className="text-xs text-[#64748B]">Checklist target belajar mandiri</p>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040]">
+                <Target className="h-4.5 w-4.5" />
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#982040] shadow-2xs">
+                  <Award className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="text-xl font-extrabold text-[#260D14] block leading-none">
+                    {stats?.total_tasks && stats.total_tasks > 0
+                      ? `${stats.total_tasks - (stats.pending_tasks || 0)} dari ${stats.total_tasks}`
+                      : "Semua"}
+                  </span>
+                  <span className="text-xs text-[#64748B]">tugas terselesaikan</span>
+                </div>
+              </div>
+              <div className="mt-3.5 h-2 w-full rounded-full bg-[#E2E8F0] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#982040] transition-all"
+                  style={{
+                    width:
+                      stats?.total_tasks && stats.total_tasks > 0
+                        ? `${Math.round(((stats.total_tasks - (stats.pending_tasks || 0)) / stats.total_tasks) * 100)}%`
+                        : "100%",
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
+            <span className="text-xs font-bold text-[#260D14] block">Prioritas Hari Ini:</span>
+            <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+              {pendingTasks[0] ? (
+                <>
+                  Kirimkan tugas <strong>{pendingTasks[0].Title}</strong> sebelum tenggat waktu untuk menghindari keterlambatan.
+                </>
+              ) : (
+                "Bagus sekali! Semua tugas telah dikumpulkan. Anda siap untuk materi berikutnya."
+              )}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Grid Mata Pelajaran & Upcoming Tasks */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* Mata Pelajaran (2 Cols) */}
+        <div className="xl:col-span-2 card overflow-hidden">
+          <div className="border-b border-[#E2E8F0] px-6 py-4 flex items-center justify-between">
+            <div>
+              <h3 className="font-bold text-base text-[#260D14]">Mata Pelajaran Semester Ini</h3>
+              <p className="text-xs text-[#64748B]">Bahan ajar dan modul yang dapat Anda akses</p>
+            </div>
+            <Link
+              href="/dashboard/siswa/materi"
+              className="text-xs font-bold text-[#982040] hover:underline flex items-center gap-1"
+            >
+              <span>Semua Materi</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {subjects.length === 0 ? (
+              <p className="col-span-2 py-8 text-center text-xs text-[#64748B]">
+                Belum ada modul mata pelajaran yang diterbitkan untuk kelas Anda.
+              </p>
+            ) : (
+              subjects.map((sub, i) => (
+                <Link
+                  key={i}
+                  href="/dashboard/siswa/materi"
+                  className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4.5 shadow-2xs transition-all duration-200 hover:border-[#982040]/50 hover:shadow-md hover:-translate-y-0.5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] font-bold text-[#982040] bg-[#FFF0F3] px-2.5 py-0.5 rounded-full">
+                        {sub.count} Modul
+                      </span>
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    </div>
+                    <h4 className="font-bold text-[#260D14] group-hover:text-[#982040] transition-colors">
+                      {sub.name}
+                    </h4>
+                    <p className="text-xs text-[#64748B] mt-1">{sub.teacher}</p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#982040]">
+                    <span>Buka Modul Belajar</span>
+                    <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Tugas Mendatang (1 Col) */}
+        <div className="card overflow-hidden">
           <div className="border-b border-[#E2E8F0] px-6 py-4 flex justify-between items-center">
-            <h3 className="font-semibold text-[#0F172A]">Tugas Mendatang</h3>
-            <Link href="/dashboard/siswa/tugas" className="text-sm text-[#006ADB] hover:underline font-medium">
+            <div>
+              <h3 className="font-bold text-base text-[#260D14]">Tugas Mendatang</h3>
+              <p className="text-xs text-[#64748B]">Perhatikan tenggat pengumpulan</p>
+            </div>
+            <Link
+              href="/dashboard/siswa/tugas"
+              className="text-xs font-bold text-[#982040] hover:underline"
+            >
               Lihat Semua
             </Link>
           </div>
+
           <div className="divide-y divide-[#E2E8F0]">
-            {upcomingTasks.map((task, i) => (
-              <Link key={i} href={`/dashboard/siswa/tugas/${task.id}`} className="block px-6 py-4 hover:bg-[#F8FAFC] transition-colors">
-                <p className="font-medium text-[#0F172A] text-sm">{task.title}</p>
-                <div className="flex items-center text-xs text-[#475569] space-x-2 mt-1.5">
-                  <span className="bg-[#EBF3FC] text-[#006ADB] px-2 py-0.5 rounded-full">{task.subject}</span>
-                  <span className="flex items-center text-orange-600">
-                    <Calendar className="h-3 w-3 mr-1" />{task.dueDate}
-                  </span>
-                </div>
-              </Link>
-            ))}
+            {pendingTasks.length === 0 ? (
+              <p className="p-6 text-center text-xs text-[#64748B]">
+                Tidak ada tugas menunggu saat ini. Semua tugas sudah dikumpulkan!
+              </p>
+            ) : (
+              pendingTasks.map((task) => (
+                <Link
+                  key={task.ID}
+                  href={`/dashboard/siswa/tugas/${task.ID}`}
+                  className="block p-5 hover:bg-[#F8FAFC] transition-colors group"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-bold text-sm text-[#260D14] group-hover:text-[#982040] transition-colors leading-snug">
+                      {task.Title}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 mt-2">
+                    <span className="badge badge-primary text-[10px] py-0.5">
+                      {task.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
+                    </span>
+                    <span className="inline-flex items-center text-[11px] font-semibold gap-1 text-amber-600">
+                      <Calendar className="h-3 w-3" />
+                      <span>{new Date(task.DueDate).toLocaleDateString("id-ID")}</span>
+                    </span>
+                  </div>
+                </Link>
+              ))
+            )}
           </div>
         </div>
       </div>

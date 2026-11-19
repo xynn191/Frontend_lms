@@ -39,7 +39,7 @@ export default function GuruKelasPage() {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#982040]" />
       </div>
     );
   }
@@ -67,18 +67,18 @@ export default function GuruKelasPage() {
           {list.map((item) => (
             <div
               key={item.ID}
-              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-sm transition-all hover:border-[#006ADB] hover:shadow-md"
+              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-sm transition-all hover:border-[#982040] hover:shadow-md"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center rounded-full bg-[#EBF3FC] px-2.5 py-1 text-xs font-semibold text-[#006ADB]">
+                  <span className="inline-flex items-center rounded-full bg-[#FFF0F3] px-2.5 py-1 text-xs font-semibold text-[#982040]">
                     Tingkat {item.Class.GradeLevel}
                   </span>
                   <span className="text-xs text-[#94A3B8]">{item.Class.Major?.Code || "Umum"}</span>
                 </div>
 
                 <div className="mt-4 flex items-center gap-3">
-                  <div className="rounded-xl bg-[#F4F6FB] p-3 text-[#006ADB]">
+                  <div className="rounded-xl bg-[#F4F6FB] p-3 text-[#982040]">
                     <Library className="h-6 w-6" />
                   </div>
                   <div>
@@ -98,7 +98,7 @@ export default function GuruKelasPage() {
               <div className="mt-6 pt-4 border-t border-[#E2E8F0] flex gap-2">
                 <Link
                   href={`/dashboard/guru/materi?class_subject_id=${item.ID}`}
-                  className="flex-1 inline-flex items-center justify-center rounded-lg bg-[#006ADB] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0058B6] transition-colors"
+                  className="flex-1 inline-flex items-center justify-center rounded-lg bg-[#982040] px-3 py-2 text-xs font-semibold text-white hover:bg-[#801B36] transition-colors"
                 >
                   <BookOpen className="mr-1.5 h-4 w-4" /> Kelola Pembelajaran
                 </Link>

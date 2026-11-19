@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, Search, Download, Loader2, AlertCircle, Calendar } from "lucide-react";
-import { apiRequest, ApiResponse } from "@/lib/api";
+import { BookOpen, Search, Download, AlertCircle, Calendar } from "lucide-react";
+import { apiRequest, ApiResponse, fileUrl } from "@/lib/api";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SkeletonCard } from "@/components/ui/Skeleton";
 
 type Material = {
   ID: number;
@@ -65,7 +67,7 @@ export default function SiswaMateriPage() {
             placeholder="Cari judul atau mata pelajaran..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2 text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#006ADB] focus:outline-none focus:ring-1 focus:ring-[#006ADB] sm:text-sm bg-white"
+            className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2 text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#982040] focus:outline-none focus:ring-1 focus:ring-[#982040] sm:text-sm bg-white"
           />
         </div>
       </div>
@@ -78,20 +80,28 @@ export default function SiswaMateriPage() {
       )}
 
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#006ADB]" />
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : filteredMaterials.length === 0 ? (
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
-          Belum ada materi pembelajaran yang diterbitkan untuk kelas Anda.
-        </div>
+        <EmptyState
+          icon={BookOpen}
+          title="Belum Ada Materi Tersedia"
+          description={
+            searchTerm
+              ? `Tidak ditemukan materi dengan kata kunci "${searchTerm}".`
+              : "Belum ada materi pembelajaran yang diterbitkan untuk kelas Anda."
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filteredMaterials.map((m) => (
             <div key={m.ID} className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between">
               <div>
                 <div className="flex justify-between items-start mb-3">
-                  <span className="bg-[#EBF3FC] text-[#006ADB] px-2.5 py-1 rounded-full text-xs font-semibold">
+                  <span className="bg-[#FFF0F3] text-[#982040] px-2.5 py-1 rounded-full text-xs font-semibold">
                     {m.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
                   </span>
                   <span className="text-xs text-[#94A3B8] flex items-center gap-1">
@@ -101,7 +111,7 @@ export default function SiswaMateriPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="bg-[#F4F6FB] p-2.5 rounded-lg text-[#006ADB]">
+                  <div className="bg-[#F4F6FB] p-2.5 rounded-lg text-[#982040]">
                     <BookOpen className="h-6 w-6" />
                   </div>
                   <div>
@@ -116,10 +126,10 @@ export default function SiswaMateriPage() {
               <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
                 {m.AttachmentURL ? (
                   <a
-                    href={`${process.env.NEXT_PUBLIC_API_URL}${m.AttachmentURL}`}
+                    href={fileUrl(m.AttachmentURL)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center rounded-lg bg-[#EBF3FC] px-3 py-2 text-xs font-semibold text-[#006ADB] hover:bg-[#D3E4FA] transition-colors"
+                    className="w-full inline-flex items-center justify-center rounded-lg bg-[#FFF0F3] px-3 py-2 text-xs font-semibold text-[#982040] hover:bg-[#FCE7EC] transition-colors"
                   >
                     <Download className="mr-1.5 h-4 w-4" /> Unduh Lampiran File
                   </a>

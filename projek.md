@@ -42,6 +42,33 @@ Backend terhubung via REST API Golang di `http://localhost:8080/api`.
 
 ## Riwayat Pembuatan & Modul Selesai
 
+### [SELESAI] Eliminasi 403 Forbidden & Standardisasi Endpoint RBAC Kurikulum dan Kepala Sekolah
+- [x] **Eliminasi Pemanggilan Route Admin (`/admin/*`) pada Dashboard Non-Admin**:
+  - `app/dashboard/kurikulum/monitoring-guru/page.tsx`: Menghapus fetch `GET /admin/teachers` (yang memicu 403 Forbidden). Kini data diperoleh langsung dari payload terpadu `GET /curriculum/monitoring` yang memuat array `teacher_activity` (nama guru, NIP, jumlah mapel diampu, modul diterbitkan, dan tugas dibuat).
+  - `app/dashboard/kurikulum/monitoring-akademik/page.tsx`: Mengalihkan endpoint master kelas & mapel dari `/admin/classes` dan `/admin/subjects` ke `/curriculum/classes` dan `/curriculum/subjects`.
+  - `app/dashboard/kepala-sekolah/monitoring-siswa/page.tsx`: Mengalihkan endpoint master kelas & mapel dari `/admin/classes` dan `/admin/subjects` ke `/principal/classes` dan `/principal/subjects`.
+- [x] **Penyempurnaan UI Supervisi Guru Kurikulum**:
+  - Tabel menampilkan metrik kinerja pedagogik per guru: NIP, Nama, Mapel Diampu, Modul Diterbitkan, Tugas Dibuat, dan status keaktifan ("Aktif Mengajar" vs "Belum Ada Materi") dengan visual Wine Design System.
+- [x] **Verifikasi Kualitas**:
+  - `npx tsc --noEmit` &rarr; 0 error.
+  - `npm run lint` &rarr; 0 error / 0 warning.
+
+---
+
+### [SELESAI] Pembangunan 6 Halaman Monitoring & Laporan Kurikulum dan Kepala Sekolah
+- [x] **Pemberantasan 6 Broken Links (404) di Navigasi Sidebar**:
+  * `app/dashboard/kurikulum/monitoring-guru/page.tsx`: Monitoring keaktifan penerbitan modul & tugas oleh dewan guru beserta stat cards dan filter pencarian.
+  * `app/dashboard/kurikulum/monitoring-akademik/page.tsx`: Tab 1 untuk Keterisian Silabus & Progres Rombel; Tab 2 untuk **Nilai Siswa** (memenuhi mandat Section 3 PROJECT_REQUIREMENTS.md) dengan filter kelas & mapel.
+  * `app/dashboard/kurikulum/laporan/page.tsx`: Laporan resmi evaluasi kurikulum akademik dengan KPI makro, rekap mapel/rombel, dan fitur cetak/simpan PDF ber-kop resmi.
+  * `app/dashboard/kepala-sekolah/monitoring-guru/page.tsx`: Supervisi eksekutif manajerial terhadap efektivitas tenaga pendidik.
+  * `app/dashboard/kepala-sekolah/monitoring-siswa/page.tsx`: Tab 1 untuk Sebaran Jurusan & Kepadatan Siswa; Tab 2 untuk **Nilai Siswa** dengan transparansi penuh bagi pimpinan sekolah.
+  * `app/dashboard/kepala-sekolah/laporan/page.tsx`: Dokumen laporan eksekutif mutu pendidikan dengan stempel/tanda tangan resmi dan tombol cetak PDF.
+- [x] **Kepatuhan Desain (Wine Design System & 60-25-15 Rule)**:
+  * Menggunakan token resmi: Wine Noir `#260D14`, Crimson `#982040`, kanvas `#FAF7F8`/`#FFFFFF`, serta aksen Champagne Gold (`.card-gold`, `.badge-gold`, predikat nilai $\ge 85$).
+- [x] **Verifikasi Kualitas**:
+  * `npx tsc --noEmit` &rarr; 0 error.
+  * `npm run lint` &rarr; 0 error / 0 warning.
+
 ### [SELESAI] Fitur Edit Email pada CRUD User Admin (Siswa, Guru, Kurikulum, Kepsek)
 - [x] **Dukungan Edit Email di Form Modal (`components/admin/CrudPage.tsx`)**:
   * Menambahkan utilitas `getNestedValue` untuk membaca dot-notation path (seperti `User.Email`) dari objek data profil pengguna saat modal edit dibuka.

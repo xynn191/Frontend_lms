@@ -41,18 +41,28 @@ export function DashboardLayoutWrapper({ children }: { children: React.ReactNode
   }, [role, router]);
 
   if (!role || authorizedRole !== role) {
-    return <div className="flex min-h-screen items-center justify-center bg-[#FAF7F8]"><div className="h-8 w-8 animate-spin rounded-full border-4 border-[#982040] border-t-transparent" /></div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#982040] border-t-transparent" />
+      </div>
+    );
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#FAF7F8]">
+    <div className="flex h-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)] selection:bg-[#982040] selection:text-white relative transition-colors duration-200">
+      {/* Ambient Dashboard Background Nebula (Only visible in Dark Mode via .ambient-nebula) */}
+      <div className="ambient-nebula fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-[10%] right-[5%] w-[40vw] h-[40vw] rounded-full bg-[#982040]/10 blur-[130px]" />
+        <div className="absolute bottom-[5%] left-[10%] w-[35vw] h-[35vw] rounded-full bg-[#E5B869]/5 blur-[120px]" />
+      </div>
+
       <Sidebar
         role={role}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
 
-      <div className="flex flex-1 flex-col overflow-hidden w-full">
+      <div className="flex flex-1 flex-col overflow-hidden w-full relative z-10">
         <Topbar
           onOpenSidebar={() => setIsSidebarOpen(true)}
           roleName={role.replace("_", "-")}

@@ -578,14 +578,14 @@ export default function GuruAssessmentPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Kelola Assessment Pilihan Ganda</h1>
-          <p className="text-sm text-[#475569]">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Kelola Assessment Pilihan Ganda</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
             Buat kuis ulangan pilihan ganda, tetapkan jadwal aktif & durasi, dan lihat hasil nilai otomatis siswa.
           </p>
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#982040] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#801B36] transition-colors shadow-sm"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#982040] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#801B36] transition-colors shadow-sm cursor-pointer"
         >
           <Plus className="h-4 w-4" /> Buat Assessment Baru
         </button>
@@ -627,19 +627,19 @@ export default function GuruAssessmentPage() {
           {assessments.map((a) => (
             <div
               key={a.ID}
-              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-all hover:border-[#982040] hover:shadow-md"
+              className="card rounded-2xl p-5 flex flex-col justify-between transition-all hover:border-[#E5B869]"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#FFF0F3] px-2.5 py-1 text-xs font-semibold text-[#982040]">
+                  <span className="rounded-full bg-[var(--primary-soft)] border border-[var(--primary-border)] px-2.5 py-1 text-xs font-semibold text-[var(--primary)]">
                     {a.ClassSubject?.Class?.Name} • {a.ClassSubject?.Subject?.Name}
                   </span>
                   <button
                     onClick={() => void togglePublishStatus(a)}
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
                       a.IsPublished
-                        ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                        : "bg-amber-100 text-amber-800 hover:bg-amber-200"
+                        ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                        : "bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400"
                     }`}
                   >
                     {a.IsPublished ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
@@ -647,10 +647,10 @@ export default function GuruAssessmentPage() {
                   </button>
                 </div>
 
-                <h3 className="mt-4 text-base font-bold text-[#0F172A]">{a.Title}</h3>
-                <p className="mt-2 line-clamp-2 text-xs text-[#475569]">{a.Description || "Tidak ada deskripsi."}</p>
+                <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">{a.Title}</h3>
+                <p className="mt-2 line-clamp-2 text-xs text-[var(--text-secondary)]">{a.Description || "Tidak ada deskripsi."}</p>
 
-                <div className="mt-4 space-y-1.5 text-xs text-[#64748B]">
+                <div className="mt-4 space-y-1.5 text-xs text-[var(--text-muted)]">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-3.5 w-3.5 text-[#982040]" />
                     <span>
@@ -669,17 +669,17 @@ export default function GuruAssessmentPage() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#E8E2E4] pt-4">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => void openResultsModal(a)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF0F3] px-2.5 py-1.5 text-xs font-semibold text-[#982040] hover:bg-[#FCE7EC] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary-soft)] border border-[var(--primary-border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary-hover)]/10 transition-colors cursor-pointer"
                   >
                     <GraduationCap className="h-4 w-4" /> Hasil Siswa
                   </button>
                   <button
                     onClick={() => openScheduleModal(a)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E5B869] bg-[#FDF8EE] px-2.5 py-1.5 text-xs font-bold text-[#A8791E] hover:bg-[#FCE7EC] hover:text-[#982040] hover:border-[#982040] transition-colors shadow-2xs cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#E5B869]/40 bg-[var(--gold-soft)]/20 px-2.5 py-1.5 text-xs font-bold text-[#A8791E] dark:text-[#E5B869] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] hover:border-[#982040] transition-colors shadow-2xs cursor-pointer"
                     title="Atur atau Perpanjang Jadwal Ujian Cepat"
                   >
                     <Clock className="h-3.5 w-3.5 text-[#C59B27]" />
@@ -690,14 +690,14 @@ export default function GuruAssessmentPage() {
                 <div className="flex gap-1">
                   <button
                     onClick={() => void openEditModal(a)}
-                    className="rounded-md p-1.5 text-[#982040] hover:bg-[#FFF0F3]"
+                    className="rounded-md p-1.5 text-[var(--primary)] hover:bg-[var(--primary-soft)] cursor-pointer"
                     title="Ubah Assessment & Soal"
                   >
                     <Edit3 className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(a)}
-                    className="rounded-md p-1.5 text-rose-600 hover:bg-rose-50"
+                    className="rounded-md p-1.5 text-rose-500 hover:bg-rose-500/15 cursor-pointer"
                     title="Hapus Assessment"
                   >
                     <Trash2 className="h-4 w-4" />

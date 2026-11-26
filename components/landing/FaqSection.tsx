@@ -30,18 +30,18 @@ export function FaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-24 bg-[#F8FAFC] relative">
+    <section id="faq" className="py-24 bg-[#F8FAFC] dark:bg-transparent relative transition-colors duration-300">
       <div className="container mx-auto max-w-4xl px-4 sm:px-6 md:px-8">
         {/* Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F3] px-3.5 py-1 text-xs font-semibold text-[#982040] mb-4">
-            <HelpCircle className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F3] dark:bg-white/5 border border-[#FECDD6] dark:border-[#E5B869]/40 px-3.5 py-1 text-xs font-semibold text-[#982040] dark:text-[#FFA5B5] mb-4 shadow-2xs">
+            <HelpCircle className="h-3.5 w-3.5 text-[#982040] dark:text-[#E5B869]" />
             <span>Pusat Informasi</span>
           </div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#260D14] sm:text-4xl md:text-5xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#260D14] dark:text-white sm:text-4xl md:text-5xl font-display">
             Pertanyaan yang Sering Diajukan
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#475569]">
+          <p className="mt-4 text-base sm:text-lg text-[#574A4F] dark:text-[var(--text-secondary)]">
             Temukan jawaban cepat seputar fitur, hak akses, dan kemudahan penggunaan Veyora.
           </p>
         </div>
@@ -53,10 +53,10 @@ export function FaqSection() {
             return (
               <div
                 key={idx}
-                className={`overflow-hidden rounded-2xl border transition-all duration-200 ${
+                className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
                   isOpen
-                    ? "border-[#982040] bg-white shadow-lg shadow-[#982040]/5 ring-1 ring-[#982040]/20"
-                    : "border-[#E2E8F0] bg-white hover:border-[#CBD5E1]"
+                    ? "border-[#982040] bg-white dark:bg-[rgba(26,9,14,0.7)] shadow-lg shadow-[#982040]/5 ring-1 ring-[#982040]/20 dark:ring-[#982040]/40"
+                    : "border-[#E2E8F0] dark:border-white/10 bg-white dark:bg-[rgba(26,9,14,0.5)] hover:border-[#CBD5E1] dark:hover:border-white/20"
                 }`}
               >
                 <button
@@ -68,15 +68,15 @@ export function FaqSection() {
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold transition-colors ${
                         isOpen
-                          ? "bg-[#982040] text-white"
-                          : "bg-[#F1F5F9] text-[#334155]"
+                          ? "bg-[#982040] text-white shadow-md shadow-[#982040]/40"
+                          : "bg-[#F1F5F9] dark:bg-white/5 text-[#334155] dark:text-[var(--text-muted)] border border-[#E2E8F0] dark:border-white/10"
                       }`}
                     >
                       0{idx + 1}
                     </span>
                     <span
-                      className={`text-base sm:text-lg font-bold transition-colors ${
-                        isOpen ? "text-[#982040]" : "text-[#260D14]"
+                      className={`text-base sm:text-lg font-bold font-display transition-colors ${
+                        isOpen ? "text-[#982040] dark:text-[#FFA5B5]" : "text-[#260D14] dark:text-white"
                       }`}
                     >
                       {faq.q}
@@ -84,13 +84,13 @@ export function FaqSection() {
                   </div>
                   <ChevronDown
                     className={`h-5 w-5 shrink-0 transition-transform duration-300 ${
-                      isOpen ? "rotate-180 text-[#982040]" : "text-[#94A3B8]"
+                      isOpen ? "rotate-180 text-[#982040] dark:text-[#E5B869]" : "text-[#94A3B8]"
                     }`}
                   />
                 </button>
 
                 {isOpen && (
-                  <div className="px-6 pb-6 pt-1 text-sm sm:text-base text-[#475569] leading-relaxed border-t border-slate-100 animate-fade-in pl-18">
+                  <div className="px-6 pb-6 pt-2 text-sm sm:text-base text-[#574A4F] dark:text-[var(--text-secondary)] leading-relaxed border-t border-[#F1F5F9] dark:border-white/10 animate-fade-in pl-18">
                     {faq.a}
                   </div>
                 )}

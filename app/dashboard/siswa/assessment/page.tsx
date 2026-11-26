@@ -45,13 +45,61 @@ type Assessment = {
 };
 
 type StudentAssessmentItem = {
-  Assessment: Assessment;
+  ID?: number;
+  Title?: string;
+  Description?: string;
+  StartTime?: string;
+  EndTime?: string;
+  DurationMinutes?: number;
+  Questions?: Question[];
+  ClassSubject?: {
+    Subject?: { Name: string };
+    Teacher?: { Name: string };
+  };
+  Assessment?: Assessment;
+  assessment?: Assessment;
   submission?: {
     ID: number;
     Score?: number | null;
     SubmittedAt: string;
   };
 };
+
+function getAssessmentData(item?: StudentAssessmentItem | null): Assessment {
+  if (!item) {
+    return {
+      ID: 0,
+      Title: "Assessment",
+      Description: "",
+      StartTime: new Date().toISOString(),
+      EndTime: new Date(Date.now() + 86400000).toISOString(),
+      DurationMinutes: 60,
+    };
+  }
+  const nested = item.Assessment || item.assessment;
+  if (nested) {
+    return {
+      ID: nested.ID || 0,
+      Title: nested.Title || "Assessment",
+      Description: nested.Description || "",
+      StartTime: nested.StartTime || new Date().toISOString(),
+      EndTime: nested.EndTime || new Date(Date.now() + 86400000).toISOString(),
+      DurationMinutes: nested.DurationMinutes || 60,
+      Questions: nested.Questions,
+      ClassSubject: nested.ClassSubject,
+    };
+  }
+  return {
+    ID: item.ID || 0,
+    Title: item.Title || "Assessment",
+    Description: item.Description || "",
+    StartTime: item.StartTime || new Date().toISOString(),
+    EndTime: item.EndTime || new Date(Date.now() + 86400000).toISOString(),
+    DurationMinutes: item.DurationMinutes || 60,
+    Questions: item.Questions,
+    ClassSubject: item.ClassSubject,
+  };
+}
 
 export default function SiswaAssessmentPage() {
   const [assessments, setAssessments] = useState<StudentAssessmentItem[]>([]);
@@ -100,7 +148,8 @@ export default function SiswaAssessmentPage() {
     setError("");
     setNotice("");
 
-    const start = new Date(item.Assessment.StartTime);
+    const asm = getAssessmentData(item);
+    const start = new Date(asm.StartTime);
     if (new Date() < start) {
       setError(`Assessment belum dibuka. Jadwal pelaksanaan: ${start.toLocaleString("id-ID")}`);
       return;
@@ -113,8 +162,9 @@ export default function SiswaAssessmentPage() {
     setIsQuizModalOpen(true);
 
     try {
-      const res = await apiRequest<ApiResponse<StudentAssessmentItem>>(`/student/assessments/${item.Assessment.ID}`);
-      setActiveQuestions(res.data.Assessment.Questions || []);
+      const res = await apiRequest<ApiResponse<StudentAssessmentItem>>(`/student/assessments/${asm.ID}`);
+      const detailAsm = getAssessmentData(res.data);
+      setActiveQuestions(detailAsm.Questions || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memuat pertanyaan assessment.");
       setIsQuizModalOpen(false);
@@ -129,6 +179,7 @@ export default function SiswaAssessmentPage() {
     if (e) e.preventDefault();
     if (!currentQuizItem) return;
 
+    const currentAsm = getAssessmentData(currentQuizItem);
     const answerArray = Object.entries(userAnswers).map(([qId, oId]) => ({
       question_id: Number(qId),
       selected_option_id: Number(oId),
@@ -143,7 +194,7 @@ export default function SiswaAssessmentPage() {
     setIsSubmittingQuiz(true);
     setError("");
     try {
-      const res = await apiRequest<ApiResponse<{ Score: number }>>(`/student/assessments/${currentQuizItem.Assessment.ID}/submit`, {
+      const res = await apiRequest<ApiResponse<{ Score: number }>>(`/student/assessments/${currentAsm.ID}/submit`, {
         method: "POST",
         body: JSON.stringify({ answers: answerArray }),
       });
@@ -160,8 +211,8 @@ export default function SiswaAssessmentPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">Assessment Pilihan Ganda</h2>
-        <p className="text-sm text-[#475569]">Kerjakan kuis pilihan ganda sesuai dengan jadwal aktif yang ditentukan.</p>
+        <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Assessment Pilihan Ganda</h2>
+        <p className="text-sm text-[var(--text-secondary)]">Kerjakan kuis pilihan ganda sesuai dengan jadwal aktif yang ditentukan.</p>
       </div>
 
       {error && (
@@ -191,8 +242,8 @@ export default function SiswaAssessmentPage() {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {assessments.map((item) => {
-            const asm = item.Assessment;
+          {assessments.map((item, idx) => {
+            const asm = getAssessmentData(item);
             const isSubmitted = !!item.submission;
             const now = new Date();
             const start = new Date(asm.StartTime);
@@ -200,18 +251,18 @@ export default function SiswaAssessmentPage() {
             const isActiveSchedule = now >= start && now <= end;
 
             return (
-              <div key={asm.ID} className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between">
+              <div key={asm.ID || idx} className="card rounded-2xl p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-3">
-                    <span className="bg-[#FFF0F3] text-[#982040] px-2.5 py-1 rounded-full text-xs font-semibold">
+                    <span className="bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary-border)] px-2.5 py-1 rounded-full text-xs font-semibold">
                       {asm.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
                     </span>
                     {isSubmitted ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 className="h-3 w-3" /> Selesai
                       </span>
                     ) : isActiveSchedule ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF0F3] border border-rose-200 px-2.5 py-1 text-xs font-bold text-[#982040] animate-pulse">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--primary-soft)] border border-[var(--primary-border)] px-2.5 py-1 text-xs font-bold text-[var(--primary)] animate-pulse">
                         Jadwal Aktif
                       </span>
                     ) : now < start ? (
@@ -219,28 +270,28 @@ export default function SiswaAssessmentPage() {
                         <Clock className="h-3 w-3 mr-1 text-[#C59B27]" /> Terjadwal
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-800">
+                      <span className="inline-flex items-center rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-1 text-xs font-bold text-rose-600 dark:text-rose-400">
                         Berakhir
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="bg-[#FFF0F3] p-2.5 rounded-xl text-[#982040] border border-rose-100 shadow-2xs">
+                    <div className="bg-[var(--primary-soft)] p-2.5 rounded-xl text-[var(--primary)] border border-[var(--primary-border)] shadow-2xs">
                       <FileText className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="font-extrabold text-[#260D14] leading-tight mb-1">{asm.Title}</h3>
-                      <p className="text-xs text-[#574A4F]">Guru: {asm.ClassSubject?.Teacher?.Name || "Guru Pengampu"}</p>
+                      <h3 className="font-extrabold text-[var(--text-primary)] leading-tight mb-1">{asm.Title}</h3>
+                      <p className="text-xs text-[var(--text-secondary)]">Guru: {asm.ClassSubject?.Teacher?.Name || "Guru Pengampu"}</p>
                     </div>
                   </div>
 
-                  <p className="mt-3 line-clamp-2 text-xs text-[#574A4F]">{asm.Description || "Tidak ada petunjuk deskripsi."}</p>
+                  <p className="mt-3 line-clamp-2 text-xs text-[var(--text-secondary)]">{asm.Description || "Tidak ada petunjuk deskripsi."}</p>
 
-                  <div className="mt-4 space-y-1.5 text-xs text-[#64748B] rounded-xl bg-[#FAF7F8] p-3 border border-[#E8E2E4]">
+                  <div className="mt-4 space-y-1.5 text-xs text-[var(--text-muted)] rounded-xl bg-[var(--bg-app)] p-3 border border-[var(--border-subtle)]">
                     <div className="flex items-center gap-2">
                       <Calendar className="h-3.5 w-3.5 text-[#982040] shrink-0" />
-                      <span className="font-medium text-[#260D14]">
+                      <span className="font-medium text-[var(--text-primary)]">
                         {start.toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} s.d.{" "}
                         {end.toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                       </span>
@@ -252,15 +303,15 @@ export default function SiswaAssessmentPage() {
                   </div>
 
                   {item.submission?.Score !== null && item.submission?.Score !== undefined && (
-                    <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
-                      <p className="text-xs font-bold text-emerald-900">Nilai Anda: {item.submission.Score} / 100</p>
+                    <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center">
+                      <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">Nilai Anda: {item.submission.Score} / 100</p>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-[#E8E2E4]">
+                <div className="mt-5 pt-4 border-t border-[var(--border-subtle)]">
                   {isSubmitted ? (
-                    <div className="text-center text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl py-2.5 border border-emerald-200">
+                    <div className="text-center text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 rounded-xl py-2.5 border border-emerald-500/30">
                       ✓ Ujian telah selesai dikumpulkan
                     </div>
                   ) : isActiveSchedule ? (
@@ -268,12 +319,12 @@ export default function SiswaAssessmentPage() {
                       <button
                         type="button"
                         onClick={() => void openQuizRunner(item)}
-                        className="flex-1 inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-bold text-[#260D14] hover:bg-[#FAF7F8] hover:border-[#982040] transition-colors cursor-pointer shadow-2xs"
+                        className="flex-1 inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[#E5B869] transition-colors cursor-pointer shadow-2xs"
                       >
                         Mode Modal
                       </button>
                       <Link
-                        href={`/dashboard/siswa/assessment/${item.Assessment.ID}`}
+                        href={`/dashboard/siswa/assessment/${asm.ID}`}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#982040] px-2.5 py-2 text-xs font-bold text-white hover:bg-[#801B36] transition-colors shadow-sm ring-1 ring-[#E5B869]/40 hover:ring-[#E5B869]"
                       >
                         <PlayCircle className="h-3.5 w-3.5" /> Halaman Ujian
@@ -282,14 +333,14 @@ export default function SiswaAssessmentPage() {
                   ) : now < start ? (
                     <button
                       disabled
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#FAF7F8] px-3 py-2 text-xs font-bold text-[#9C8E93] cursor-not-allowed"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 py-2 text-xs font-bold text-[var(--text-muted)] cursor-not-allowed"
                     >
                       <Lock className="h-3.5 w-3.5" /> Belum Dimulai (Terjadwal)
                     </button>
                   ) : (
                     <button
                       disabled
-                      className="w-full inline-flex items-center justify-center rounded-xl border border-gray-200 bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-400 cursor-not-allowed"
+                      className="w-full inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)]/50 px-3 py-2 text-xs font-semibold text-[var(--text-muted)] cursor-not-allowed"
                     >
                       Jadwal Telah Berakhir
                     </button>
@@ -303,14 +354,14 @@ export default function SiswaAssessmentPage() {
 
       {/* Quiz Runner Modal */}
       {isQuizModalOpen && currentQuizItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#260D14]/60 p-4 animate-in fade-in">
           <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 bg-[#F8FAFC]">
+            <div className="flex items-center justify-between border-b border-[#E8E2E4] px-6 py-4 bg-[#FAF7F8]">
               <div>
-                <h3 className="font-bold text-[#0F172A]">{currentQuizItem.Assessment.Title}</h3>
-                <p className="text-xs text-[#64748B]">Durasi: {currentQuizItem.Assessment.DurationMinutes} Menit</p>
+                <h3 className="font-bold text-[#260D14]">{getAssessmentData(currentQuizItem).Title}</h3>
+                <p className="text-xs text-[#9C8E93]">Durasi: {getAssessmentData(currentQuizItem).DurationMinutes} Menit</p>
               </div>
-              <button onClick={() => setIsQuizModalOpen(false)} className="rounded-md p-1 text-[#475569] hover:bg-white">
+              <button onClick={() => setIsQuizModalOpen(false)} className="rounded-md p-1 text-[#574A4F] hover:bg-white">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -321,7 +372,7 @@ export default function SiswaAssessmentPage() {
                   <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                     <CheckCircle2 className="h-10 w-10" />
                   </div>
-                  <h3 className="text-xl font-bold text-[#0F172A]">Assessment Berhasil Dikumpulkan!</h3>
+                  <h3 className="text-xl font-bold text-[#260D14]">Assessment Berhasil Dikumpulkan!</h3>
                   <div className="inline-block rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-3">
                     <p className="text-xs font-semibold text-emerald-800">NILAI ANDA</p>
                     <p className="text-3xl font-extrabold text-emerald-700">{quizScoreResult} / 100</p>
@@ -342,8 +393,8 @@ export default function SiswaAssessmentPage() {
               ) : (
                 <form onSubmit={(e) => void handleSubmitQuiz(e)} className="space-y-6">
                   {activeQuestions.map((q, qIndex) => (
-                    <div key={q.ID} className="rounded-xl border border-[#E2E8F0] p-4 bg-[#F8FAFC] space-y-3">
-                      <p className="font-bold text-sm text-[#0F172A]">
+                    <div key={q.ID} className="rounded-xl border border-[#E8E2E4] p-4 bg-[#FAF7F8] space-y-3">
+                      <p className="font-bold text-sm text-[#260D14]">
                         {qIndex + 1}. {q.QuestionText}
                       </p>
                       <div className="space-y-2">
@@ -353,7 +404,7 @@ export default function SiswaAssessmentPage() {
                             <label
                               key={opt.ID}
                               className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer text-xs transition-colors ${
-                                isSelected ? "border-[#982040] bg-[#FFF0F3] font-semibold text-[#982040]" : "border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F1F5F9]"
+                                isSelected ? "border-[#982040] bg-[#FFF0F3] font-semibold text-[#982040]" : "border-[#E8E2E4] bg-white text-[#334155] hover:bg-[#F1F5F9]"
                               }`}
                             >
                               <input
@@ -401,11 +452,11 @@ export default function SiswaAssessmentPage() {
                     </div>
                   )}
 
-                  <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+                  <div className="flex justify-end gap-3 pt-4 border-t border-[#E8E2E4]">
                     <button
                       type="button"
                       onClick={() => setIsQuizModalOpen(false)}
-                      className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                      className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#574A4F] hover:bg-[#FAF7F8]"
                     >
                       Batal
                     </button>

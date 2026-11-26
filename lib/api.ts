@@ -2,12 +2,40 @@ type ApiError = { error?: string };
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+const apiCache = new Map<string, { timestamp: number; data: unknown }>();
+
+export function clearApiCache(): void {
+  apiCache.clear();
+}
+
+export async function apiRequest<T>(
+  path: string,
+  init: RequestInit = {}
+): Promise<T> {
   if (!apiUrl) {
     throw new Error("NEXT_PUBLIC_API_URL belum dikonfigurasi.");
   }
 
-  const token = typeof window === "undefined" ? null : localStorage.getItem("auth_token");
+  const method = (init.method || "GET").toUpperCase();
+  const isGet = method === "GET";
+  const noCache =
+    Boolean(
+      init.headers &&
+        (init.headers as Record<string, string>)["Cache-Control"] === "no-cache"
+    );
+
+  // Bust cache on any mutation (POST, PUT, DELETE, PATCH)
+  if (!isGet) {
+    clearApiCache();
+  } else if (!noCache) {
+    const cached = apiCache.get(path);
+    if (cached && Date.now() - cached.timestamp < 10000) {
+      return cached.data as T;
+    }
+  }
+
+  const token =
+    typeof window === "undefined" ? null : localStorage.getItem("auth_token");
   const response = await fetch(`${apiUrl}${path}`, {
     ...init,
     headers: {
@@ -23,8 +51,13 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   if (!response.ok) {
     if (response.status === 401 && typeof window !== "undefined") {
       localStorage.removeItem("auth_token");
+      clearApiCache();
     }
     throw new Error(payload.error ?? "Permintaan ke server gagal.");
+  }
+
+  if (isGet && !noCache) {
+    apiCache.set(path, { timestamp: Date.now(), data: payload });
   }
 
   return payload;

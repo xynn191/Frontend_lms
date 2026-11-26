@@ -7,7 +7,7 @@ interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Skeleton({ className = "", ...props }: SkeletonProps) {
   return (
     <div
-      className={`animate-pulse rounded-md bg-slate-200/80 ${className}`}
+      className={`animate-pulse rounded-md bg-white/10 ${className}`}
       {...props}
     />
   );
@@ -15,7 +15,7 @@ export function Skeleton({ className = "", ...props }: SkeletonProps) {
 
 export function SkeletonCard() {
   return (
-    <div className="rounded-xl border border-[#E8E2E4] bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-white/10 bg-[#18080C]/70 backdrop-blur-md p-5 shadow-sm">
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-10 w-10 rounded-lg" />
@@ -28,8 +28,8 @@ export function SkeletonCard() {
 
 export function SkeletonTable({ rows = 5, cols = 4 }: { rows?: number; cols?: number }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E8E2E4] bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-[#E8E2E4] px-6 py-4">
+    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#18080C]/70 backdrop-blur-md shadow-sm">
+      <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-8 w-24 rounded-lg" />
       </div>
@@ -53,7 +53,7 @@ export function SkeletonTable({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
 
 export function SkeletonChart() {
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
+    <div className="rounded-xl border border-white/10 bg-[#18080C]/70 backdrop-blur-md p-6 shadow-sm">
       <div className="flex items-center justify-between mb-6">
         <div>
           <Skeleton className="h-5 w-40" />

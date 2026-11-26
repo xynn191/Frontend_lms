@@ -44,20 +44,20 @@ function CustomTooltip({
 }) {
   if (active && payload && payload.length) {
     return (
-      <div className="rounded-xl border border-[#CBD5E1] bg-white/95 p-3 shadow-xl backdrop-blur-md animate-fade-in text-xs min-w-36">
-        <p className="font-bold text-[#260D14] border-b border-slate-100 pb-1 mb-1.5">
+      <div className="rounded-xl border border-white/15 bg-[#16080B]/95 p-3 shadow-2xl backdrop-blur-xl animate-fade-in text-xs min-w-36">
+        <p className="font-bold text-white border-b border-white/10 pb-1 mb-1.5">
           {label}
         </p>
         {payload.map((item, idx) => (
           <div key={idx} className="flex items-center justify-between gap-3 my-0.5">
-            <span className="flex items-center gap-1.5 text-[#64748B]">
+            <span className="flex items-center gap-1.5 text-[#E2D9DC]/75">
               <span
-                className="h-2 w-2 rounded-full"
+                className="h-2 w-2 rounded-full ring-1 ring-white/20"
                 style={{ backgroundColor: item.color }}
               />
               {item.name}:
             </span>
-            <span className="font-extrabold text-[#260D14]">{item.value}%</span>
+            <span className="font-extrabold text-white">{item.value}%</span>
           </div>
         ))}
       </div>
@@ -86,17 +86,17 @@ export function RoleSupervisionChart({
         >
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="#E2E8F0"
+            stroke="rgba(255, 255, 255, 0.08)"
             vertical={false}
           />
           <XAxis
             dataKey="tingkat"
-            tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }}
-            axisLine={{ stroke: "#E2E8F0" }}
+            tick={{ fill: "#E2D9DC", fontSize: 11, fontWeight: 600 }}
+            axisLine={{ stroke: "rgba(255, 255, 255, 0.12)" }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#94A3B8", fontSize: 10 }}
+            tick={{ fill: "#9C8E93", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             domain={[0, 100]}

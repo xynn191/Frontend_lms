@@ -27,7 +27,6 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { apiRequest, ApiResponse } from "@/lib/api";
-import * as XLSX from "xlsx";
 import { SkeletonTable } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { DeleteDialog } from "@/components/ui/DeleteDialog";
@@ -304,7 +303,8 @@ export function CrudPage({
     }
   };
 
-  const downloadTemplate = () => {
+  const downloadTemplate = async () => {
+    const XLSX = await import("xlsx");
     // Only include fields that can be created
     const createFields = fields.filter((f) => f.createOnly !== false);
     const headers = createFields.map((f) => f.name);
@@ -402,6 +402,7 @@ export function CrudPage({
     };
 
     try {
+      const XLSX = await import("xlsx");
       const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
       const sheetName = workbook.SheetNames[0];
       const sheet = workbook.Sheets[sheetName];
@@ -566,24 +567,24 @@ export function CrudPage({
   return (
     <section className="space-y-6 animate-fade-in">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#E8E2E4] pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-subtle)] pb-6">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#260D14]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
             {title}
           </h2>
-          <p className="mt-1 text-sm text-[#574A4F]">{description}</p>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{description}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={downloadTemplate}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-white px-3.5 py-2.5 text-xs font-bold text-emerald-700 shadow-2xs hover:bg-emerald-50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 shadow-2xs hover:bg-emerald-500/20 transition-colors cursor-pointer"
             title="Unduh format template spreadsheet"
           >
             <Download className="h-4 w-4" />
             <span>Template Excel</span>
           </button>
           <label
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#982040] bg-white px-3.5 py-2.5 text-xs font-bold text-[#982040] shadow-2xs hover:bg-[#FFF0F3] transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2.5 text-xs font-bold text-[#A8791E] dark:text-[#E5B869] shadow-2xs hover:bg-[var(--primary-soft)] transition-colors ${
               isImporting ? "pointer-events-none opacity-60" : ""
             }`}
           >
@@ -613,26 +614,26 @@ export function CrudPage({
 
       {/* Notices & Alerts */}
       {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="h-5 w-5 shrink-0" />
+        <div className="flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-950/40 p-4 text-sm text-red-200">
+          <AlertCircle className="h-5 w-5 shrink-0 text-red-400" />
           <p className="font-medium">{error}</p>
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+        <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-950/40 p-4 text-sm font-semibold text-emerald-300">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
           <span>{notice}</span>
         </div>
       )}
 
       {/* Table & Controls Container */}
-      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] dark:bg-[#16080B]/70 backdrop-blur-xl shadow-xl">
         {/* Search & Actions Bar */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-[#E2E8F0] bg-[#F8FAFC]/50 px-5 py-3.5">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-app)]/50 px-5 py-3.5">
           {/* Search Input & Dropdown Filters */}
           <div className="flex flex-1 flex-wrap items-center gap-2.5">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94A3B8]" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
               <input
                 type="text"
                 placeholder={`Cari ${singular.toLowerCase()}...`}
@@ -641,14 +642,14 @@ export function CrudPage({
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full rounded-xl border border-[#CBD5E1] bg-white pl-10 pr-4 py-2 text-xs font-medium text-[#1F1518] placeholder:text-[#94A3B8] focus:border-[#982040] focus:outline-none focus:ring-2 focus:ring-[#982040]/15 transition-all shadow-2xs"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] pl-10 pr-4 py-2 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#E5B869] focus:outline-none focus:ring-1 focus:ring-[#E5B869]/30 transition-all shadow-2xs"
               />
             </div>
 
             {/* Dropdown Filters */}
             {filters && filters.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="hidden sm:inline-flex items-center text-[#94A3B8]">
+                <span className="hidden sm:inline-flex items-center text-[#E2D9DC]/50">
                   <Filter className="h-3.5 w-3.5" />
                 </span>
                 {filters.map((f) => {
@@ -664,11 +665,11 @@ export function CrudPage({
                           }));
                           setCurrentPage(1);
                         }}
-                        className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#1F1518] focus:border-[#982040] focus:outline-none focus:ring-2 focus:ring-[#982040]/15 shadow-2xs cursor-pointer"
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] focus:border-[#982040] focus:outline-none focus:ring-1 focus:ring-[#982040]/30 shadow-2xs cursor-pointer"
                       >
                         <option value="">Semua {f.label}</option>
                         {availableOpts.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
+                          <option key={opt.value} value={opt.value} className="bg-[var(--bg-card)] text-[var(--text-primary)]">
                             {opt.label}
                           </option>
                         ))}
@@ -684,7 +685,7 @@ export function CrudPage({
                       setSelectedFilters({});
                       setCurrentPage(1);
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl border border-red-500/30 bg-red-950/40 px-2.5 py-2 text-xs font-semibold text-red-300 hover:bg-red-900/50 transition-colors cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" /> Reset Filter
                   </button>
@@ -694,13 +695,13 @@ export function CrudPage({
           </div>
 
           <div className="flex items-center justify-between sm:justify-end gap-3">
-            <span className="text-xs font-semibold text-[#64748B]">
-              Total: <strong>{filteredItems.length}</strong> data
+            <span className="text-xs font-semibold text-[var(--text-secondary)]">
+              Total: <strong className="text-[var(--text-primary)]">{filteredItems.length}</strong> data
             </span>
             <button
               onClick={() => void load()}
               aria-label="Muat ulang data"
-              className="rounded-xl border border-[#E8E2E4] bg-white p-2 text-[#574A4F] hover:bg-[#FAF7F8] hover:text-[#982040] transition-colors cursor-pointer shadow-2xs"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2 text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] transition-colors cursor-pointer shadow-2xs"
               disabled={isLoading}
             >
               <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
@@ -738,7 +739,7 @@ export function CrudPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-[#260D14] text-xs font-bold uppercase tracking-wider text-white border-b-2 border-[#E5B869]/30">
+              <thead className="bg-[#260D14] dark:bg-[#18080C] text-xs font-bold uppercase tracking-wider text-white border-b border-[var(--border-subtle)]">
                 <tr>
                   <th className="px-5 py-3.5 w-12 text-center text-rose-200/70">#</th>
                   {columns.map((column) => (
@@ -749,15 +750,15 @@ export function CrudPage({
                   <th className="px-5 py-3.5 text-right font-bold w-28">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E2E4]">
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {paginatedItems.map((item, index) => {
                   const rowNumber = (currentPage - 1) * pageSize + index + 1;
                   return (
                     <tr
                       key={String(item.ID)}
-                      className="odd:bg-white even:bg-[#FAF7F8]/60 hover:bg-[#FDF8EE]/60 border-l-4 border-l-transparent hover:border-l-[#E5B869] transition-all"
+                      className="odd:bg-transparent even:bg-neutral-500/[0.03] hover:bg-[var(--primary-soft)] dark:hover:bg-white/[0.06] border-l-4 border-l-transparent hover:border-l-[#E5B869] transition-all"
                     >
-                      <td className="px-5 py-3.5 text-xs text-center font-bold text-[#9C8E93]">
+                      <td className="px-5 py-3.5 text-xs text-center font-bold text-[var(--text-muted)]">
                         {rowNumber}
                       </td>
                       {columns.map((column) => {
@@ -765,7 +766,7 @@ export function CrudPage({
                         return (
                           <td
                             key={column.label}
-                            className="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-[#1F1518]"
+                            className="whitespace-nowrap px-5 py-3.5 text-xs font-medium text-[var(--text-secondary)]"
                           >
                             {cellVal}
                           </td>
@@ -775,7 +776,7 @@ export function CrudPage({
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => void openEdit(item)}
-                            className="rounded-lg p-1.5 text-[#982040] hover:bg-[#FFF0F3] transition-colors cursor-pointer"
+                            className="rounded-lg p-1.5 text-[#A8791E] dark:text-[#E5B869] hover:bg-[#E5B869]/15 transition-colors cursor-pointer"
                             aria-label={`Ubah ${singular}`}
                             title="Edit Data"
                           >
@@ -783,7 +784,7 @@ export function CrudPage({
                           </button>
                           <button
                             onClick={() => triggerDelete(item)}
-                            className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                            className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
                             aria-label={`Hapus ${singular}`}
                             title="Hapus Data"
                           >
@@ -801,12 +802,12 @@ export function CrudPage({
 
         {/* Pagination Bar */}
         {!isLoading && filteredItems.length > 0 && (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#E8E2E4] px-5 py-3.5 bg-[#FAF7F8]/40">
-            <span className="text-xs text-[#64748B]">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[var(--border-subtle)] px-5 py-3.5 bg-[var(--bg-app)]/50">
+            <span className="text-xs text-[var(--text-secondary)]">
               Menampilkan baris{" "}
-              <strong>{(currentPage - 1) * pageSize + 1}</strong> sampai{" "}
-              <strong>{Math.min(currentPage * pageSize, filteredItems.length)}</strong> dari{" "}
-              <strong>{filteredItems.length}</strong> data
+              <strong className="text-[var(--text-primary)]">{(currentPage - 1) * pageSize + 1}</strong> sampai{" "}
+              <strong className="text-[var(--text-primary)]">{Math.min(currentPage * pageSize, filteredItems.length)}</strong> dari{" "}
+              <strong className="text-[var(--text-primary)]">{filteredItems.length}</strong> data
             </span>
 
             <div className="flex items-center gap-1.5 self-end sm:self-auto">
@@ -814,7 +815,7 @@ export function CrudPage({
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#574A4F] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#FAF7F8] cursor-pointer"
+                className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] cursor-pointer"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
@@ -834,8 +835,8 @@ export function CrudPage({
                       onClick={() => setCurrentPage(pageNum)}
                       className={`h-7 w-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                         currentPage === pageNum
-                          ? "bg-[#982040] text-white shadow-2xs ring-1 ring-[#E5B869]/60"
-                          : "border border-[#CBD5E1] bg-white text-[#574A4F] hover:bg-[#FAF7F8]"
+                          ? "bg-gradient-to-r from-[#982040] to-[#70162E] text-white shadow-2xs ring-1 ring-[#E5B869]/60"
+                          : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
                       }`}
                     >
                       {pageNum}
@@ -846,7 +847,7 @@ export function CrudPage({
                   pageNum === currentPage + 2
                 ) {
                   return (
-                    <span key={pageNum} className="text-xs text-[#94A3B8] px-1">
+                    <span key={pageNum} className="text-xs text-[var(--text-muted)] px-1">
                       ...
                     </span>
                   );
@@ -858,7 +859,7 @@ export function CrudPage({
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#475569] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#F8FAFC] cursor-pointer"
+                className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -881,19 +882,19 @@ export function CrudPage({
       {mounted && isFormOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
           <div
-            className="fixed inset-0 bg-[#0F172A]/50 backdrop-blur-sm transition-opacity animate-fade-in"
+            className="fixed inset-0 bg-black/60 backdrop-blur-md transition-opacity animate-fade-in"
             onClick={() => setIsFormOpen(false)}
           />
 
-          <div className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 border border-[#E8E2E4] animate-fade-in overflow-hidden z-10">
-            <div className="shrink-0 flex items-center justify-between border-b border-[#E8E2E4] bg-white px-6 py-4.5">
-              <h3 className="text-lg font-bold text-[#260D14]">
+          <div className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl bg-[var(--bg-card)] shadow-2xl border border-[var(--border-subtle)] animate-fade-in overflow-hidden z-10 text-[var(--text-primary)]">
+            <div className="shrink-0 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-app)] px-6 py-4.5">
+              <h3 className="text-lg font-bold text-[var(--text-primary)] font-display">
                 {editing ? `Ubah ${singular}` : `Tambah ${singular} Baru`}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
-                className="rounded-xl p-1.5 text-[#64748B] hover:bg-[#FAF7F8] hover:text-[#1F1518] transition-colors cursor-pointer"
+                className="rounded-xl p-1.5 text-[var(--text-muted)] hover:bg-black/5 dark:hover:bg-white/10 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -910,9 +911,9 @@ export function CrudPage({
                   const initial = getNestedValue(editing, key);
                   const fieldOptions = field.options ?? options[field.name] ?? [];
                   return (
-                    <label key={field.name} className="block text-xs font-bold text-[#334155]">
+                    <label key={field.name} className="block text-xs font-bold text-[var(--text-primary)]">
                       {field.label}
-                      <span className="ml-1 text-red-500">{field.required ? "*" : ""}</span>
+                      <span className="ml-1 text-rose-500">*</span>
                       {field.type === "select" ? (
                         <select
                           name={field.name}
@@ -920,13 +921,13 @@ export function CrudPage({
                             initial === undefined || initial === null ? "" : String(initial)
                           }
                           required={field.required}
-                          className="mt-1.5 block w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-xs text-[#1F1518] outline-none focus:border-[#982040] focus:ring-2 focus:ring-[#982040]/15 transition-all"
+                          className="mt-1.5 block w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]/30 transition-all"
                         >
-                          <option value="" disabled>
+                          <option value="" disabled className="bg-[var(--bg-card)] text-[var(--text-muted)]">
                             Pilih {field.label.toLowerCase()}
                           </option>
                           {fieldOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
+                            <option key={option.value} value={option.value} className="bg-[var(--bg-card)] text-[var(--text-primary)]">
                               {option.label}
                             </option>
                           ))}
@@ -941,7 +942,7 @@ export function CrudPage({
                               : String(initial)
                           }
                           required={field.required}
-                          className="mt-1.5 block w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-xs text-[#1F1518] outline-none focus:border-[#982040] focus:ring-2 focus:ring-[#982040]/15 transition-all"
+                          className="mt-1.5 block w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#E5B869] focus:ring-1 focus:ring-[#E5B869]/30 transition-all"
                         />
                       )}
                     </label>
@@ -949,7 +950,7 @@ export function CrudPage({
                 })}
               </div>
 
-              <div className="shrink-0 flex flex-col-reverse gap-2.5 px-6 py-4 border-t border-[#E8E2E4] bg-[#FAF7F8]/50 sm:flex-row sm:justify-end">
+              <div className="shrink-0 flex flex-col-reverse gap-2.5 px-6 py-4 border-t border-white/10 bg-[#16080B]/80 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}

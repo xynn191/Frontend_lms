@@ -1,4 +1,4 @@
-export const roles = ["admin", "guru", "siswa", "kurikulum", "kepala_sekolah"] as const;
+export const roles = ["admin", "guru", "siswa", "kurikulum", "kepala_sekolah", "superadmin"] as const;
 
 export type Role = (typeof roles)[number];
 
@@ -22,6 +22,7 @@ export const dashboardByRole: Record<Role, string> = {
   siswa: "/dashboard/siswa",
   kurikulum: "/dashboard/kurikulum",
   kepala_sekolah: "/dashboard/kepala-sekolah",
+  superadmin: "/dashboard/superadmin",
 };
 
 export function isRole(value: unknown): value is Role {
@@ -29,6 +30,7 @@ export function isRole(value: unknown): value is Role {
 }
 
 export function roleFromPathname(pathname: string): Role | null {
+  if (pathname.startsWith("/dashboard/superadmin")) return "superadmin";
   if (pathname.startsWith("/dashboard/admin")) return "admin";
   if (pathname.startsWith("/dashboard/guru")) return "guru";
   if (pathname.startsWith("/dashboard/siswa")) return "siswa";

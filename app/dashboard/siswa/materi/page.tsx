@@ -54,14 +54,14 @@ export default function SiswaMateriPage() {
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">Materi Pembelajaran</h2>
-          <p className="text-sm text-[#475569]">Pelajari materi yang telah diterbitkan oleh guru Anda.</p>
+          <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Materi Pembelajaran</h2>
+          <p className="text-sm text-[var(--text-secondary)]">Pelajari materi yang telah diterbitkan oleh guru Anda.</p>
         </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[#94A3B8]">
+          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[var(--text-muted)]">
             <Search className="h-4 w-4" />
           </div>
           <input
@@ -69,7 +69,7 @@ export default function SiswaMateriPage() {
             placeholder="Cari judul atau mata pelajaran..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="block w-full rounded-md border border-[#E2E8F0] pl-10 px-3 py-2 text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#982040] focus:outline-none focus:ring-1 focus:ring-[#982040] sm:text-sm bg-white"
+            className="block w-full rounded-xl border border-[var(--border-subtle)] pl-10 px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#E5B869] focus:outline-none focus:ring-1 focus:ring-[#E5B869]/30 sm:text-sm bg-[var(--bg-card)]"
           />
         </div>
       </div>
@@ -100,40 +100,40 @@ export default function SiswaMateriPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {filteredMaterials.map((m) => (
-            <div key={m.ID} className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between">
+            <div key={m.ID} className="card rounded-2xl p-5 flex flex-col justify-between">
               <div>
                 <div className="flex justify-between items-start mb-3">
-                  <span className="bg-[#FFF0F3] text-[#982040] px-2.5 py-1 rounded-full text-xs font-semibold">
+                  <span className="bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary-border)] px-2.5 py-1 rounded-full text-xs font-semibold">
                     {m.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
                   </span>
-                  <span className="text-xs text-[#94A3B8] flex items-center gap-1">
+                  <span className="text-xs text-[var(--text-muted)] flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
                     {new Date(m.CreatedAt).toLocaleDateString("id-ID")}
                   </span>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="bg-[#F4F6FB] p-2.5 rounded-lg text-[#982040]">
+                  <div className="bg-[var(--primary-soft)] p-2.5 rounded-lg text-[var(--primary)] border border-[var(--primary-border)]">
                     <BookOpen className="h-6 w-6" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-[#0F172A] leading-tight mb-1">{m.Title}</h3>
-                    <p className="text-xs text-[#475569]">Guru: {m.ClassSubject?.Teacher?.Name || "Guru Pengampu"}</p>
+                    <h3 className="font-bold text-[var(--text-primary)] leading-tight mb-1">{m.Title}</h3>
+                    <p className="text-xs text-[var(--text-secondary)]">Guru: {m.ClassSubject?.Teacher?.Name || "Guru Pengampu"}</p>
                   </div>
                 </div>
 
-                <p className="mt-4 line-clamp-3 text-xs text-[#334155]">{m.Content || "Tidak ada deskripsi teks."}</p>
+                <p className="mt-4 line-clamp-3 text-xs text-[var(--text-secondary)]">{m.Content || "Tidak ada deskripsi teks."}</p>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#E8E2E4] space-y-2.5">
+              <div className="mt-5 pt-4 border-t border-[var(--border-subtle)] space-y-2.5">
                 {m.AttachmentURL ? (() => {
                   const atts = parseAttachments(m.AttachmentURL);
                   if (atts.length === 0) {
-                    return <span className="text-xs text-[#9C8E93]">Tidak ada lampiran file</span>;
+                    return <span className="text-xs text-[var(--text-muted)]">Tidak ada lampiran file</span>;
                   }
                   return (
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs font-semibold text-[#574A4F]">
+                      <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)]">
                         <span className="flex items-center gap-1.5">
                           <Paperclip className="h-3.5 w-3.5 text-[#982040]" />
                           <span>{atts.length} Lampiran</span>
@@ -149,7 +149,7 @@ export default function SiswaMateriPage() {
                             href={fileUrl(att.url)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#FAF7F8] px-2.5 py-1 text-[11px] font-semibold text-[#260D14] hover:bg-[#FFF0F3] hover:text-[#982040] hover:border-[#982040] transition-colors truncate max-w-[190px]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[#E5B869] transition-colors truncate max-w-[190px]"
                             title={att.filename}
                           >
                             {att.file_type === "image" ? (
@@ -164,13 +164,13 @@ export default function SiswaMateriPage() {
                     </div>
                   );
                 })() : (
-                  <span className="text-xs text-[#9C8E93]">Tidak ada lampiran file</span>
+                  <span className="text-xs text-[var(--text-muted)]">Tidak ada lampiran file</span>
                 )}
 
                 <div className="pt-1">
                   <Link
                     href={`/dashboard/siswa/materi/${m.ID}`}
-                    className="inline-flex items-center justify-center gap-1.5 w-full rounded-xl bg-white border border-[#CBD5E1] px-3 py-2 text-xs font-bold text-[#260D14] hover:bg-[#FFF0F3] hover:border-[#982040] hover:text-[#982040] transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 w-full rounded-xl bg-[var(--bg-app)] border border-[var(--border-subtle)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--primary-soft)] hover:border-[#982040] hover:text-[var(--primary)] transition-colors"
                   >
                     <span>Buka Rincian Materi</span>
                     <ArrowRight className="h-3.5 w-3.5" />

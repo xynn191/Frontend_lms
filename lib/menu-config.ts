@@ -10,6 +10,7 @@ import {
   School,
   Library,
   BookMarked,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/auth";
@@ -140,8 +141,28 @@ export const kepsekMenus: MenuGroup[] = [
   }
 ];
 
+export const superadminMenus: MenuGroup[] = [
+  {
+    groupName: "OVERVIEW",
+    items: [
+      { title: "Dashboard", href: "/dashboard/superadmin", icon: LayoutDashboard },
+    ],
+  },
+  {
+    groupName: "MANAJEMEN PENGGUNA",
+    items: [
+      { title: "Administrator", href: "/dashboard/superadmin/admin", icon: ShieldCheck },
+      { title: "Siswa", href: "/dashboard/superadmin/siswa", icon: Users },
+      { title: "Guru", href: "/dashboard/superadmin/guru", icon: GraduationCap },
+      { title: "Kurikulum", href: "/dashboard/superadmin/kurikulum", icon: LineChart },
+      { title: "Kepala Sekolah", href: "/dashboard/superadmin/kepsek", icon: Settings },
+    ],
+  },
+];
+
 export const getMenusByRole = (role: Role): MenuGroup[] => {
   switch (role) {
+    case "superadmin": return superadminMenus;
     case "admin": return adminMenus;
     case "guru": return guruMenus;
     case "siswa": return siswaMenus;

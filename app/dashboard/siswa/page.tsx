@@ -118,53 +118,53 @@ export default function SiswaDashboardPage() {
       value: `${stats?.total_subjects ?? 0} Mapel`,
       desc: "Terdaftar aktif semester ini",
       icon: BookOpen,
-      featured: "card-highlight-blue",
+      featured: "card card-gold-glass",
     },
     {
       title: "Tugas Menunggu",
       value: `${stats?.pending_tasks ?? 0} Tugas`,
       desc: "Perlu diselesaikan segera",
       icon: FileText,
-      featured: "card-highlight-navy",
+      featured: "card bg-gradient-to-br from-[#982040]/35 to-[#18080C]/80 border-white/15",
     },
     {
       title: "Materi Terbit",
       value: `${stats?.total_materials ?? 0} Modul`,
       desc: "Bahan ajar siap dipelajari",
       icon: Bell,
-      color: "text-purple-600",
-      bg: "bg-purple-50",
+      color: "text-purple-300",
+      bg: "bg-purple-500/15 border border-purple-500/30",
     },
   ];
 
   const learningProgress = [
-    { subject: "Pemrograman Web", score: 88, color: "bg-[#982040]" },
-    { subject: "Basis Data", score: 82, color: "bg-[#260D14]" },
-    { subject: "Matematika", score: 76, color: "bg-amber-500" },
-    { subject: "Bahasa Inggris", score: 91, color: "bg-emerald-500" },
+    { subject: "Pemrograman Web", score: 88, color: "bg-[#E5B869]" },
+    { subject: "Basis Data", score: 82, color: "bg-[#982040]" },
+    { subject: "Matematika", score: 76, color: "bg-amber-400" },
+    { subject: "Bahasa Inggris", score: 91, color: "bg-emerald-400" },
   ];
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-8 animate-fade-in text-[var(--text-primary)]">
       {/* Student Welcome Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E2E8F0] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--border-subtle)] pb-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F3] px-3 py-1 text-xs font-semibold text-[#982040] mb-2">
-            <Sparkles className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] border border-[var(--primary-border)] px-3 py-1 text-xs font-bold text-[var(--primary)] mb-2 shadow-2xs">
+            <Sparkles className="h-3.5 w-3.5 text-[#E5B869]" />
             <span>Portal Siswa Veyora</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#260D14]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
             Selamat Datang, {stats?.student_name || "Peserta Didik"}!
           </h1>
-          <p className="text-sm text-[#475569] mt-0.5">
-            Kelas <strong>{stats?.class_name || "Kelas Siswa"}</strong> • NISN: {stats?.student_nisn || "-"} • Semester Ganjil 2026/2027
+          <p className="text-sm text-[var(--text-secondary)] mt-0.5">
+            Kelas <strong className="text-[var(--text-primary)]">{stats?.class_name || "Kelas Siswa"}</strong> • NISN: {stats?.student_nisn || "-"} • Semester Ganjil 2026/2027
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             href="/dashboard/siswa/tugas"
-            className="btn btn-primary text-xs shadow-xs hover:shadow-sm"
+            className="btn btn-primary text-xs shadow-xs hover:shadow-sm ring-1 ring-[#E5B869]/30 hover:ring-[#E5B869]"
           >
             <Clock className="h-4 w-4" />
             <span>Lihat Semua Tugas</span>
@@ -174,8 +174,8 @@ export default function SiswaDashboardPage() {
 
       {/* Error notice */}
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="h-5 w-5 shrink-0" />
+        <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-950/40 p-4 text-sm text-red-200">
+          <AlertCircle className="h-5 w-5 shrink-0 text-red-400" />
           {error}
         </div>
       )}
@@ -202,31 +202,23 @@ export default function SiswaDashboardPage() {
                 <div className="flex items-center justify-between">
                   <span
                     className={`text-xs font-bold uppercase tracking-wider ${
-                      isFeatured ? "text-white/80" : "text-[#64748B]"
+                      isFeatured ? "text-[#A8791E] dark:text-[#E5B869]" : "text-[var(--text-muted)]"
                     }`}
                   >
                     {stat.title}
                   </span>
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                      isFeatured ? "bg-white/20 text-white backdrop-blur-xs" : `${stat.bg} ${stat.color}`
+                      isFeatured ? "bg-[#E5B869]/15 text-[#A8791E] dark:text-[#E5B869] border border-[#E5B869]/30" : `${stat.bg} ${stat.color}`
                     }`}
                   >
                     <Icon className="h-5 w-5" />
                   </div>
                 </div>
-                <p
-                  className={`mt-4 text-3xl font-extrabold ${
-                    isFeatured ? "text-white" : "text-[#260D14]"
-                  }`}
-                >
+                <p className="mt-4 text-3xl font-extrabold text-[var(--text-primary)]">
                   {stat.value}
                 </p>
-                <p
-                  className={`mt-1 text-xs ${
-                    isFeatured ? "text-white/80 font-medium" : "text-[#64748B]"
-                  }`}
-                >
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
                   {stat.desc}
                 </p>
               </div>
@@ -239,14 +231,14 @@ export default function SiswaDashboardPage() {
       <div className="grid gap-6 xl:grid-cols-3">
         {/* Progress Belajar (2 Cols) */}
         <div className="card p-6 xl:col-span-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0] mb-5">
+          <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)] mb-5">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] dark:text-[#E5B869] border border-[var(--primary-border)] dark:border-[#982040]/30">
                 <TrendingUp className="h-4.5 w-4.5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-[#260D14]">Progres Belajar per Mapel</h2>
-                <p className="text-xs text-[#64748B]">Persentase pemenuhan materi dan tugas mandiri</p>
+                <h2 className="text-base font-bold text-[var(--text-primary)]">Progres Belajar per Mapel</h2>
+                <p className="text-xs text-[var(--text-secondary)]">Persentase pemenuhan materi dan tugas mandiri</p>
               </div>
             </div>
             <span className="badge badge-gold text-xs shadow-2xs">★ Capaian Riil</span>
@@ -257,17 +249,17 @@ export default function SiswaDashboardPage() {
               {learningProgress.map((item, idx) => (
                 <div key={idx}>
                   <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                    <span className="text-[#334155] flex items-center gap-1">
+                    <span className="text-[var(--text-secondary)] flex items-center gap-1">
                       <span>{item.subject}</span>
                       {item.score >= 85 && (
-                        <span className="text-[10px] font-bold text-[#A8791E] bg-[#FDF8EE] px-1 py-0.2 rounded border border-[#E5B869]/30">
+                        <span className="text-[10px] font-bold text-[#A8791E] dark:text-[#E5B869] bg-[#E5B869]/15 px-1.5 py-0.2 rounded border border-[#E5B869]/30">
                           ★ Top
                         </span>
                       )}
                     </span>
-                    <span className="text-[#260D14] font-bold">{item.score}%</span>
+                    <span className="text-[var(--text-primary)] font-bold">{item.score}%</span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[#FFF0F3] overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-neutral-200 dark:bg-white/10 overflow-hidden">
                     <div
                       className={`h-full rounded-full ${
                         item.score >= 85
@@ -282,9 +274,9 @@ export default function SiswaDashboardPage() {
             </div>
 
             {/* Interactive Doughnut Chart Metric */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#260D14] to-[#28191D] p-4 text-white flex flex-col items-center justify-center text-center shadow-xs ring-1 ring-[#E5B869]/25">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-app)] dark:bg-gradient-to-br dark:from-[#18080C] dark:to-[#240A12] p-4 text-[var(--text-primary)] flex flex-col items-center justify-center text-center shadow-xs backdrop-blur-md">
               <SiswaProgressChart />
-              <p className="mt-2 text-xs font-semibold text-slate-200">
+              <p className="mt-2 text-xs font-semibold text-[var(--text-secondary)]">
                 Pencapaian Semester
               </p>
               <span className="badge badge-gold text-[10px] py-0.5 px-2 mt-1">
@@ -295,43 +287,43 @@ export default function SiswaDashboardPage() {
         </div>
 
         {/* Target Belajar Card (1 Col) - Featured Gold Card */}
-        <div className="card card-gold p-6 flex flex-col justify-between">
+        <div className="card card-gold-glass p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-[#E5B869]/30 mb-4">
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-base font-bold text-[#260D14]">Target Mingguan</h3>
-                  <span className="rounded-sm bg-[#FDF8EE] border border-[#E5B869]/40 px-1.5 py-0.2 text-[9px] font-bold text-[#A8791E]">
+                  <h3 className="text-base font-bold text-[#A8791E] dark:text-[#E5B869]">Target Mingguan</h3>
+                  <span className="rounded-sm bg-[#E5B869]/20 border border-[#E5B869]/40 px-1.5 py-0.2 text-[9px] font-bold text-[#A8791E] dark:text-[#E5B869]">
                     ★ Prioritas
                   </span>
                 </div>
-                <p className="text-xs text-[#574A4F]">Checklist target belajar mandiri</p>
+                <p className="text-xs text-[var(--text-secondary)]">Checklist target belajar mandiri</p>
               </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDF8EE] text-[#C59B27] border border-[#E5B869]/40 shadow-2xs">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E5B869]/15 text-[#A8791E] dark:text-[#E5B869] border border-[#E5B869]/40 shadow-2xs">
                 <Target className="h-4.5 w-4.5" />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E5B869]/30 bg-white/95 p-4 shadow-xs">
+            <div className="rounded-2xl border border-[#E5B869]/30 bg-white/40 dark:bg-white/5 p-4 shadow-xs backdrop-blur-md">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF8EE] text-[#C59B27] border border-[#E5B869]/30 shadow-2xs">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5B869]/15 text-[#A8791E] dark:text-[#E5B869] border border-[#E5B869]/30 shadow-2xs">
                   <Award className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-xl font-extrabold text-[#260D14] block leading-none">
+                  <span className="text-xl font-extrabold text-[var(--text-primary)] block leading-none">
                     {stats?.total_tasks && stats.total_tasks > 0
                       ? `${stats.total_tasks - (stats.pending_tasks || 0)} dari ${stats.total_tasks}`
                       : "Semua"}
                   </span>
-                  <span className="text-xs text-[#64748B]">tugas terselesaikan</span>
+                  <span className="text-xs text-[var(--text-secondary)]">tugas terselesaikan</span>
                 </div>
               </div>
-              <div className="mt-3.5 h-2 w-full rounded-full bg-[#E2E8F0] overflow-hidden">
+              <div className="mt-3.5 h-2 w-full rounded-full bg-neutral-200 dark:bg-white/10 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#982040] transition-all"
+                  className="h-full rounded-full bg-gradient-to-r from-[#982040] to-[#E5B869] transition-all"
                   style={{
                     width:
-                      stats?.total_tasks && stats.total_tasks > 0
+                       stats?.total_tasks && stats.total_tasks > 0
                         ? `${Math.round(((stats.total_tasks - (stats.pending_tasks || 0)) / stats.total_tasks) * 100)}%`
                         : "100%",
                   }}
@@ -340,12 +332,12 @@ export default function SiswaDashboardPage() {
             </div>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
-            <span className="text-xs font-bold text-[#260D14] block">Prioritas Hari Ini:</span>
-            <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+          <div className="mt-5 pt-4 border-t border-[var(--border-subtle)]">
+            <span className="text-xs font-bold text-[var(--text-primary)] block">Prioritas Hari Ini:</span>
+            <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
               {pendingTasks[0] ? (
                 <>
-                  Kirimkan tugas <strong>{pendingTasks[0].Title}</strong> sebelum tenggat waktu untuk menghindari keterlambatan.
+                  Kirimkan tugas <strong className="text-[var(--text-primary)]">{pendingTasks[0].Title}</strong> sebelum tenggat waktu untuk menghindari keterlambatan.
                 </>
               ) : (
                 "Bagus sekali! Semua tugas telah dikumpulkan. Anda siap untuk materi berikutnya."
@@ -359,14 +351,14 @@ export default function SiswaDashboardPage() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Mata Pelajaran (2 Cols) */}
         <div className="xl:col-span-2 card overflow-hidden">
-          <div className="border-b border-[#E2E8F0] px-6 py-4 flex items-center justify-between">
+          <div className="border-b border-[var(--border-subtle)] px-6 py-4 flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-base text-[#260D14]">Mata Pelajaran Semester Ini</h3>
-              <p className="text-xs text-[#64748B]">Bahan ajar dan modul yang dapat Anda akses</p>
+              <h3 className="font-bold text-base text-[var(--text-primary)]">Mata Pelajaran Semester Ini</h3>
+              <p className="text-xs text-[var(--text-secondary)]">Bahan ajar dan modul yang dapat Anda akses</p>
             </div>
             <Link
               href="/dashboard/siswa/materi"
-              className="text-xs font-bold text-[#982040] hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-[#A8791E] dark:text-[#E5B869] hover:underline flex items-center gap-1"
             >
               <span>Semua Materi</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -375,7 +367,7 @@ export default function SiswaDashboardPage() {
 
           <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {subjects.length === 0 ? (
-              <p className="col-span-2 py-8 text-center text-xs text-[#64748B]">
+              <p className="col-span-2 py-8 text-center text-xs text-[var(--text-muted)]">
                 Belum ada modul mata pelajaran yang diterbitkan untuk kelas Anda.
               </p>
             ) : (
@@ -383,21 +375,21 @@ export default function SiswaDashboardPage() {
                 <Link
                   key={i}
                   href="/dashboard/siswa/materi"
-                  className="group flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4.5 shadow-2xs transition-all duration-200 hover:border-[#982040]/50 hover:shadow-md hover:-translate-y-0.5"
+                  className="card group flex flex-col justify-between p-4.5 transition-all duration-200 hover:-translate-y-0.5"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold text-[#982040] bg-[#FFF0F3] px-2.5 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold text-[var(--primary)] dark:text-rose-300 bg-[var(--primary-soft)] border border-[var(--primary-border)] px-2.5 py-0.5 rounded-full">
                         {sub.count} Modul
                       </span>
                       <span className="h-2 w-2 rounded-full bg-emerald-500" />
                     </div>
-                    <h4 className="font-bold text-[#260D14] group-hover:text-[#982040] transition-colors">
+                    <h4 className="font-bold text-[var(--text-primary)] group-hover:text-[#E5B869] transition-colors">
                       {sub.name}
                     </h4>
-                    <p className="text-xs text-[#64748B] mt-1">{sub.teacher}</p>
+                    <p className="text-xs text-[var(--text-secondary)] mt-1">{sub.teacher}</p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#982040]">
+                  <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-semibold text-[#A8791E] dark:text-[#E5B869]">
                     <span>Buka Modul Belajar</span>
                     <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -409,22 +401,22 @@ export default function SiswaDashboardPage() {
 
         {/* Tugas Mendatang (1 Col) */}
         <div className="card overflow-hidden">
-          <div className="border-b border-[#E2E8F0] px-6 py-4 flex justify-between items-center">
+          <div className="border-b border-[var(--border-subtle)] px-6 py-4 flex justify-between items-center">
             <div>
-              <h3 className="font-bold text-base text-[#260D14]">Tugas Mendatang</h3>
-              <p className="text-xs text-[#64748B]">Perhatikan tenggat pengumpulan</p>
+              <h3 className="font-bold text-base text-[var(--text-primary)]">Tugas Mendatang</h3>
+              <p className="text-xs text-[var(--text-secondary)]">Perhatikan tenggat pengumpulan</p>
             </div>
             <Link
               href="/dashboard/siswa/tugas"
-              className="text-xs font-bold text-[#982040] hover:underline"
+              className="text-xs font-bold text-[#A8791E] dark:text-[#E5B869] hover:underline"
             >
               Lihat Semua
             </Link>
           </div>
 
-          <div className="divide-y divide-[#E2E8F0]">
+          <div className="divide-y divide-[var(--border-subtle)]">
             {pendingTasks.length === 0 ? (
-              <p className="p-6 text-center text-xs text-[#64748B]">
+              <p className="p-6 text-center text-xs text-[var(--text-muted)]">
                 Tidak ada tugas menunggu saat ini. Semua tugas sudah dikumpulkan!
               </p>
             ) : (
@@ -432,10 +424,10 @@ export default function SiswaDashboardPage() {
                 <Link
                   key={task.ID}
                   href={`/dashboard/siswa/tugas/${task.ID}`}
-                  className="block p-5 hover:bg-[#F8FAFC] transition-colors group"
+                  className="block p-5 hover:bg-[var(--primary-soft)] dark:hover:bg-white/5 transition-colors group"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-sm text-[#260D14] group-hover:text-[#982040] transition-colors leading-snug">
+                    <p className="font-bold text-sm text-[var(--text-primary)] group-hover:text-[#E5B869] transition-colors leading-snug">
                       {task.Title}
                     </p>
                   </div>
@@ -443,7 +435,7 @@ export default function SiswaDashboardPage() {
                     <span className="badge badge-primary text-[10px] py-0.5">
                       {task.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
                     </span>
-                    <span className="inline-flex items-center text-[11px] font-semibold gap-1 text-amber-600">
+                    <span className="inline-flex items-center text-[11px] font-semibold gap-1 text-[#A8791E] dark:text-[#E5B869]">
                       <Calendar className="h-3 w-3" />
                       <span>{new Date(task.DueDate).toLocaleDateString("id-ID")}</span>
                     </span>

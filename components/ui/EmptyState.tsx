@@ -20,12 +20,12 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-[#FAF7F8]/60 px-6 py-12 text-center animate-fade-in">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF0F3] text-[#982040] shadow-sm mb-4">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.03] px-6 py-12 text-center animate-fade-in backdrop-blur-md">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#982040]/15 text-[#E5B869] border border-[#982040]/30 shadow-2xs mb-4">
         <Icon className="h-8 w-8 stroke-[1.75]" />
       </div>
-      <h3 className="text-base font-semibold text-[#1F1518]">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-sm text-[#64748B] leading-relaxed">
+      <h3 className="text-base font-bold text-white">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-sm text-[#E2D9DC]/75 leading-relaxed">
         {description}
       </p>
       {action && (

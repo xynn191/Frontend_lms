@@ -42,13 +42,61 @@ type Assessment = {
 };
 
 type StudentAssessmentDetail = {
-  Assessment: Assessment;
+  ID?: number;
+  Title?: string;
+  Description?: string;
+  StartTime?: string;
+  EndTime?: string;
+  DurationMinutes?: number;
+  Questions?: Question[];
+  ClassSubject?: {
+    Subject?: { Name: string };
+    Teacher?: { Name: string };
+  };
+  Assessment?: Assessment;
+  assessment?: Assessment;
   submission?: {
     ID: number;
     Score?: number | null;
     SubmittedAt: string;
   };
 };
+
+function getAssessmentDetail(item?: StudentAssessmentDetail | null): Assessment {
+  if (!item) {
+    return {
+      ID: 0,
+      Title: "Assessment",
+      Description: "",
+      StartTime: new Date().toISOString(),
+      EndTime: new Date(Date.now() + 86400000).toISOString(),
+      DurationMinutes: 60,
+    };
+  }
+  const nested = item.Assessment || item.assessment;
+  if (nested) {
+    return {
+      ID: nested.ID || 0,
+      Title: nested.Title || "Assessment",
+      Description: nested.Description || "",
+      StartTime: nested.StartTime || new Date().toISOString(),
+      EndTime: nested.EndTime || new Date(Date.now() + 86400000).toISOString(),
+      DurationMinutes: nested.DurationMinutes || 60,
+      Questions: nested.Questions,
+      ClassSubject: nested.ClassSubject,
+    };
+  }
+  return {
+    ID: item.ID || 0,
+    Title: item.Title || "Assessment",
+    Description: item.Description || "",
+    StartTime: item.StartTime || new Date().toISOString(),
+    EndTime: item.EndTime || new Date(Date.now() + 86400000).toISOString(),
+    DurationMinutes: item.DurationMinutes || 60,
+    Questions: item.Questions,
+    ClassSubject: item.ClassSubject,
+  };
+}
 
 export default function KerjakanAssessmentPage() {
   const params = useParams();
@@ -80,16 +128,17 @@ export default function KerjakanAssessmentPage() {
         if (!ignore && res.data) {
           setAssessmentData(res.data);
 
+          const asm = getAssessmentDetail(res.data);
           if (!res.data.submission) {
             const now = Date.now();
-            const start = new Date(res.data.Assessment.StartTime).getTime();
+            const start = new Date(asm.StartTime).getTime();
             if (now < start) {
               setIsBeforeStart(true);
             } else {
               setIsBeforeStart(false);
               // Hitung countdown timer
-              const end = new Date(res.data.Assessment.EndTime).getTime();
-              const maxDurationSec = (res.data.Assessment.DurationMinutes || 60) * 60;
+              const end = new Date(asm.EndTime).getTime();
+              const maxDurationSec = (asm.DurationMinutes || 60) * 60;
               const diffToEndSec = Math.max(0, Math.floor((end - now) / 1000));
               const initialSec = Math.min(maxDurationSec, diffToEndSec);
               setRemainingSeconds(initialSec);
@@ -112,7 +161,7 @@ export default function KerjakanAssessmentPage() {
   }, [assessmentId]);
 
   const questions = useMemo(() => {
-    return assessmentData?.Assessment.Questions || [];
+    return getAssessmentDetail(assessmentData).Questions || [];
   }, [assessmentData]);
 
   // Countdown Interval
@@ -192,7 +241,7 @@ export default function KerjakanAssessmentPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
         <Loader2 className="h-8 w-8 animate-spin text-[#982040] mb-2" />
-        <p className="text-sm text-[#475569]">Memuat lembar ujian online...</p>
+        <p className="text-sm text-[#574A4F]">Memuat lembar ujian online...</p>
       </div>
     );
   }
@@ -227,23 +276,24 @@ export default function KerjakanAssessmentPage() {
   }
 
   // Jika waktu ujian belum tiba
-  if (isBeforeStart) {
-    const start = new Date(assessmentData.Assessment.StartTime);
+  if (isBeforeStart && assessmentData) {
+    const asm = getAssessmentDetail(assessmentData);
+    const start = new Date(asm.StartTime);
     return (
       <div className="max-w-2xl mx-auto my-12 animate-fade-in text-center">
-        <div className="bg-white border border-[#E8E2E4] rounded-3xl shadow-sm p-8 sm:p-12">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#FDF8EE] text-[#A8791E] border border-[#E5B869]/50 mb-4 shadow-2xs">
+        <div className="card rounded-3xl shadow-sm p-8 sm:p-12">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#FDF8EE] dark:bg-[#E5B869]/10 text-[#A8791E] border border-[#E5B869]/50 mb-4 shadow-2xs">
             <Clock className="h-10 w-10 text-[#C59B27]" />
           </div>
 
           <span className="badge badge-gold text-xs font-bold mb-3">★ Jadwal Belum Terbuka</span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#260D14] mb-2">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mb-2">
             Ujian Belum Dimulai
           </h2>
-          <p className="text-xs text-[#574A4F] mb-3 max-w-md mx-auto">
+          <p className="text-xs text-[var(--text-secondary)] mb-3 max-w-md mx-auto">
             Assessment ini dijadwalkan dibuka oleh guru pengampu pada:
           </p>
-          <div className="inline-block rounded-xl border border-[#CBD5E1] bg-[#FAF7F8] px-4 py-2.5 text-xs font-bold text-[#260D14] mb-6 shadow-2xs">
+          <div className="inline-block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-4 py-2.5 text-xs font-bold text-[var(--text-primary)] mb-6 shadow-2xs">
             {start.toLocaleDateString("id-ID", {
               weekday: "long",
               day: "numeric",
@@ -272,24 +322,24 @@ export default function KerjakanAssessmentPage() {
   if (assessmentData.submission || submissionResult) {
     return (
       <div className="max-w-2xl mx-auto my-12 animate-fade-in text-center">
-        <div className="bg-white border border-[#E2E8F0] rounded-3xl shadow-sm p-8 sm:p-12">
-          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 mb-6 ring-8 ring-emerald-50">
+        <div className="card rounded-3xl shadow-sm p-8 sm:p-12">
+          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 mb-6 ring-8 ring-emerald-50 dark:ring-emerald-950/20">
             <Award className="h-12 w-12" />
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#260D14] mb-2">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mb-2">
             Ujian Telah Tuntas!
           </h2>
-          <p className="text-sm text-[#475569] mb-6">
+          <p className="text-sm text-[var(--text-secondary)] mb-6">
             Jawaban Anda telah tersimpan dan dievaluasi secara otomatis oleh sistem LMS Veyora.
           </p>
 
-          <div className="inline-flex flex-col items-center justify-center rounded-2xl bg-gradient-to-b from-[#F8FAFC] to-[#FFF0F3] border border-[#CBD5E1] p-6 mb-8 min-w-[200px]">
+          <div className="inline-flex flex-col items-center justify-center rounded-2xl bg-[var(--bg-app)] border border-[var(--border-subtle)] p-6 mb-8 min-w-[200px]">
             <span className="text-xs font-bold uppercase tracking-wider text-[#982040]">Nilai Akhir Anda</span>
-            <span className="text-5xl font-black text-[#260D14] mt-1">
+            <span className="text-5xl font-black text-[var(--text-primary)] mt-1">
               {finalScore !== null && finalScore !== undefined ? finalScore : "—"}
             </span>
-            <span className="text-[11px] text-[#64748B] mt-1">Skala Maksimal 100</span>
+            <span className="text-[11px] text-[var(--text-muted)] mt-1">Skala Maksimal 100</span>
           </div>
 
           <div>
@@ -307,10 +357,10 @@ export default function KerjakanAssessmentPage() {
 
   if (questions.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto py-12 text-center bg-white rounded-2xl border border-[#E2E8F0] p-8">
+      <div className="max-w-2xl mx-auto py-12 text-center card rounded-2xl p-8">
         <HelpCircle className="h-12 w-12 text-amber-500 mx-auto mb-3" />
-        <h3 className="text-lg font-bold text-[#0F172A] mb-1">Belum Ada Soal</h3>
-        <p className="text-sm text-[#475569] mb-6">Guru pengampu belum mengunggah butir pertanyaan untuk ujian ini.</p>
+        <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1">Belum Ada Soal</h3>
+        <p className="text-sm text-[var(--text-secondary)] mb-6">Guru pengampu belum mengunggah butir pertanyaan untuk ujian ini.</p>
         <Link
           href="/dashboard/siswa/assessment"
           className="inline-flex items-center gap-2 px-4 py-2 bg-[#982040] text-white rounded-lg text-sm font-medium hover:bg-[#801B36]"
@@ -337,13 +387,13 @@ export default function KerjakanAssessmentPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-fade-in pb-12">
       {/* Top Bar Ujian */}
-      <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-4 z-20">
+      <div className="card rounded-2xl shadow-sm p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-4 z-20">
         <div>
-          <span className="bg-[#FFF0F3] text-[#982040] px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
-            {assessmentData.Assessment.ClassSubject?.Subject?.Name || "Ujian Online"}
+          <span className="bg-[#FFF0F3] dark:bg-[#982040]/20 text-[#982040] px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
+            {getAssessmentDetail(assessmentData).ClassSubject?.Subject?.Name || "Ujian Online"}
           </span>
-          <h1 className="text-xl sm:text-2xl font-black text-[#260D14] mt-1">
-            {assessmentData.Assessment.Title}
+          <h1 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] mt-1">
+            {getAssessmentDetail(assessmentData).Title}
           </h1>
         </div>
 
@@ -351,8 +401,8 @@ export default function KerjakanAssessmentPage() {
           <div
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-base font-extrabold border shadow-sm ${
               isLowTime
-                ? "bg-red-50 border-red-300 text-red-600 animate-pulse"
-                : "bg-[#FFF0F3] border-[#CBD5E1] text-[#982040]"
+                ? "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 animate-pulse"
+                : "bg-[#FFF0F3] dark:bg-[#982040]/20 border-[#CBD5E1] dark:border-[var(--border-subtle)] text-[#982040]"
             }`}
           >
             <Clock className="h-5 w-5" />
@@ -362,7 +412,7 @@ export default function KerjakanAssessmentPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-red-700 dark:text-red-300 text-sm flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError("")}><X className="h-4 w-4" /></button>
         </div>
@@ -372,18 +422,18 @@ export default function KerjakanAssessmentPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         {/* Kolom Soal (3 Cols) */}
         <div className="lg:col-span-3 space-y-6">
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm overflow-hidden">
-            <div className="bg-[#F8FAFC] border-b border-[#E2E8F0] px-6 py-4 flex items-center justify-between">
+          <div className="card rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-[var(--bg-app)]/50 border-b border-[var(--border-subtle)] px-6 py-4 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-[#982040]">
                 Soal Nomor {currentIndex + 1} dari {questions.length}
               </span>
-              <span className="text-xs text-[#64748B] bg-white px-3 py-1 rounded-md border border-[#E2E8F0]">
+              <span className="text-xs text-[var(--text-muted)] bg-[var(--bg-card)] px-3 py-1 rounded-md border border-[var(--border-subtle)]">
                 Pilihan Ganda
               </span>
             </div>
 
             <div className="p-6 sm:p-8 space-y-6">
-              <p className="text-base sm:text-lg font-medium text-[#0F172A] leading-relaxed whitespace-pre-wrap">
+              <p className="text-base sm:text-lg font-medium text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap">
                 {currentQuestion.QuestionText}
               </p>
 
@@ -402,17 +452,17 @@ export default function KerjakanAssessmentPage() {
                           [currentQuestion.ID]: opt.ID,
                         }))
                       }
-                      className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${
+                      className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 cursor-pointer ${
                         isSelected
-                          ? "border-[#982040] bg-[#FFF0F3] text-[#260D14] shadow-sm font-medium"
-                          : "border-[#E2E8F0] bg-white hover:border-[#CBD5E1] text-[#334155]"
+                          ? "border-[#982040] bg-[#FFF0F3] dark:bg-[#982040]/20 text-[var(--text-primary)] shadow-sm font-medium"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--text-muted)] text-[var(--text-primary)]"
                       }`}
                     >
                       <span
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                           isSelected
                             ? "bg-[#982040] text-white"
-                            : "bg-[#F1F5F9] text-[#475569]"
+                            : "bg-[var(--bg-app)] text-[var(--text-secondary)]"
                         }`}
                       >
                         {letter}
@@ -425,12 +475,12 @@ export default function KerjakanAssessmentPage() {
             </div>
 
             {/* Navigasi Prev / Next */}
-            <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] px-6 py-4 flex items-center justify-between">
+            <div className="bg-[var(--bg-app)]/50 border-t border-[var(--border-subtle)] px-6 py-4 flex items-center justify-between">
               <button
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => setCurrentIndex((c) => c - 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-[#CBD5E1] bg-white text-[#475569] hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-app)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" /> Soal Sebelumnya
               </button>
@@ -439,7 +489,7 @@ export default function KerjakanAssessmentPage() {
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((c) => c + 1)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-[#982040] text-white hover:bg-[#801B36] transition-colors shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-[#982040] text-white hover:bg-[#801B36] transition-colors shadow-sm cursor-pointer"
                 >
                   Soal Berikutnya <ArrowRight className="h-4 w-4" />
                 </button>
@@ -448,7 +498,7 @@ export default function KerjakanAssessmentPage() {
                   type="button"
                   onClick={() => void handleSubmit(false)}
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
@@ -469,8 +519,8 @@ export default function KerjakanAssessmentPage() {
 
         {/* Kolom Lembar Nomor Soal (1 Col) */}
         <div className="lg:col-span-1 space-y-4">
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-5 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#260D14]">
+          <div className="card rounded-2xl shadow-sm p-5 space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
               Daftar Nomor Soal
             </h4>
 
@@ -484,12 +534,12 @@ export default function KerjakanAssessmentPage() {
                     key={q.ID}
                     type="button"
                     onClick={() => setCurrentIndex(idx)}
-                    className={`h-10 rounded-xl text-xs font-bold transition-all flex items-center justify-center ${
+                    className={`h-10 rounded-xl text-xs font-bold transition-all flex items-center justify-center cursor-pointer ${
                       isCurrent
                         ? "ring-2 ring-offset-2 ring-[#982040] bg-[#982040] text-white shadow-md"
                         : isAnswered
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                        : "bg-[#F8FAFC] text-[#64748B] border border-[#CBD5E1] hover:bg-gray-100"
+                        ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700"
+                        : "bg-[var(--bg-app)] text-[var(--text-muted)] border border-[var(--border-subtle)] hover:border-[var(--text-muted)]"
                     }`}
                   >
                     {idx + 1}
@@ -498,13 +548,13 @@ export default function KerjakanAssessmentPage() {
               })}
             </div>
 
-            <div className="pt-3 border-t border-[#E2E8F0] space-y-2 text-[11px] text-[#475569]">
+            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2 text-[11px] text-[var(--text-secondary)]">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-emerald-500" />
                 <span>Sudah Dijawab ({Object.keys(selectedAnswers).length})</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-[#CBD5E1]" />
+                <span className="h-3 w-3 rounded-full bg-[var(--border-subtle)]" />
                 <span>Belum Dijawab ({questions.length - Object.keys(selectedAnswers).length})</span>
               </div>
             </div>
@@ -513,7 +563,7 @@ export default function KerjakanAssessmentPage() {
               type="button"
               onClick={() => void handleSubmit(false)}
               disabled={isSubmitting}
-              className="w-full mt-4 flex items-center justify-center gap-2 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50"
+              className="w-full mt-4 flex items-center justify-center gap-2 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

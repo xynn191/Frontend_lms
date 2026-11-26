@@ -148,7 +148,7 @@ function GradeEditModal({ student, taskTitle, submissionId, onClose, onSaved }: 
       <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div>
-            <h3 className="font-semibold text-[#0F172A]">Edit Nilai Tugas</h3>
+            <h3 className="font-semibold text-[#260D14]">Edit Nilai Tugas</h3>
             <p className="text-xs text-slate-500 mt-0.5">{taskTitle}</p>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
@@ -158,7 +158,7 @@ function GradeEditModal({ student, taskTitle, submissionId, onClose, onSaved }: 
         <div className="space-y-4 p-6">
           <div className="rounded-lg bg-slate-50 p-3">
             <p className="text-xs text-slate-500">Siswa</p>
-            <p className="font-semibold text-[#0F172A]">{student.student_name}</p>
+            <p className="font-semibold text-[#260D14]">{student.student_name}</p>
             <p className="text-xs text-slate-400">NISN: {student.student_nisn}</p>
           </div>
           {!submissionId && (
@@ -307,8 +307,8 @@ export default function GuruNilaiPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Penilaian Siswa</h1>
-          <p className="text-sm text-[#475569] mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Penilaian Siswa</h1>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
             Kelola dan pantau nilai Assessment (otomatis) dan Tugas (manual) per siswa.
           </p>
         </div>
@@ -316,7 +316,7 @@ export default function GuruNilaiPage() {
           <select
             value={selectedCsId}
             onChange={(e) => setSelectedCsId(e.target.value)}
-            className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] shadow-sm outline-none focus:border-[#982040]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-2xs outline-none focus:border-[#982040]"
           >
             <option value="">Semua Kelas &amp; Mapel Saya</option>
             {classSubjects.map((cs) => (
@@ -327,7 +327,7 @@ export default function GuruNilaiPage() {
           </select>
           <button
             onClick={() => { setNotice(""); void loadAll(); }}
-            className="rounded-lg border border-[#CBD5E1] bg-white p-2 text-[#475569] hover:bg-[#F8FAFC]"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2 text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] transition-colors cursor-pointer shadow-2xs"
             title="Muat Ulang"
           >
             <RefreshCw className="h-4 w-4" />
@@ -347,15 +347,15 @@ export default function GuruNilaiPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+      <div className="flex gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
+            className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
               activeTab === tab.id
-                ? "bg-white text-[#982040] shadow-sm"
-                : "text-[#64748B] hover:text-[#0F172A]"
+                ? "bg-[var(--bg-card)] text-[var(--primary)] shadow-xs"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             {tab.icon}
@@ -376,10 +376,10 @@ export default function GuruNilaiPage() {
               description="Belum ada data nilai siswa untuk filter yang dipilih."
             />
           ) : (
-            <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]">
+                  <thead className="bg-[var(--bg-app)]/50 text-xs uppercase tracking-wide text-[var(--text-muted)]">
                     <tr>
                       <th className="px-5 py-4 font-semibold">NISN</th>
                       <th className="px-5 py-4 font-semibold">Nama Siswa</th>
@@ -390,13 +390,13 @@ export default function GuruNilaiPage() {
                       <th className="px-5 py-4 text-right font-semibold">Nilai Akhir</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
                     {grades.map((item, idx) => {
                       const final = Math.round(item.final_score * 10) / 10;
                       return (
-                        <tr key={`${item.student_id}-${idx}`} className="hover:bg-[#F8FAFC]">
-                          <td className="whitespace-nowrap px-5 py-4 font-medium text-[#64748B]">{item.student_nisn}</td>
-                          <td className="whitespace-nowrap px-5 py-4 font-bold text-[#0F172A]">
+                        <tr key={`${item.student_id}-${idx}`} className="hover:bg-[var(--primary-soft)] dark:hover:bg-white/[0.04]">
+                          <td className="whitespace-nowrap px-5 py-4 font-medium text-[var(--text-muted)]">{item.student_nisn}</td>
+                          <td className="whitespace-nowrap px-5 py-4 font-bold text-[var(--text-primary)]">
                             <span>{item.student_name}</span>
                             {final >= 85 && (
                               <span className="ml-2 inline-flex items-center rounded-sm bg-[#FDF8EE] border border-[#E5B869]/40 px-1.5 py-0.2 text-[9px] font-bold text-[#A8791E] shadow-2xs">
@@ -404,8 +404,8 @@ export default function GuruNilaiPage() {
                               </span>
                             )}
                           </td>
-                          <td className="whitespace-nowrap px-5 py-4 text-[#475569]">{item.class_name}</td>
-                          <td className="whitespace-nowrap px-5 py-4 text-[#475569]">{item.subject_name}</td>
+                          <td className="whitespace-nowrap px-5 py-4 text-[var(--text-secondary)]">{item.class_name}</td>
+                          <td className="whitespace-nowrap px-5 py-4 text-[var(--text-secondary)]">{item.subject_name}</td>
                           <td className="whitespace-nowrap px-5 py-4 text-center">
                             <ScoreBadge score={item.task_average || null} />
                           </td>
@@ -418,8 +418,8 @@ export default function GuruNilaiPage() {
                                 final >= 85
                                   ? "bg-[#FDF8EE] text-[#A8791E] border border-[#E5B869]/40 shadow-2xs"
                                   : final >= 70
-                                  ? "bg-[#FFF0F3] text-[#982040] border border-rose-200"
-                                  : "bg-amber-100 text-amber-800"
+                                  ? "bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary-border)]"
+                                  : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
                               }`}
                             >
                               {final >= 85 ? `★ ${final} / 100` : `${final} / 100`}
@@ -439,7 +439,7 @@ export default function GuruNilaiPage() {
       {/* Tab: Nilai Assessment (Auto) */}
       {activeTab === "assessment" && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-rose-200 bg-[#FFF0F3] p-4 text-sm text-[#982040]">
+          <div className="rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] p-4 text-sm text-[var(--primary)]">
             <strong>ℹ️ Nilai Otomatis:</strong> Nilai assessment dihitung secara otomatis saat siswa selesai mengerjakan soal pilihan ganda. Tidak diperlukan input manual.
           </div>
           {isLoadingDetail ? (
@@ -452,18 +452,18 @@ export default function GuruNilaiPage() {
             />
           ) : (
             allAssessments.map((asm) => (
-              <div key={asm.assessment_id} className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
-                <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 flex items-center justify-between">
+              <div key={asm.assessment_id} className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xs">
+                <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-app)]/50 px-5 py-3 flex items-center justify-between">
                   <div>
-                    <h3 className="font-semibold text-[#0F172A]">{asm.assessment_title}</h3>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <h3 className="font-semibold text-[var(--text-primary)]">{asm.assessment_title}</h3>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
                       {asm.students.filter((s) => s.score != null).length} / {asm.students.length} siswa telah mengerjakan
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium text-[#475569]">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">
                       Rata-rata:{" "}
-                      <strong className="text-[#982040]">
+                      <strong className="text-[var(--primary)]">
                         {asm.students.filter((s) => s.score != null).length > 0
                           ? Math.round(
                               (asm.students.filter((s) => s.score != null).reduce((sum, s) => sum + (s.score ?? 0), 0) /
@@ -477,7 +477,7 @@ export default function GuruNilaiPage() {
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]">
+                    <thead className="bg-[var(--bg-app)]/50 text-xs uppercase tracking-wide text-[var(--text-muted)]">
                       <tr>
                         <th className="px-5 py-3 font-semibold">NISN</th>
                         <th className="px-5 py-3 font-semibold">Nama Siswa</th>
@@ -485,12 +485,12 @@ export default function GuruNilaiPage() {
                         <th className="px-5 py-3 text-center font-semibold">Nilai (Otomatis)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
                       {asm.students.map((st) => (
-                        <tr key={st.student_id} className="hover:bg-[#F8FAFC]">
-                          <td className="whitespace-nowrap px-5 py-3.5 text-[#64748B]">{st.student_nisn}</td>
-                          <td className="whitespace-nowrap px-5 py-3.5 font-medium text-[#0F172A]">{st.student_name}</td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-center text-xs text-[#64748B]">
+                        <tr key={st.student_id} className="hover:bg-[var(--primary-soft)] dark:hover:bg-white/[0.04]">
+                          <td className="whitespace-nowrap px-5 py-3.5 text-[var(--text-muted)]">{st.student_nisn}</td>
+                          <td className="whitespace-nowrap px-5 py-3.5 font-medium text-[var(--text-primary)]">{st.student_name}</td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-center text-xs text-[var(--text-muted)]">
                             {st.submitted_at
                               ? new Date(st.submitted_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
                               : "—"}
@@ -512,7 +512,7 @@ export default function GuruNilaiPage() {
       {/* Tab: Nilai Tugas (Manual) */}
       {activeTab === "tugas" && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-400">
             <strong>✏️ Nilai Manual:</strong> Klik ikon edit pada baris siswa untuk memasukkan nilai tugas secara manual. Pastikan siswa sudah mengumpulkan tugas terlebih dahulu.
           </div>
           {isLoadingDetail ? (
@@ -525,11 +525,11 @@ export default function GuruNilaiPage() {
             />
           ) : (
             allTasks.map((task) => (
-              <div key={task.task_id} className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
-                <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3 flex items-center justify-between">
+              <div key={task.task_id} className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xs">
+                <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-app)]/50 px-5 py-3 flex items-center justify-between">
                   <div>
-                    <h3 className="font-semibold text-[#0F172A]">{task.task_title}</h3>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <h3 className="font-semibold text-[var(--text-primary)]">{task.task_title}</h3>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
                       Tenggat:{" "}
                       {new Date(task.due_date).toLocaleDateString("id-ID", { dateStyle: "medium" })} •{" "}
                       {task.students.filter((s) => s.submission_id != null).length} / {task.students.length} siswa mengumpulkan •{" "}
@@ -537,7 +537,7 @@ export default function GuruNilaiPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium text-[#475569]">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">
                       Rata-rata:{" "}
                       <strong className="text-emerald-700">
                         {task.students.filter((s) => s.score != null).length > 0
@@ -553,7 +553,7 @@ export default function GuruNilaiPage() {
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-[#F8FAFC] text-xs uppercase tracking-wide text-[#64748B]">
+                    <thead className="bg-[var(--bg-app)]/50 text-xs uppercase tracking-wide text-[var(--text-muted)]">
                       <tr>
                         <th className="px-5 py-3 font-semibold">NISN</th>
                         <th className="px-5 py-3 font-semibold">Nama Siswa</th>
@@ -563,18 +563,18 @@ export default function GuruNilaiPage() {
                         <th className="px-5 py-3 text-right font-semibold">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
                       {task.students.map((st) => (
-                        <tr key={st.student_id} className="hover:bg-[#F8FAFC]">
-                          <td className="whitespace-nowrap px-5 py-3.5 text-[#64748B]">{st.student_nisn}</td>
-                          <td className="whitespace-nowrap px-5 py-3.5 font-medium text-[#0F172A]">{st.student_name}</td>
+                        <tr key={st.student_id} className="hover:bg-[var(--primary-soft)] dark:hover:bg-white/[0.04]">
+                          <td className="whitespace-nowrap px-5 py-3.5 text-[var(--text-muted)]">{st.student_nisn}</td>
+                          <td className="whitespace-nowrap px-5 py-3.5 font-medium text-[var(--text-primary)]">{st.student_name}</td>
                           <td className="whitespace-nowrap px-5 py-3.5 text-center">
                             {st.submission_id ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs text-emerald-700">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs text-emerald-600 dark:text-emerald-400">
                                 <CheckCircle className="h-3 w-3" /> Terkumpul
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-500">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-neutral-500/15 border border-neutral-500/30 px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
                                 <Clock className="h-3 w-3" /> Belum
                               </span>
                             )}
@@ -582,11 +582,11 @@ export default function GuruNilaiPage() {
                           <td className="whitespace-nowrap px-5 py-3.5 text-center">
                             <ScoreBadge score={st.score} />
                           </td>
-                          <td className="max-w-[200px] px-5 py-3.5 text-center text-xs text-[#64748B]">
+                          <td className="max-w-[200px] px-5 py-3.5 text-center text-xs text-[var(--text-muted)]">
                             {st.feedback ? (
                               <span className="line-clamp-1">{st.feedback}</span>
                             ) : (
-                              <span className="text-slate-400">—</span>
+                              <span>—</span>
                             )}
                           </td>
                           <td className="whitespace-nowrap px-5 py-3.5 text-right">
@@ -599,7 +599,7 @@ export default function GuruNilaiPage() {
                                 })
                               }
                               disabled={!st.submission_id}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] px-3 py-1.5 text-xs font-medium text-[#982040] hover:bg-[#FFF0F3] disabled:cursor-not-allowed disabled:opacity-40"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--primary)] hover:bg-[var(--primary-soft)] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                             >
                               <Edit3 className="h-3.5 w-3.5" /> Beri Nilai
                             </button>

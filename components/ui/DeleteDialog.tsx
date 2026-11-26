@@ -35,23 +35,23 @@ export function DeleteDialog({
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0F172A]/50 backdrop-blur-sm transition-opacity animate-fade-in"
+        className="fixed inset-0 bg-black/60 backdrop-blur-md transition-opacity animate-fade-in"
         onClick={isDeleting ? undefined : onCancel}
       />
 
       {/* Dialog Card */}
-      <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-black/5 transition-all animate-fade-in border border-[#E2E8F0] z-10">
+      <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-[var(--bg-card)] p-6 shadow-2xl border border-[var(--border-subtle)] transition-all animate-fade-in z-10 text-[var(--text-primary)]">
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-500/10 dark:bg-red-950/50 border border-red-500/30 text-red-500 dark:text-red-400">
             <AlertTriangle className="h-6 w-6 stroke-[2]" />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-bold text-[#0F172A]">{title}</h3>
-            <p className="mt-1 text-sm text-[#64748B] leading-relaxed">
+            <h3 className="text-lg font-bold text-[var(--text-primary)] font-display">{title}</h3>
+            <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
               {itemName ? (
                 <>
                   Apakah Anda yakin ingin menghapus{" "}
-                  <strong className="text-[#0F172A] font-semibold">&ldquo;{itemName}&rdquo;</strong>?{" "}
+                  <strong className="text-[var(--text-primary)] font-semibold">&ldquo;{itemName}&rdquo;</strong>?{" "}
                   {description}
                 </>
               ) : (
@@ -74,7 +74,7 @@ export function DeleteDialog({
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 transition-colors disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:brightness-110 transition-all disabled:opacity-60 cursor-pointer"
           >
             {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
             {isDeleting ? "Menghapus..." : "Ya, Hapus"}

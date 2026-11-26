@@ -145,8 +145,8 @@ export default function SiswaTugasPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-[#0F172A]">Tugas Saya</h2>
-        <p className="text-sm text-[#475569]">Kerjakan dan kumpulkan tugas sesuai tenggat waktu.</p>
+        <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Tugas Saya</h2>
+        <p className="text-sm text-[var(--text-secondary)]">Kerjakan dan kumpulkan tugas sesuai tenggat waktu.</p>
       </div>
 
       {error && (
@@ -180,60 +180,60 @@ export default function SiswaTugasPage() {
             const isSubmitted = !!t.submission;
             const score = t.submission?.Score;
             return (
-              <div key={t.ID} className="rounded-xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between">
+              <div key={t.ID} className="card rounded-2xl p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-3">
-                    <span className="bg-[#FFF0F3] text-[#982040] px-2.5 py-1 rounded-full text-xs font-semibold">
+                    <span className="bg-[var(--primary-soft)] text-[var(--primary)] border border-[var(--primary-border)] px-2.5 py-1 rounded-full text-xs font-semibold">
                       {t.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
                     </span>
                     {isSubmitted ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 className="h-3 w-3" /> Dikumpulkan
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
+                      <span className="inline-flex items-center rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400">
                         Belum Dikumpulkan
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="bg-[#F4F6FB] p-2.5 rounded-lg text-[#982040]">
+                    <div className="bg-[var(--primary-soft)] p-2.5 rounded-lg text-[var(--primary)] border border-[var(--primary-border)]">
                       <ClipboardList className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-[#0F172A] leading-tight mb-1">{t.Title}</h3>
-                      <p className="text-xs text-[#475569]">Guru: {t.ClassSubject?.Teacher?.Name || "Guru Pengampu"}</p>
+                      <h3 className="font-bold text-[var(--text-primary)] leading-tight mb-1">{t.Title}</h3>
+                      <p className="text-xs text-[var(--text-secondary)]">Guru: {t.ClassSubject?.Teacher?.Name || "Guru Pengampu"}</p>
                     </div>
                   </div>
 
-                  <p className="mt-3 line-clamp-2 text-xs text-[#334155]">{t.Description || "Tidak ada petunjuk deskripsi."}</p>
+                  <p className="mt-3 line-clamp-2 text-xs text-[var(--text-secondary)]">{t.Description || "Tidak ada petunjuk deskripsi."}</p>
 
-                  <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-rose-600">
+                  <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-rose-500 dark:text-rose-400">
                     <Calendar className="h-4 w-4 shrink-0" />
                     <span>Tenggat: {new Date(t.DueDate).toLocaleString("id-ID")}</span>
                   </div>
 
                   {score !== null && score !== undefined && (
-                    <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
-                      <p className="text-xs font-bold text-emerald-900">Nilai Guru: {score} / 100</p>
+                    <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
+                      <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">Nilai Guru: {score} / 100</p>
                       {t.submission?.Feedback && (
-                        <p className="mt-0.5 text-xs italic text-emerald-700">&quot;{t.submission.Feedback}&quot;</p>
+                        <p className="mt-0.5 text-xs italic text-emerald-600 dark:text-emerald-400">&quot;{t.submission.Feedback}&quot;</p>
                       )}
                     </div>
                   )}
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-[#E2E8F0] flex gap-2">
+                <div className="mt-5 pt-4 border-t border-[var(--border-subtle)] flex gap-2">
                   <Link
                     href={`/dashboard/siswa/tugas/${t.ID}`}
-                    className="flex-1 inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-gray-50 transition-colors"
+                    className="flex-1 inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[#E5B869] transition-colors"
                   >
                     Detail Tugas
                   </Link>
                   <button
                     onClick={() => openSubmitModal(t)}
-                    className="flex-1 inline-flex items-center justify-center rounded-lg bg-[#982040] px-3 py-2 text-xs font-semibold text-white hover:bg-[#801B36] transition-colors"
+                    className="flex-1 inline-flex items-center justify-center rounded-lg bg-[#982040] px-3 py-2 text-xs font-semibold text-white hover:bg-[#801B36] transition-colors cursor-pointer"
                   >
                     {isSubmitted ? "Ubah Kumpul" : "Kumpulkan"}
                   </button>
@@ -246,14 +246,14 @@ export default function SiswaTugasPage() {
 
       {/* Submission Modal */}
       {isSubmitModalOpen && selectedTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 animate-in fade-in">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
+          <div className="w-full max-w-lg rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
               <div>
-                <h3 className="font-bold text-[#0F172A]">Pengumpulan Tugas</h3>
-                <p className="text-xs text-[#64748B]">{selectedTask.Title}</p>
+                <h3 className="font-bold text-[var(--text-primary)]">Pengumpulan Tugas</h3>
+                <p className="text-xs text-[var(--text-muted)]">{selectedTask.Title}</p>
               </div>
-              <button onClick={() => setIsSubmitModalOpen(false)} className="rounded-md p-1 text-[#475569] hover:bg-[#F8FAFC]">
+              <button onClick={() => setIsSubmitModalOpen(false)} className="rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -262,7 +262,7 @@ export default function SiswaTugasPage() {
               <div>
                 <label className="block text-xs font-semibold text-[#334155]">Upload File Jawaban (Max 25 MB)</label>
                 <div className="mt-1 flex items-center gap-3">
-                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#FFF0F3] transition-colors">
+                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#FAF7F8] px-3 py-2 text-xs font-semibold text-[#574A4F] hover:bg-[#FFF0F3] transition-colors">
                     {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                     {isUploading ? "Mengunggah..." : "Pilih File"}
                     <input type="file" className="sr-only" onChange={(e) => void handleFileUpload(e)} disabled={isUploading} />
@@ -282,11 +282,11 @@ export default function SiswaTugasPage() {
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#E8E2E4]">
                 <button
                   type="button"
                   onClick={() => setIsSubmitModalOpen(false)}
-                  className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                  className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#574A4F] hover:bg-[#FAF7F8]"
                 >
                   Batal
                 </button>

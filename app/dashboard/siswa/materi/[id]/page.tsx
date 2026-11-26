@@ -105,7 +105,7 @@ export default function DetailMateriPage() {
       <div>
         <Link
           href="/dashboard/siswa/materi"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#574A4F] hover:text-[#982040] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[#982040] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Materi
         </Link>
@@ -114,13 +114,13 @@ export default function DetailMateriPage() {
       {/* Main Material Card */}
       <div className="card overflow-hidden">
         {/* Header Bar */}
-        <div className="border-b border-[#E8E2E4] p-6 sm:p-8 bg-gradient-to-r from-white via-white to-[#FAF7F8]">
+        <div className="border-b border-[var(--border-subtle)] p-6 sm:p-8 bg-[var(--bg-app)]/40">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <span className="badge badge-primary text-xs">
               <BookOpen className="mr-1 h-3.5 w-3.5" />
               {material.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
             </span>
-            <span className="text-xs text-[#9C8E93] flex items-center gap-1.5">
+            <span className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5 text-[#982040]" />
               Diterbitkan: {new Date(material.CreatedAt).toLocaleDateString("id-ID", {
                 day: "numeric",
@@ -130,11 +130,11 @@ export default function DetailMateriPage() {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#260D14] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight">
             {material.Title}
           </h1>
 
-          <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-[#574A4F]">
+          <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
             <User className="h-4 w-4 text-[#982040]" />
             <span>Guru Pengampu: <strong>{material.ClassSubject?.Teacher?.Name || "Pendidik"}</strong></span>
           </div>
@@ -142,15 +142,15 @@ export default function DetailMateriPage() {
 
         {/* Content Body */}
         <div className="p-6 sm:p-8 space-y-6">
-          <div className="text-sm leading-relaxed text-[#260D14] whitespace-pre-wrap">
+          <div className="text-sm leading-relaxed text-[var(--text-primary)] whitespace-pre-wrap">
             {material.Content || "Tidak ada deskripsi teks pada materi ini."}
           </div>
 
           {/* Screenshot Gallery (Inline Image Preview) */}
           {imageAttachments.length > 0 && (
-            <div className="pt-4 border-t border-[#E8E2E4] space-y-3">
+            <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#574A4F] flex items-center gap-1.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
                   <ImageIcon className="h-4 w-4 text-[#A8791E]" />
                   Tangkapan Layar & Gambar ({imageAttachments.length})
                 </h3>
@@ -162,9 +162,9 @@ export default function DetailMateriPage() {
                   <div
                     key={idx}
                     onClick={() => setSelectedImage(fileUrl(img.url))}
-                    className="group relative cursor-pointer overflow-hidden rounded-2xl border border-[#E8E2E4] bg-slate-50 shadow-2xs hover:border-[#E5B869] hover:shadow-md transition-all"
+                    className="group relative cursor-pointer overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-app)] shadow-2xs hover:border-[#E5B869] hover:shadow-md transition-all"
                   >
-                    <div className="aspect-video w-full overflow-hidden bg-slate-100 flex items-center justify-center">
+                    <div className="aspect-video w-full overflow-hidden bg-black/5 dark:bg-black/30 flex items-center justify-center">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={fileUrl(img.url)}
@@ -172,9 +172,9 @@ export default function DetailMateriPage() {
                         className="h-full w-full object-contain group-hover:scale-102 transition-transform duration-300"
                       />
                     </div>
-                    <div className="p-3 bg-white border-t border-[#E8E2E4] flex items-center justify-between">
+                    <div className="p-3 bg-[var(--bg-card)] border-t border-[var(--border-subtle)] flex items-center justify-between">
                       <div className="min-w-0 pr-2">
-                        <p className="truncate text-xs font-bold text-[#260D14]">{img.filename}</p>
+                        <p className="truncate text-xs font-bold text-[var(--text-primary)]">{img.filename}</p>
                         <span className="badge badge-gold text-[9px] py-0 px-1.5 mt-0.5">Screenshot</span>
                       </div>
                       <a
@@ -182,7 +182,7 @@ export default function DetailMateriPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="rounded-lg p-1.5 text-[#574A4F] hover:text-[#982040] hover:bg-[#FFF0F3] transition-colors"
+                        className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:text-[#982040] hover:bg-[#FFF0F3] dark:hover:bg-[#982040]/20 transition-colors"
                         title="Unduh / Buka di tab baru"
                       >
                         <ExternalLink className="h-4 w-4" />
@@ -196,8 +196,8 @@ export default function DetailMateriPage() {
 
           {/* Document Attachments */}
           {docAttachments.length > 0 && (
-            <div className="pt-4 border-t border-[#E8E2E4] space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#574A4F] flex items-center gap-1.5">
+            <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
                 <Paperclip className="h-4 w-4 text-[#982040]" />
                 Dokumen & Modul Lampiran ({docAttachments.length})
               </h3>
@@ -206,15 +206,15 @@ export default function DetailMateriPage() {
                 {docAttachments.map((doc, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] p-3.5 hover:bg-white hover:border-[#982040] transition-colors shadow-2xs"
+                    className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3.5 hover:bg-[var(--bg-card)] hover:border-[#982040] transition-colors shadow-2xs"
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF0F3] text-[#982040]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF0F3] dark:bg-[#982040]/20 text-[#982040]">
                         <FileText className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#260D14]">{doc.filename}</p>
-                        <p className="text-[10px] text-[#64748B]">Dokumen Pendukung</p>
+                        <p className="truncate text-xs font-bold text-[var(--text-primary)]">{doc.filename}</p>
+                        <p className="text-[10px] text-[var(--text-muted)]">Dokumen Pendukung</p>
                       </div>
                     </div>
                     <a
@@ -240,14 +240,14 @@ export default function DetailMateriPage() {
           onClick={() => setSelectedImage(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in"
         >
-          <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl bg-white p-2 shadow-2xl">
+          <div className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-2xl bg-[var(--bg-card)] p-2 shadow-2xl border border-[var(--border-subtle)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={selectedImage}
               alt="Preview Screenshot"
               className="max-h-[85vh] w-auto max-w-full rounded-xl object-contain mx-auto"
             />
-            <p className="text-center text-xs text-[#574A4F] pt-2 font-semibold">
+            <p className="text-center text-xs text-[var(--text-secondary)] pt-2 font-semibold">
               Klik di mana saja untuk menutup pratinjau
             </p>
           </div>

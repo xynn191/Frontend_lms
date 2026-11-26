@@ -53,28 +53,28 @@ export function LoginForm() {
   return (
     <div className="w-full">
       <div className="mb-6 text-center">
-        <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#260D14]">
+        <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-primary)] font-display">
           Selamat Datang Kembali
         </h2>
-        <p className="mt-1.5 text-xs text-[#64748B]">
+        <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
           Masukkan kredensial akun Anda untuk mengakses portal Veyora.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-center gap-2.5 rounded-xl bg-rose-50 p-3 text-xs font-semibold text-rose-700 border border-rose-200 animate-fade-in">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <div className="flex items-center gap-2.5 rounded-xl bg-red-500/10 dark:bg-rose-950/60 p-3 text-xs font-semibold text-red-600 dark:text-rose-200 border border-red-500/30 dark:border-rose-500/40 animate-fade-in">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-500 dark:text-rose-400" />
             <span>{error.charAt(0).toUpperCase() + error.slice(1)}</span>
           </div>
         )}
 
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#334155]" htmlFor="email">
+          <label className="text-xs font-bold text-[var(--text-primary)]" htmlFor="email">
             Email Akun
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#94A3B8]">
+            <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[var(--text-muted)]">
               <Mail className="h-4 w-4" />
             </div>
             <input
@@ -83,26 +83,26 @@ export function LoginForm() {
               type="email"
               autoComplete="email"
               required
-              placeholder="nama@sekolah.sch.id"
-              className="block w-full rounded-xl border border-[#CBD5E1] bg-white pl-10 pr-3.5 py-2.5 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#982040] focus:outline-none focus:ring-2 focus:ring-[#982040]/15 transition-all"
+              placeholder="username@gmail.com"
+              className="block w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] pl-10 pr-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#982040] focus:outline-none focus:ring-1 focus:ring-[#982040] transition-all"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-[#334155]" htmlFor="password">
+            <label className="text-xs font-bold text-[var(--text-primary)]" htmlFor="password">
               Kata Sandi
             </label>
             <span
-              className="text-[11px] font-medium text-slate-400 cursor-not-allowed select-none opacity-70"
+              className="text-[11px] font-medium text-[var(--text-muted)] cursor-not-allowed select-none opacity-70"
               title="Fitur reset email mandiri dinonaktifkan sementara. Silakan hubungi Administrator sekolah."
             >
               Lupa password?
             </span>
           </div>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#94A3B8]">
+            <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[var(--text-muted)]">
               <Lock className="h-4 w-4" />
             </div>
             <input
@@ -112,13 +112,13 @@ export function LoginForm() {
               autoComplete="current-password"
               required
               placeholder="••••••••"
-              className="block w-full rounded-xl border border-[#CBD5E1] bg-white pl-10 pr-10 py-2.5 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#982040] focus:outline-none focus:ring-2 focus:ring-[#982040]/15 transition-all"
+              className="block w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] pl-10 pr-10 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#982040] focus:outline-none focus:ring-1 focus:ring-[#982040] transition-all"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-              className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#94A3B8] hover:text-[#260D14] transition-colors cursor-pointer"
+              className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -128,7 +128,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#982040] to-[#B0284D] py-2.5 px-4 text-xs font-bold text-white shadow-md hover:shadow-lg hover:from-[#801B36] hover:to-[#982040] focus:outline-none focus:ring-2 focus:ring-[#982040]/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 transition-all cursor-pointer mt-2"
+          className="flex w-full items-center justify-center rounded-xl glass-btn-primary py-2.5 px-4 text-xs font-bold text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-[#982040]/40 disabled:cursor-not-allowed disabled:opacity-60 transition-all cursor-pointer mt-3"
         >
           {isLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />

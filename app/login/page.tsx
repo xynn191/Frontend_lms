@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Award, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function LoginPage() {
   const highlights = [
@@ -11,9 +12,20 @@ export default function LoginPage() {
   ];
 
   return (
-    <main className="min-h-screen flex flex-col lg:flex-row bg-[#F8FAFC]">
+    <main className="min-h-screen flex flex-col lg:flex-row bg-[var(--bg-app)] text-[var(--text-primary)] selection:bg-[#982040] selection:text-white relative overflow-hidden transition-colors duration-200">
+      {/* Ambient background light (Dark Mode only) */}
+      <div className="ambient-nebula fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-[20%] right-[-10%] w-[45vw] h-[45vw] rounded-full bg-[#982040]/15 blur-[140px]" />
+        <div className="absolute bottom-[-10%] left-[10%] w-[40vw] h-[40vw] rounded-full bg-[#E5B869]/8 blur-[130px]" />
+      </div>
+
+      {/* Floating Theme Switcher at Top Right (Desktop & Mobile) */}
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30">
+        <ThemeToggle />
+      </div>
+
       {/* LEFT PANEL: Deep Wine Brand Showcase (Desktop) */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#260D14] via-[#28191D] to-[#3D1421] p-8 sm:p-12 lg:p-16 text-white lg:w-1/2 xl:w-5/12 flex flex-col justify-between shrink-0">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#260D14] via-[#28191D] to-[#3D1421] p-8 sm:p-12 lg:p-16 text-white lg:w-1/2 xl:w-5/12 flex flex-col justify-between shrink-0 border-r border-[var(--border-subtle)] z-10">
         {/* Decorative Glow Mesh */}
         <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#982040]/30 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#E5B869]/15 blur-3xl pointer-events-none" />
@@ -98,13 +110,13 @@ export default function LoginPage() {
       </div>
 
       {/* RIGHT PANEL: Clean Login Form Container */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 lg:p-16 relative">
+      <div className="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 lg:p-16 relative z-10">
         <div className="w-full max-w-md">
           {/* Mobile Back Link (Visible only on mobile) */}
           <div className="lg:hidden mb-6">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#982040]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[#982040] dark:hover:text-white"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Kembali ke Beranda</span>
@@ -112,16 +124,16 @@ export default function LoginPage() {
           </div>
 
           {/* Login Card */}
-          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-10 shadow-xl shadow-slate-200/50">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-10 shadow-xl shadow-rose-950/5 dark:shadow-[0_24px_70px_rgba(0,0,0,0.85),inset_0_1px_1px_rgba(255,255,255,0.2)] dark:border-white/15 dark:bg-[rgba(20,7,10,0.75)] dark:backdrop-blur-2xl">
             <LoginForm />
           </div>
 
           {/* Bottom Help Text */}
-          <p className="mt-8 text-center text-xs text-[#64748B]">
+          <p className="mt-8 text-center text-xs text-[var(--text-secondary)]">
             Bukan bagian dari sekolah ini?{" "}
             <Link
               href="/#kontak"
-              className="font-bold text-[#982040] hover:text-[#801B36] transition-colors"
+              className="font-bold text-[#982040] dark:text-[#E5B869] hover:underline transition-colors"
             >
               Hubungi Administrator
             </Link>

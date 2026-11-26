@@ -125,28 +125,28 @@ export default function KurikulumMonitoringAkademikPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[#E8E2E4] pb-5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-subtle)] pb-5">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B869]/40 bg-[#FDF8EE] px-3 py-1 text-[11px] font-bold text-[#A8791E] shadow-2xs mb-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B869]/40 bg-[var(--gold-soft)] px-3 py-1 text-[11px] font-bold text-[#A8791E] dark:text-[#E5B869] shadow-2xs mb-2">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Manajemen Kurikulum</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#260D14]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
             Monitoring Akademik & Nilai Siswa
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-[#574A4F]">
+          <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
             Pantau keterisian silabus kelas dan evaluasi nilai capaian siswa di seluruh mata pelajaran.
           </p>
         </div>
 
         {/* Tab Buttons */}
-        <div className="flex items-center rounded-xl border border-[#E8E2E4] bg-white p-1 shadow-2xs">
+        <div className="flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1 shadow-2xs">
           <button
             onClick={() => setActiveTab("silabus")}
             className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
               activeTab === "silabus"
                 ? "bg-[#982040] text-white shadow-xs"
-                : "text-[#574A4F] hover:text-[#260D14] hover:bg-[#FAF7F8]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]"
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
@@ -157,7 +157,7 @@ export default function KurikulumMonitoringAkademikPage() {
             className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
               activeTab === "nilai"
                 ? "bg-[#982040] text-white shadow-xs"
-                : "text-[#574A4F] hover:text-[#260D14] hover:bg-[#FAF7F8]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]"
             }`}
           >
             <Award className="h-3.5 w-3.5" />
@@ -175,41 +175,41 @@ export default function KurikulumMonitoringAkademikPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="card-gold flex items-center justify-between p-5">
+        <div className="card card-gold-glass flex items-center justify-between p-5">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#A8791E]">Capaian Kesiapan</span>
-            <p className="mt-1 text-xs font-bold text-[#574A4F]">Keterisian Silabus Sekolah</p>
-            <p className="mt-2 text-2xl font-black text-[#260D14]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#A8791E] dark:text-[#E5B869]">Capaian Kesiapan</span>
+            <p className="mt-1 text-xs font-bold text-[var(--text-secondary)]">Keterisian Silabus Sekolah</p>
+            <p className="mt-2 text-2xl font-black text-[var(--text-primary)]">
               {stats?.syllabus_completion_rate ?? 0}%
             </p>
           </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs text-[#C59B27] ring-1 ring-[#E5B869]/50">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E5B869]/15 shadow-xs text-[#A8791E] dark:text-[#C59B27] ring-1 ring-[#E5B869]/50">
             <CheckCircle2 className="h-6 w-6" />
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-2xl border border-[#E8E2E4] bg-white p-5 shadow-xs">
+        <div className="card flex items-center justify-between p-5">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#9C8E93]">Kedisiplinan Tugas</span>
-            <p className="mt-1 text-xs font-bold text-[#574A4F]">Tingkat Pengumpulan Tugas</p>
-            <p className="mt-2 text-2xl font-black text-[#982040]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Kedisiplinan Tugas</span>
+            <p className="mt-1 text-xs font-bold text-[var(--text-secondary)]">Tingkat Pengumpulan Tugas</p>
+            <p className="mt-2 text-2xl font-black text-[var(--primary)]">
               {stats?.task_submission_rate ?? 0}%
             </p>
           </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF0F3] text-[#982040]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] border border-[var(--primary-border)] text-[var(--primary)]">
             <TrendingUp className="h-6 w-6" />
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-2xl border border-[#E8E2E4] bg-white p-5 shadow-xs">
+        <div className="card flex items-center justify-between p-5">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#9C8E93]">Rata-rata Sekolah</span>
-            <p className="mt-1 text-xs font-bold text-[#574A4F]">Skor Akademik Gabungan</p>
-            <p className="mt-2 text-2xl font-black text-[#260D14]">
-              {stats?.average_school_score ?? 0} <span className="text-xs font-normal text-[#574A4F]">/ 100</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Rata-rata Sekolah</span>
+            <p className="mt-1 text-xs font-bold text-[var(--text-secondary)]">Skor Akademik Gabungan</p>
+            <p className="mt-2 text-2xl font-black text-[var(--text-primary)]">
+              {stats?.average_school_score ?? 0} <span className="text-xs font-normal text-[var(--text-secondary)]">/ 100</span>
             </p>
           </div>
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FAF7F8] text-[#260D14]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary-soft)] border border-[var(--primary-border)] text-[var(--primary)]">
             <LineChart className="h-6 w-6" />
           </div>
         </div>
@@ -217,10 +217,10 @@ export default function KurikulumMonitoringAkademikPage() {
 
       {/* Tab 1 Content: Silabus & Progres Rombel */}
       {activeTab === "silabus" && (
-        <div className="rounded-2xl border border-[#E8E2E4] bg-white shadow-xs overflow-hidden">
-          <div className="border-b border-[#E8E2E4] px-6 py-4 bg-[#FAF7F8]/50">
-            <h2 className="text-sm font-bold text-[#260D14]">Progres Rombongan Belajar (Rombel)</h2>
-            <p className="text-xs text-[#574A4F]">Pantau volume modul, tugas aktif, dan skor rata-rata per kelas.</p>
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xs overflow-hidden">
+          <div className="border-b border-[var(--border-subtle)] px-6 py-4 bg-[var(--bg-app)]/50">
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">Progres Rombongan Belajar (Rombel)</h2>
+            <p className="text-xs text-[var(--text-secondary)]">Pantau volume modul, tugas aktif, dan skor rata-rata per kelas.</p>
           </div>
 
           {isLoadingStats ? (
@@ -285,8 +285,8 @@ export default function KurikulumMonitoringAkademikPage() {
       {activeTab === "nilai" && (
         <div className="space-y-4">
           {/* Filter Bar */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 rounded-2xl border border-[#E8E2E4] bg-white p-4 shadow-xs">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#260D14] shrink-0">
+          <div className="flex flex-col sm:flex-row items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)] shrink-0">
               <Filter className="h-4 w-4 text-[#982040]" />
               <span>Filter Penilaian:</span>
             </div>
@@ -295,7 +295,7 @@ export default function KurikulumMonitoringAkademikPage() {
               <select
                 value={selectedClass}
                 onChange={(e) => setSelectedClass(e.target.value)}
-                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1F1518] outline-none focus:border-[#982040] focus:ring-2 focus:ring-[#982040]/15"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-2 focus:ring-[#982040]/15"
               >
                 {classes.map((c) => (
                   <option key={c.ID} value={c.ID}>
@@ -307,7 +307,7 @@ export default function KurikulumMonitoringAkademikPage() {
               <select
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#1F1518] outline-none focus:border-[#982040] focus:ring-2 focus:ring-[#982040]/15"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-2 focus:ring-[#982040]/15"
               >
                 {subjects.map((s) => (
                   <option key={s.ID} value={s.ID}>
@@ -319,13 +319,13 @@ export default function KurikulumMonitoringAkademikPage() {
           </div>
 
           {/* Grades Table */}
-          <div className="rounded-2xl border border-[#E8E2E4] bg-white shadow-xs overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E8E2E4] px-6 py-4 bg-[#FAF7F8]/50">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4 bg-[var(--bg-app)]/50">
               <div>
-                <h2 className="text-sm font-bold text-[#260D14]">Rekap Nilai Siswa</h2>
-                <p className="text-xs text-[#574A4F]">Menampilkan rata-rata tugas, assessment, dan nilai akhir siswa.</p>
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">Rekap Nilai Siswa</h2>
+                <p className="text-xs text-[var(--text-secondary)]">Menampilkan rata-rata tugas, assessment, dan nilai akhir siswa.</p>
               </div>
-              <span className="text-xs font-bold text-[#982040]">
+              <span className="text-xs font-bold text-[var(--primary)]">
                 {grades.length} Siswa Terdaftar
               </span>
             </div>
@@ -346,7 +346,7 @@ export default function KurikulumMonitoringAkademikPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b-2 border-[#E5B869]/30 bg-[#FAF7F8] text-[11px] font-bold uppercase tracking-wider text-[#574A4F]">
+                    <tr className="border-b-2 border-[#E5B869]/30 bg-[var(--bg-app)]/50 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-6 py-3.5">NISN</th>
                       <th className="px-6 py-3.5">Nama Siswa</th>
                       <th className="px-6 py-3.5">Rerata Tugas</th>
@@ -355,18 +355,18 @@ export default function KurikulumMonitoringAkademikPage() {
                       <th className="px-6 py-3.5">Predikat</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E2E4] text-xs font-medium text-[#1F1518]">
+                  <tbody className="divide-y divide-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)]">
                     {grades.map((g) => {
                       const pred = getPredicate(g.final_score);
                       return (
                         <tr
                           key={g.student_id}
-                          className="hover:border-l-4 hover:border-l-[#E5B869] hover:bg-[#FDF8EE]/40 transition-colors"
+                          className="hover:border-l-4 hover:border-l-[#E5B869] hover:bg-[var(--primary-soft)] dark:hover:bg-white/[0.04] transition-colors"
                         >
-                          <td className="px-6 py-4 font-mono text-xs text-[#574A4F]">{g.student_nisn}</td>
-                          <td className="px-6 py-4 font-bold text-[#260D14]">{g.student_name}</td>
-                          <td className="px-6 py-4 text-[#574A4F]">{g.task_average}</td>
-                          <td className="px-6 py-4 text-[#574A4F]">{g.assessment_average}</td>
+                          <td className="px-6 py-4 font-mono text-xs text-[var(--text-secondary)]">{g.student_nisn}</td>
+                          <td className="px-6 py-4 font-bold text-[var(--text-primary)]">{g.student_name}</td>
+                          <td className="px-6 py-4 text-[var(--text-secondary)]">{g.task_average}</td>
+                          <td className="px-6 py-4 text-[var(--text-secondary)]">{g.assessment_average}</td>
                           <td className="px-6 py-4">
                             <span
                               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-black ${

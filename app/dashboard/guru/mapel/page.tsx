@@ -46,8 +46,8 @@ export default function GuruMapelPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Mata Pelajaran Saya</h1>
-        <p className="text-sm text-[#475569]">Seluruh kombinasi mata pelajaran dan kelas yang Anda ampu.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Mata Pelajaran Saya</h1>
+        <p className="text-sm text-[var(--text-secondary)]">Seluruh kombinasi mata pelajaran dan kelas yang Anda ampu.</p>
       </div>
 
       {error && (
@@ -58,7 +58,7 @@ export default function GuruMapelPage() {
       )}
 
       {list.length === 0 ? (
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
+        <div className="card p-12 text-center text-sm text-[var(--text-muted)]">
           Belum ada penugasan mata pelajaran yang terdaftar.
         </div>
       ) : (
@@ -66,55 +66,55 @@ export default function GuruMapelPage() {
           {list.map((item) => (
             <div
               key={item.ID}
-              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-sm transition-all hover:border-[#982040] hover:shadow-md"
+              className="card flex flex-col justify-between p-6 transition-all hover:border-[#E5B869]"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center rounded-full bg-[#FFF0F3] px-2.5 py-1 text-xs font-semibold text-[#982040]">
+                  <span className="inline-flex items-center rounded-full bg-[var(--primary-soft)] border border-[var(--primary-border)] px-2.5 py-1 text-xs font-semibold text-[var(--primary)]">
                     Kode: {item.Subject.Code}
                   </span>
-                  <span className="text-xs text-[#94A3B8]">ID #{item.ID}</span>
+                  <span className="text-xs text-[var(--text-muted)]">ID #{item.ID}</span>
                 </div>
 
                 <div className="mt-4 flex items-center gap-3">
-                  <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
+                  <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 p-3 text-emerald-600 dark:text-emerald-400">
                     <BookOpen className="h-6 w-6" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-[#0F172A]">{item.Subject.Name}</h3>
-                    <p className="text-xs text-[#64748B]">Kelas {item.Class.Name}</p>
+                    <h3 className="text-lg font-bold text-[var(--text-primary)]">{item.Subject.Name}</h3>
+                    <p className="text-xs text-[var(--text-muted)]">Kelas {item.Class.Name}</p>
                   </div>
                 </div>
 
                 <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                   <Link
                     href={`/dashboard/guru/materi?class_subject_id=${item.ID}`}
-                    className="rounded-lg bg-[#F8FAFC] p-2 hover:bg-[#FFF0F3] transition-colors"
+                    className="rounded-xl bg-[var(--bg-app)] border border-[var(--border-subtle)] p-2 hover:bg-[var(--primary-soft)] hover:border-[#982040] transition-colors"
                   >
-                    <FileText className="mx-auto h-4 w-4 text-[#982040]" />
-                    <span className="mt-1 block text-[11px] font-semibold text-[#475569]">Materi</span>
+                    <FileText className="mx-auto h-4 w-4 text-[var(--primary)]" />
+                    <span className="mt-1 block text-[11px] font-semibold text-[var(--text-secondary)]">Materi</span>
                   </Link>
                   <Link
                     href={`/dashboard/guru/tugas?class_subject_id=${item.ID}`}
-                    className="rounded-lg bg-[#F8FAFC] p-2 hover:bg-[#FFF0F3] transition-colors"
+                    className="rounded-xl bg-[var(--bg-app)] border border-[var(--border-subtle)] p-2 hover:bg-[var(--primary-soft)] hover:border-[#982040] transition-colors"
                   >
-                    <ClipboardList className="mx-auto h-4 w-4 text-[#982040]" />
-                    <span className="mt-1 block text-[11px] font-semibold text-[#475569]">Tugas</span>
+                    <ClipboardList className="mx-auto h-4 w-4 text-[var(--primary)]" />
+                    <span className="mt-1 block text-[11px] font-semibold text-[var(--text-secondary)]">Tugas</span>
                   </Link>
                   <Link
                     href={`/dashboard/guru/assessment?class_subject_id=${item.ID}`}
-                    className="rounded-lg bg-[#F8FAFC] p-2 hover:bg-[#FFF0F3] transition-colors"
+                    className="rounded-xl bg-[var(--bg-app)] border border-[var(--border-subtle)] p-2 hover:bg-[var(--primary-soft)] hover:border-[#982040] transition-colors"
                   >
-                    <GraduationCap className="mx-auto h-4 w-4 text-[#982040]" />
-                    <span className="mt-1 block text-[11px] font-semibold text-[#475569]">Assessment</span>
+                    <GraduationCap className="mx-auto h-4 w-4 text-[var(--primary)]" />
+                    <span className="mt-1 block text-[11px] font-semibold text-[var(--text-secondary)]">Assessment</span>
                   </Link>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#E2E8F0] flex justify-end">
+              <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex justify-end">
                 <Link
                   href={`/dashboard/guru/materi?class_subject_id=${item.ID}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#982040] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8791E] dark:text-[#E5B869] hover:underline"
                 >
                   Kelola Detail Pembelajaran <ArrowRight className="h-3.5 w-3.5" />
                 </Link>

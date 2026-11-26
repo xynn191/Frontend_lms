@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -15,7 +15,7 @@ import {
   Lock,
   Plus,
   Trash2,
-  Upload,
+  UploadCloud,
   UserCheck,
   X,
 } from "lucide-react";
@@ -23,6 +23,7 @@ import { apiRequest, ApiResponse, fileUrl } from "@/lib/api";
 import { DeleteDialog } from "@/components/ui/DeleteDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonCard } from "@/components/ui/Skeleton";
+import { parseAttachments, serializeAttachments, MaterialAttachment } from "@/lib/attachments";
 
 type ClassSubject = {
   ID: number;
@@ -72,6 +73,8 @@ export default function GuruTugasPage() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Task | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [attachments, setAttachments] = useState<MaterialAttachment[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
 
   const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false);
   const [selectedTaskForSub, setSelectedTaskForSub] = useState<Task | null>(null);
@@ -136,6 +139,7 @@ export default function GuruTugasPage() {
 
   const openCreateTaskModal = () => {
     setEditingTask(null);
+    setAttachments([]);
     setFormData({
       class_subject_id: filterCsId || (classSubjects[0] ? String(classSubjects[0].ID) : ""),
       title: "",
@@ -152,6 +156,7 @@ export default function GuruTugasPage() {
 
   const openEditTaskModal = (t: Task) => {
     setEditingTask(t);
+    setAttachments(parseAttachments(t.AttachmentURL));
     setFormData({
       class_subject_id: String(t.ClassSubjectID),
       title: t.Title,
@@ -166,32 +171,79 @@ export default function GuruTugasPage() {
     setIsTaskModalOpen(true);
   };
 
-  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const uploadSingleFile = async (file: File): Promise<MaterialAttachment | null> => {
     if (file.size > 25 * 1024 * 1024) {
-      setError("Ukuran file melebihi 25 MB!");
-      return;
+      setError(`File "${file.name}" melebihi batas ukuran 25 MB!`);
+      return null;
     }
+    const uploadFormData = new FormData();
+    uploadFormData.append("file", file);
+
+    const payload = await apiRequest<{ url: string; filename?: string }>("/upload", {
+      method: "POST",
+      body: uploadFormData,
+    });
+
+    const isImg = file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg)$/i.test(file.name);
+    return {
+      url: payload.url,
+      filename: payload.filename || file.name,
+      file_type: isImg ? "image" : "document",
+      size: file.size,
+    };
+  };
+
+  const handleFiles = async (files: FileList | File[]) => {
+    const fileList = Array.from(files);
+    if (fileList.length === 0) return;
 
     setIsUploading(true);
     setError("");
     try {
-      const uploadFormData = new FormData();
-      uploadFormData.append("file", file);
-
-      const payload = await apiRequest<{ url: string }>("/upload", {
-        method: "POST",
-        body: uploadFormData,
-      });
-
-      setFormData((prev) => ({ ...prev, attachment_url: payload.url }));
-      setNotice(`File "${file.name}" berhasil diunggah!`);
+      const uploadedItems: MaterialAttachment[] = [];
+      for (const file of fileList) {
+        const item = await uploadSingleFile(file);
+        if (item) uploadedItems.push(item);
+      }
+      if (uploadedItems.length > 0) {
+        setAttachments((prev) => [...prev, ...uploadedItems]);
+        setNotice(`${uploadedItems.length} lampiran berhasil diunggah!`);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload gagal.");
+      setError(err instanceof Error ? err.message : "Gagal mengunggah file.");
     } finally {
       setIsUploading(false);
     }
+  };
+
+  const handlePaste = async (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+
+    const imageFiles: File[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.type.startsWith("image/")) {
+        const file = item.getAsFile();
+        if (file) {
+          const timestamp = new Date().toISOString().replace(/[-:T.]/g, "").slice(0, 14);
+          const ext = item.type.split("/")[1] || "png";
+          const namedFile = new File([file], `screenshot_tugas_${timestamp}.${ext}`, {
+            type: file.type,
+          });
+          imageFiles.push(namedFile);
+        }
+      }
+    }
+
+    if (imageFiles.length > 0) {
+      e.preventDefault();
+      await handleFiles(imageFiles);
+    }
+  };
+
+  const removeAttachment = (indexToRemove: number) => {
+    setAttachments((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   const handleSubmitTask = async (e: FormEvent) => {
@@ -203,12 +255,13 @@ export default function GuruTugasPage() {
 
     setIsSubmitting(true);
     setError("");
+    const serialized = serializeAttachments(attachments);
     try {
       const payload = {
         title: formData.title,
         description: formData.description,
         due_date: new Date(formData.due_date).toISOString(),
-        attachment_url: formData.attachment_url,
+        attachment_url: serialized,
         attachment_link: formData.attachment_link,
         is_published: formData.is_published,
       };
@@ -325,14 +378,14 @@ export default function GuruTugasPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">Tugas & Penilaian</h1>
-          <p className="text-sm text-[#475569]">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Tugas & Penilaian</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
             Kelola penugasan siswa, periksa pengumpulan file & tautan, dan berikan nilai skala 0–100.
           </p>
         </div>
         <button
           onClick={openCreateTaskModal}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#982040] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#801B36] transition-colors shadow-sm"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#982040] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#801B36] transition-colors shadow-sm cursor-pointer"
         >
           <Plus className="h-4 w-4" /> Buat Tugas Baru
         </button>
@@ -374,19 +427,19 @@ export default function GuruTugasPage() {
           {tasks.map((t) => (
             <div
               key={t.ID}
-              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-all hover:border-[#982040] hover:shadow-md"
+              className="card rounded-2xl p-5 flex flex-col justify-between transition-all hover:border-[#E5B869]"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#FFF0F3] px-2.5 py-1 text-xs font-semibold text-[#982040]">
+                  <span className="rounded-full bg-[var(--primary-soft)] border border-[var(--primary-border)] px-2.5 py-1 text-xs font-semibold text-[var(--primary)]">
                     {t.ClassSubject?.Class?.Name} • {t.ClassSubject?.Subject?.Name}
                   </span>
                   <button
                     onClick={() => void togglePublishStatus(t)}
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
                       t.IsPublished
-                        ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                        : "bg-amber-100 text-amber-800 hover:bg-amber-200"
+                        ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                        : "bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400"
                     }`}
                   >
                     {t.IsPublished ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
@@ -394,44 +447,43 @@ export default function GuruTugasPage() {
                   </button>
                 </div>
 
-                <h3 className="mt-4 text-base font-bold text-[#0F172A]">{t.Title}</h3>
-                <p className="mt-2 line-clamp-2 text-xs text-[#475569]">{t.Description || "Tidak ada deskripsi."}</p>
+                <h3 className="mt-4 text-base font-bold text-[var(--text-primary)]">{t.Title}</h3>
+                <p className="mt-2 line-clamp-2 text-xs text-[var(--text-secondary)]">{t.Description || "Tidak ada deskripsi."}</p>
 
-                <div className="mt-4 flex items-center gap-2 text-xs font-medium text-rose-600">
+                <div className="mt-4 flex items-center gap-2 text-xs font-medium text-rose-500 dark:text-rose-400">
                   <Calendar className="h-4 w-4 shrink-0" />
                   <span>Tenggat: {new Date(t.DueDate).toLocaleString("id-ID")}</span>
                 </div>
 
-                {(t.AttachmentURL || t.AttachmentLink) && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {t.AttachmentURL && (
-                      <a
-                        href={fileUrl(t.AttachmentURL)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#982040] hover:underline border border-[#E2E8F0]"
-                      >
-                        <FileText className="h-3 w-3" /> Lampiran File
-                      </a>
-                    )}
-                    {t.AttachmentLink && (
-                      <a
-                        href={t.AttachmentLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#982040] hover:underline border border-[#E2E8F0]"
-                      >
-                        <ExternalLink className="h-3 w-3" /> Tautan Instruksi
-                      </a>
-                    )}
-                  </div>
-                )}
+                {(() => {
+                  const atts = parseAttachments(t.AttachmentURL);
+                  if (atts.length === 0 && !t.AttachmentLink) return null;
+                  return (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {atts.length > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--primary)] border border-[var(--primary-border)]">
+                          <FileText className="h-3 w-3" /> {atts.length} Lampiran {atts.some((a) => a.file_type === "image") ? "(Screenshot)" : ""}
+                        </span>
+                      )}
+                      {t.AttachmentLink && (
+                        <a
+                          href={t.AttachmentLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-app)] px-2.5 py-1 text-[11px] font-medium text-[var(--primary)] hover:underline border border-[var(--border-subtle)]"
+                        >
+                          <ExternalLink className="h-3 w-3" /> Tautan Instruksi
+                        </a>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+              <div className="mt-6 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4">
                 <button
                   onClick={() => void openSubmissionsModal(t)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF0F3] px-3 py-1.5 text-xs font-semibold text-[#982040] hover:bg-[#FCE7EC] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary-soft)] border border-[var(--primary-border)] px-3 py-1.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary-hover)]/10 transition-colors cursor-pointer"
                 >
                   <UserCheck className="h-4 w-4" /> Pengumpulan & Nilai
                 </button>
@@ -460,18 +512,31 @@ export default function GuruTugasPage() {
 
       {/* Create / Edit Task Modal */}
       {isTaskModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 animate-in fade-in">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
-              <h3 className="font-bold text-[#0F172A]">{editingTask ? "Ubah Tugas" : "Buat Tugas Baru"}</h3>
-              <button onClick={() => setIsTaskModalOpen(false)} className="rounded-md p-1 text-[#475569] hover:bg-[#F8FAFC]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#260D14]/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div
+            className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[92vh] flex flex-col border border-[#E8E2E4]"
+            onPaste={(e) => void handlePaste(e)}
+          >
+            <div className="flex items-center justify-between border-b border-[#E8E2E4] px-6 py-4 bg-gradient-to-r from-white to-[#FAF7F8]">
+              <div>
+                <h3 className="font-extrabold text-base text-[#260D14]">
+                  {editingTask ? "Ubah Tugas Pembelajaran" : "Tambah Tugas Pembelajaran Baru"}
+                </h3>
+                <p className="text-xs text-[#574A4F] mt-0.5">
+                  Lengkapi data tugas beserta tenggat waktu dan lampiran file atau tangkapan layar (screenshot).
+                </p>
+              </div>
+              <button
+                onClick={() => setIsTaskModalOpen(false)}
+                className="rounded-lg p-1 text-[#574A4F] hover:bg-[#FFF0F3] hover:text-[#982040] transition-colors cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={(e) => void handleSubmitTask(e)} className="space-y-4 p-6">
+            <form onSubmit={(e) => void handleSubmitTask(e)} className="space-y-4 p-6 overflow-y-auto flex-1">
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
                   Kelas & Mata Pelajaran <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -479,7 +544,7 @@ export default function GuruTugasPage() {
                   onChange={(e) => setFormData({ ...formData, class_subject_id: e.target.value })}
                   required
                   disabled={!!editingTask}
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 >
                   <option value="" disabled>
                     Pilih Kelas & Mapel
@@ -493,7 +558,7 @@ export default function GuruTugasPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
                   Judul Tugas <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -502,23 +567,25 @@ export default function GuruTugasPage() {
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Contoh: Tugas Mandiri Layout Responsive"
                   required
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">Deskripsi & Petunjuk Tugas</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
+                  Deskripsi & Petunjuk Tugas
+                </label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Instruksi pengerjaan tugas..."
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  placeholder="Tuliskan instruksi pengerjaan tugas, format pengumpulan, atau kriteria penilaian..."
+                  className="mt-1 block w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-xs text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
                   Tenggat Waktu (Due Date) <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -526,60 +593,163 @@ export default function GuruTugasPage() {
                   value={formData.due_date}
                   onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
                   required
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
+              {/* Multi-File & Screenshot Paste Dropzone */}
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">
-                  Lampiran File Tugas (PDF, Office, Gambar max 25 MB)
-                </label>
-                <div className="mt-1 flex items-center gap-3">
-                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#FFF0F3] transition-colors">
-                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                    {isUploading ? "Mengunggah..." : "Pilih File"}
-                    <input type="file" className="sr-only" onChange={(e) => void handleFileUpload(e)} disabled={isUploading} />
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
+                    Lampiran File & Screenshot ({attachments.length})
                   </label>
-                  {formData.attachment_url && <span className="text-xs font-medium text-emerald-600">File Terlampir ✓</span>}
+                  <span className="text-[11px] text-[#A8791E] font-semibold flex items-center gap-1">
+                    <span className="badge badge-gold py-0 px-1.5 text-[10px]">Ctrl+V</span> Siap paste dari clipboard
+                  </span>
                 </div>
+
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    if (e.dataTransfer.files) void handleFiles(e.dataTransfer.files);
+                  }}
+                  className={`relative rounded-xl border-2 border-dashed p-5 text-center transition-all ${
+                    isDragging
+                      ? "border-[#982040] bg-[#FFF0F3]"
+                      : "border-[#CBD5E1] bg-[#FAF7F8]/80 hover:bg-white hover:border-[#982040]/50"
+                  }`}
+                >
+                  <input
+                    type="file"
+                    multiple
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+                    disabled={isUploading || isSubmitting}
+                    onChange={(e) => {
+                      if (e.target.files) void handleFiles(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                  {isUploading ? (
+                    <div className="flex flex-col items-center justify-center py-2">
+                      <Loader2 className="h-7 w-7 animate-spin text-[#982040] mb-2" />
+                      <p className="text-xs text-[#982040] font-semibold">Mengunggah file ke server...</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <UploadCloud className="h-8 w-8 text-[#982040] mx-auto mb-1" />
+                      <p className="text-xs font-bold text-[#260D14]">
+                        Tarik & lepas file ke sini, atau <span className="text-[#982040] underline cursor-pointer">pilih dari perangkat</span>
+                      </p>
+                      <p className="text-[11px] text-[#574A4F]">
+                        Mendukung Gambar/Screenshot (PNG, JPG, WebP), PDF, Word, Excel, ZIP (Maks 25 MB/file)
+                      </p>
+                      <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#A8791E]">
+                        <span>💡 Ambil screenshot lalu tekan <strong>Ctrl+V</strong> (atau <strong>Cmd+V</strong>) langsung di form ini.</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Attachments Preview Grid */}
+                {attachments.length > 0 && (
+                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {attachments.map((att, idx) => (
+                      <div
+                        key={idx}
+                        className="group relative flex items-center gap-2.5 rounded-xl border border-[#E8E2E4] bg-white p-2 shadow-2xs hover:border-[#E5B869] transition-all"
+                      >
+                        {att.file_type === "image" ? (
+                          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100 border border-slate-200">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={fileUrl(att.url)}
+                              alt={att.filename}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#FFF0F3] text-[#982040]">
+                            <FileText className="h-6 w-6" />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0 pr-6">
+                          <p className="truncate text-xs font-bold text-[#260D14]" title={att.filename}>
+                            {att.filename}
+                          </p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            {att.file_type === "image" ? (
+                              <span className="badge badge-gold text-[9px] py-0 px-1 font-semibold">Screenshot</span>
+                            ) : (
+                              <span className="text-[10px] text-[#574A4F] font-semibold">Dokumen</span>
+                            )}
+                            <a
+                              href={fileUrl(att.url)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[10px] text-[#982040] hover:underline inline-flex items-center gap-0.5"
+                            >
+                              Lihat <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeAttachment(idx)}
+                          className="absolute right-2 top-2 rounded-lg p-1 text-[#9C8E93] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                          title="Hapus lampiran ini"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">Tautan / URL Tambahan (Opsional)</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
+                  Tautan / URL Tambahan (Opsional)
+                </label>
                 <input
                   type="url"
                   value={formData.attachment_link}
                   onChange={(e) => setFormData({ ...formData, attachment_link: e.target.value })}
                   placeholder="https://github.com/..."
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
-              <div className="flex items-center gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+              <div className="flex items-center gap-3 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] p-3.5">
                 <input
                   type="checkbox"
                   id="is_published_task"
                   checked={formData.is_published}
                   onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300 text-[#982040] focus:ring-[#982040]"
+                  className="h-4 w-4 rounded border-[#CBD5E1] text-[#982040] focus:ring-[#982040]"
                 />
-                <label htmlFor="is_published_task" className="cursor-pointer text-xs font-medium text-[#0F172A]">
-                  Terbitkan Langsung (Disimpan sebagai Draf jika tidak dicentang)
+                <label htmlFor="is_published_task" className="cursor-pointer text-xs font-semibold text-[#260D14]">
+                  Terbitkan Langsung (Jika tidak dicentang, tugas disimpan sebagai Draf)
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#E8E2E4]">
                 <button
                   type="button"
                   onClick={() => setIsTaskModalOpen(false)}
-                  className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                  className="rounded-xl border border-[#CBD5E1] px-4 py-2.5 text-xs font-bold text-[#574A4F] hover:bg-[#FAF7F8] transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#982040] px-4 py-2 text-xs font-semibold text-white hover:bg-[#801B36] disabled:opacity-60"
+                  disabled={isSubmitting || isUploading}
+                  className="btn btn-primary text-xs cursor-pointer shadow-sm disabled:opacity-60"
                 >
                   {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   Simpan Tugas
@@ -592,14 +762,14 @@ export default function GuruTugasPage() {
 
       {/* Submissions & Grading Drawer/Modal */}
       {isSubmissionModalOpen && selectedTaskForSub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#260D14]/50 p-4 animate-in fade-in">
           <div className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 bg-[#F8FAFC]">
+            <div className="flex items-center justify-between border-b border-[#E8E2E4] px-6 py-4 bg-[#FAF7F8]">
               <div>
-                <h3 className="font-bold text-[#0F172A]">Pengumpulan & Penilaian Tugas</h3>
-                <p className="text-xs text-[#64748B]">{selectedTaskForSub.Title}</p>
+                <h3 className="font-bold text-[#260D14]">Pengumpulan & Penilaian Tugas</h3>
+                <p className="text-xs text-[#9C8E93]">{selectedTaskForSub.Title}</p>
               </div>
-              <button onClick={() => setIsSubmissionModalOpen(false)} className="rounded-md p-1 text-[#475569] hover:bg-white">
+              <button onClick={() => setIsSubmissionModalOpen(false)} className="rounded-md p-1 text-[#574A4F] hover:bg-white">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -610,14 +780,14 @@ export default function GuruTugasPage() {
                   <Loader2 className="h-8 w-8 animate-spin text-[#982040]" />
                 </div>
               ) : submissions.length === 0 ? (
-                <div className="p-8 text-center text-sm text-[#64748B]">Belum ada siswa yang mengumpulkan tugas ini.</div>
+                <div className="p-8 text-center text-sm text-[#9C8E93]">Belum ada siswa yang mengumpulkan tugas ini.</div>
               ) : (
-                <div className="divide-y divide-[#E2E8F0]">
+                <div className="divide-y divide-[#E8E2E4]">
                   {submissions.map((sub) => (
                     <div key={sub.ID} className="py-4 space-y-3">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                          <p className="font-bold text-sm text-[#0F172A]">{sub.Student?.Name}</p>
+                          <p className="font-bold text-sm text-[#260D14]">{sub.Student?.Name}</p>
                           <p className="text-xs text-[#94A3B8]">NISN: {sub.Student?.NISN} • Dikumpulkan: {new Date(sub.SubmittedAt).toLocaleString("id-ID")}</p>
                         </div>
                         <div>
@@ -669,7 +839,7 @@ export default function GuruTugasPage() {
                                 max="100"
                                 value={gradeScore}
                                 onChange={(e) => setGradeScore(e.target.value)}
-                                className="mt-1 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-bold text-[#0F172A] outline-none focus:border-[#982040]"
+                                className="mt-1 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-bold text-[#260D14] outline-none focus:border-[#982040]"
                               />
                             </div>
                             <div className="sm:col-span-2">
@@ -687,7 +857,7 @@ export default function GuruTugasPage() {
                           <div className="flex justify-end gap-2">
                             <button
                               onClick={() => setGradingSubId(null)}
-                              className="rounded-lg border border-[#CBD5E1] px-3 py-1.5 text-xs font-semibold text-[#475569] hover:bg-white"
+                              className="rounded-lg border border-[#CBD5E1] px-3 py-1.5 text-xs font-semibold text-[#574A4F] hover:bg-white"
                             >
                               Batal
                             </button>
@@ -701,7 +871,7 @@ export default function GuruTugasPage() {
                         </div>
                       ) : (
                         <div className="flex items-center justify-between pt-1">
-                          {sub.Feedback && <p className="text-xs italic text-[#64748B]">Umpan balik: &quot;{sub.Feedback}&quot;</p>}
+                          {sub.Feedback && <p className="text-xs italic text-[#9C8E93]">Umpan balik: &quot;{sub.Feedback}&quot;</p>}
                           <button
                             onClick={() => startGrading(sub)}
                             className="ml-auto text-xs font-semibold text-[#982040] hover:underline"

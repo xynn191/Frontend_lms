@@ -34,17 +34,17 @@ function CustomTooltip({
     const item = payload[0].payload;
     if (!item) return null;
     return (
-      <div className="rounded-xl border border-[#CBD5E1] bg-white/95 p-3 shadow-xl backdrop-blur-md animate-fade-in text-xs min-w-32">
-        <p className="font-bold text-[#260D14] border-b border-slate-100 pb-1 mb-1.5">
+      <div className="rounded-xl border border-white/15 bg-[#16080B]/95 p-3 shadow-2xl backdrop-blur-xl animate-fade-in text-xs min-w-32">
+        <p className="font-bold text-white border-b border-white/10 pb-1 mb-1.5">
           Hari {item.day}
         </p>
         <div className="flex items-center justify-between gap-3 text-xs mb-1">
-          <span className="text-[#64748B]">Partisipasi:</span>
-          <span className="font-bold text-[#982040]">{item.activity}%</span>
+          <span className="text-[#E2D9DC]/75">Partisipasi:</span>
+          <span className="font-bold text-[#E5B869]">{item.activity}%</span>
         </div>
         <div className="flex items-center justify-between gap-3 text-xs">
-          <span className="text-[#64748B]">Tugas Masuk:</span>
-          <span className="font-bold text-emerald-600">+{item.submissions} tugas</span>
+          <span className="text-[#E2D9DC]/75">Tugas Masuk:</span>
+          <span className="font-bold text-emerald-400">+{item.submissions} tugas</span>
         </div>
       </div>
     );
@@ -69,23 +69,23 @@ export function GuruWeeklyActivityChart({ data }: { data: WeeklyData[] }) {
           <defs>
             <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#E5B869" stopOpacity={0.45} />
-              <stop offset="60%" stopColor="#982040" stopOpacity={0.2} />
-              <stop offset="100%" stopColor="#260D14" stopOpacity={0.0} />
+              <stop offset="60%" stopColor="#982040" stopOpacity={0.25} />
+              <stop offset="100%" stopColor="#0A0306" stopOpacity={0.0} />
             </linearGradient>
           </defs>
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="#E2E8F0"
+            stroke="rgba(255, 255, 255, 0.08)"
             vertical={false}
           />
           <XAxis
             dataKey="day"
-            tick={{ fill: "#64748B", fontSize: 11, fontWeight: 600 }}
-            axisLine={{ stroke: "#E2E8F0" }}
+            tick={{ fill: "#E2D9DC", fontSize: 11, fontWeight: 600 }}
+            axisLine={{ stroke: "rgba(255, 255, 255, 0.12)" }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#94A3B8", fontSize: 10 }}
+            tick={{ fill: "#9C8E93", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             domain={[0, 100]}
@@ -94,7 +94,7 @@ export function GuruWeeklyActivityChart({ data }: { data: WeeklyData[] }) {
           <Area
             type="monotone"
             dataKey="activity"
-            stroke="#982040"
+            stroke="#E5B869"
             strokeWidth={3}
             fillOpacity={1}
             fill="url(#colorActivity)"

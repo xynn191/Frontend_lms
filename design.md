@@ -49,53 +49,41 @@ Hindari:
 - Dekorasi yang tidak memiliki fungsi.
 - Penggunaan emoji sebagai pengganti icon UI.
 
-# 3. COLOR SYSTEM
+# 3. COLOR & LIQUID GLASS SYSTEM
 
-Veyora LMS menggunakan **Wine Design System** dengan 3 warna brand utama:
-1. **#260D14** — *Deep Wine Noir* (Primary Dark / Sidebar / Headings / Dark Cards)
-2. **#28191D** — *Plum Bordeaux* (Secondary Dark / Gradient Accents / Dark Surface)
-3. **#982040** — *Crimson Carmine* (Primary Action / Buttons / Active Highlights)
+Veyora LMS menggunakan **Obsidian Wine & Liquid Glass System** dengan perpaduan kanvas ultra-gelap, material kaca cair multi-dimensi, dan aksen emas mewah:
 
-| Token | Color | Usage |
+1. **#0A0306** — *Deep Obsidian Noir* (Kanvas Utama Aplikasi & Latar Belakang Gelap Luar)
+2. **#18080C / rgba(24, 8, 12, 0.75)** — *Dark Wine Glass* (Material Permukaan Kaca Cair, Sidebar, dan Kartu)
+3. **#982040** — *Crimson Carmine* (Aksi Utama, Tombol Kaca Rubi, Sorotan Aktif)
+4. **#E5B869** — *Champagne Gold* (Aksen Kemewahan 15%, Ring Specular, Status Eksekutif)
+
+| Token | Color / CSS Value | Usage |
 |---|---|---|
-| Primary | #982040 | Primary button, active menu, link, brand action |
-| Primary Hover | #801B36 | Hover state for primary button |
-| Primary Light | #FFF0F3 | Active background, badge backing, subtle highlight |
-| Brand Dark (Noir) | #260D14 | Sidebar background, dark hero gradients, heading text |
-| Brand Dark (Plum) | #28191D | Secondary dark container, gradient stop, surface accent |
-| Accent Rose | #B0284D | Secondary chart bars, badge active, hover highlights |
-| Background | #FAF7F8 | Main application background (warm pearl rose-tinted) |
-| Surface | #FFFFFF | Card, modal container, clean surface |
-| Surface Muted | #F5EFF1 | Shimmer background, muted table row, soft panel |
-| Text Primary | #260D14 | Main headings, table text, high-emphasis text |
-| Text Secondary | #574A4F | Body text, descriptions, labels |
-| Text Muted | #9C8E93 | Placeholder, timestamps, metadata, disabled text |
-| Border | #E8E2E4 | Divider line, card border, subtle outline |
-| Success | #16A36A | Status berhasil, capaian akademik tuntas |
-| Warning | #E9A23B | Status peringatan, batas waktu dekat |
-| Danger | #DC4C4C | Error message, tombol hapus, status terlambat |
-| Info | #982040 | Status informatif, label kurikulum |
-| Gold Accent | #E5B869 | Aksen mewah (maksimal 10%), badge prestasi, ring tombol |
-| Gold Hover | #C59B27 | State hover aksen emas, icon highlight |
-| Gold Soft | #FDF8EE | Background lencana emas, kartu ranking khusus |
-| Gold Text | #A8791E | Teks kontras tinggi pada badge emas |
-| Gold Border | rgba(229, 184, 105, 0.4) | Border halus pada kartu prestasi dan lencana |
+| Background Canvas | #0A0306 | Kanvas utama seluruh aplikasi (Obsidian Noir) |
+| Glass Panel | rgba(20, 7, 10, 0.75) + blur(24px) | Navigasi melayang, sidebar, header, dan modal dialog |
+| Glass Card | rgba(26, 9, 14, 0.55) + blur(16px) | Kartu modul, kartu tugas, metrik KPI, dan form containers |
+| Specular Rim Light | border-t: rgba(255,255,255,0.2) | Garis cahaya 1px di sisi atas kartu/tombol efek pantulan kaca |
+| Inner Gloss Highlight | shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] | Efek ketebalan fisik lempengan akrilik/kaca cair |
+| Primary Action | #982040 (Ruby Glass Gradient) | Tombol utama kaca rubi (.glass-btn-primary), link aktif |
+| Text Primary | #FFFFFF (Crisp White) | Judul utama, heading tabel, teks berbobot tebal (solid) |
+| Text Secondary | #E2D9DC (Soft Platinum) | Body text, penjelasan materi, petunjuk tugas (solid) |
+| Text Muted | #9C8E93 (Rose Ash) | Metadata, timestamp, placeholder form |
+| Gold Accent | #E5B869 / #F3CA7E | Aksen mewah (15%), badge ranking, ring tombol, ikon top |
+| Semantic Success | #34D399 / rgba(16,185,129,0.15) | Status berhasil, lulus ujian, server online |
+| Semantic Warning | #FBBF24 / rgba(245,158,11,0.15) | Status deadline dekat, peringatan waktu ujian |
+| Semantic Danger | #F87171 / rgba(239,68,68,0.15) | Pesan error validasi, tombol hapus data master |
 
-Rules:
-- Terapkan **60-25-15 Rule**: 60% Dominan (Kanvas & Teks Wine Noir), 25% Struktural (Tombol Crimson & Sidebar), dan **15% Luxury Accent (Gold)**.
-- Gold Accent diterapkan secara terukur pada 4 area kunci:
-  1. **Featured Highlight Card**: 1 kartu metrik unggulan di dashboard menggunakan `.card-gold` (gradasi champagne halus dengan border emas terdefinisi).
-  2. **High-Achievement Progress Bars**: Batang capaian nilai/silabus tinggi ($\ge 85$) menggunakan gradasi Emas &rarr; Crimson (`from-[#E5B869] to-[#982040]`).
-  3. **Table & Filter Selection State**: Baris tabel data master saat di-hover/dipilih menampilkan highlight champagne dan border kiri emas (`border-l-4 border-[#E5B869] bg-[#FDF8EE]/50`).
-  4. **Badges & Executive Highlights**: Lencana pencapaian akademik (Ranking nilai, predikat luar biasa, target terlampaui), status eksekutif (Admin & Kepala Sekolah), dan shimmer ring tombol CTA.
-- DILARANG menggunakan warna emas sebagai latar tombol utama penuh atau teks panjang (menghindari pelanggaran kontras WCAG).
-- Gunakan warna semantic (Success, Warning, Danger) HANYA untuk indikator status riil, bukan sebagai dekorasi umum.
-- Latar belakang kartu gelap (dark container) wajib menggunakan teks putih (#FFFFFF) atau rose muda (#FFF0F3 / rose-200) untuk menjaga kontras tinggi (aksesibilitas).
-- Gunakan token warna / CSS variable yang didefinisikan di globals.css (`.badge-gold`, `.card-gold`, `.ring-gold`, `.text-gold-gradient`).
+### Aturan Ergonomi LMS (Anti-Eye Strain):
+1. **Material Kaca Hanya pada Kontainer & Kontrol**: Efek translusen dan blur hanya digunakan pada permukaan kartu, modal dialog, panel navigasi, dan tombol.
+2. **Teks Konten Wajib Solid**: Dilarang membuat teks bacaan modul, butir soal ujian, atau tabel nilai menjadi semi-transparan / refraktif. Gunakan selalu Crisp White (`#FFFFFF`) atau Soft Platinum (`#E2D9DC`) berdaya kontras tinggi ($\ge 4.5:1$ WCAG AA).
+3. **Pencahayaan Nebula di Balik Kanvas**: Selalu pertahankan layer ambient blur melingkar (*nebula wine & gold*) redup di latar belakang agar pembiasan kaca cair tetap berdimensi 3D saat konten di-scroll.
 
-# 4. TYPOGRAPHY
+# 4. TYPOGRAPHY (CLASH DISPLAY SYSTEM)
 
-Font utama: **Inter**
+Sistem tipografi resmi Veyora mengadopsi **`Clash Display`** sebagai font utama di seluruh halaman:
+- **Font Utama (Global):** **`Clash Display`** (Weights: 400 Regular, 500 Medium, 600 SemiBold, 700 Bold). Font display neo-grotesque ultra-luxury dari Fontshare/ITF dengan kontras garis dramatis dan lekukan khas yang sangat mencolok (*high-fashion & tech-elite*). Diterapkan pada seluruh Heading (`h1`-`h4`), angka metrik KPI, tombol, brand title, hingga teks navigasi dan kartu kaca di seluruh halaman (Landing, Login, Dashboard Admin, Guru, Siswa, Kurikulum, dan Kepala Sekolah).
+- **Fallback & Extended Legibility Layer:** **`Plus Jakarta Sans`** (Weights: 400, 500, 600) disiapkan sebagai pendukung pembacaan ergonomis (*anti-eye strain*) pada blok konten panjang.
 
 Gunakan typography scale berikut:
 

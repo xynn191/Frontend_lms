@@ -17,10 +17,10 @@ type ProgressItem = {
 };
 
 const defaultData: ProgressItem[] = [
-  { name: "Tugas Selesai", value: 45, color: "#982040" },
-  { name: "Materi Dipelajari", value: 30, color: "#260D14" },
-  { name: "Kuis Tuntas", value: 15, color: "#B0284D" },
-  { name: "Belum Selesai", value: 10, color: "#FFE4E8" },
+  { name: "Tugas Selesai", value: 45, color: "#E5B869" },
+  { name: "Materi Dipelajari", value: 30, color: "#982040" },
+  { name: "Kuis Tuntas", value: 15, color: "#FB7185" },
+  { name: "Belum Selesai", value: 10, color: "rgba(255, 255, 255, 0.25)" },
 ];
 
 type TooltipPayloadItem = {
@@ -38,15 +38,15 @@ function CustomTooltip({
     const item = payload[0].payload;
     if (!item) return null;
     return (
-      <div className="rounded-xl border border-[#CBD5E1] bg-white/95 p-2.5 shadow-xl backdrop-blur-md animate-fade-in text-xs">
+      <div className="rounded-xl border border-white/15 bg-[#16080B]/95 p-2.5 shadow-2xl backdrop-blur-xl animate-fade-in text-xs">
         <div className="flex items-center gap-2">
           <span
-            className="h-2.5 w-2.5 rounded-full"
+            className="h-2.5 w-2.5 rounded-full ring-1 ring-white/20"
             style={{ backgroundColor: item.color }}
           />
-          <span className="font-bold text-[#260D14]">{item.name}</span>
+          <span className="font-bold text-white">{item.name}</span>
         </div>
-        <p className="text-xs font-extrabold text-[#982040] mt-1">
+        <p className="text-xs font-extrabold text-[#E5B869] mt-1">
           {item.value}% dari total
         </p>
       </div>

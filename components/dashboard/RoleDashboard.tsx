@@ -19,7 +19,7 @@ import { RoleSupervisionChart } from "@/components/charts/RoleSupervisionChart";
 import { apiRequest, ApiResponse } from "@/lib/api";
 
 type RoleDashboardProps = {
-  role: Exclude<Role, "admin">;
+  role: Exclude<Role, "admin" | "superadmin">;
 };
 
 type CurriculumMonitoringResponse = {
@@ -267,23 +267,23 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
   });
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-8 animate-fade-in text-[var(--text-primary)]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E8E2E4] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--border-subtle)] pb-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FDF8EE] via-white to-[#FFF0F3] px-3.5 py-1 text-xs font-bold text-[#A8791E] mb-2 border border-[#E5B869]/40 shadow-2xs">
-            <Sparkles className="h-3.5 w-3.5 text-[#C59B27]" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#1C0A11]/80 px-3.5 py-1 text-xs font-bold text-[#F3CA7E] mb-2 border border-[#E5B869]/40 shadow-lg ring-1 ring-[#E5B869]/25 backdrop-blur-md">
+            <Sparkles className="h-3.5 w-3.5 text-[#E5B869]" />
             <span>{config.badge}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#260D14]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
             {config.title}
           </h1>
-          <p className="text-sm text-[#574A4F] mt-0.5">{config.description}</p>
+          <p className="text-sm text-[var(--text-secondary)] mt-0.5">{config.description}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="badge badge-gold text-xs shadow-2xs">
-            <Calendar className="mr-1 h-3.5 w-3.5 text-[#C59B27]" />
+          <span className="badge badge-gold text-xs shadow-md">
+            <Calendar className="mr-1 h-3.5 w-3.5 text-[#E5B869]" />
             T.A 2026/2027 Ganjil
           </span>
         </div>
@@ -304,7 +304,7 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#9C8E93]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] dark:text-rose-200/60">
                       {card.label}
                     </span>
                     {isGold && (
@@ -316,18 +316,18 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-xl ${
                       isGold
-                        ? "text-[#A8791E] bg-[#FDF8EE] border border-[#E5B869]/40 shadow-2xs"
-                        : `${card.color} shadow-2xs`
+                        ? "text-[#A8791E] dark:text-[#F3CA7E] bg-[#E5B869]/20 border border-[#E5B869]/40 shadow-xs"
+                        : "bg-[var(--primary-soft)] dark:bg-white/5 text-[var(--primary)] dark:text-[#FFA5B5] border border-[var(--primary-border)] dark:border-white/10 shadow-xs"
                     }`}
                   >
                     <Icon className="h-5 w-5" />
                   </div>
                 </div>
-                <p className="mt-4 text-3xl font-extrabold text-[#260D14]">
+                <p className="mt-4 text-3xl font-extrabold text-[var(--text-primary)]">
                   {card.value}
                 </p>
               </div>
-              <p className="mt-2 text-xs text-[#574A4F] border-t border-slate-100 pt-3">
+              <p className="mt-2 text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-3">
                 {card.detail}
               </p>
             </div>
@@ -339,31 +339,31 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
       <div className="grid gap-6 xl:grid-cols-3">
         {/* SVG Chart (2 Cols) */}
         <div className="card p-6 xl:col-span-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-4 border-b border-[#E8E2E4] mb-5">
+          <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)] mb-5">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary-soft)] dark:bg-white/5 text-[var(--primary)] dark:text-[#FFA5B5] border border-[var(--primary-border)] dark:border-white/10">
                 <BarChart3 className="h-4.5 w-4.5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#260D14]">{config.chartTitle}</h3>
-                <p className="text-xs text-[#574A4F]">{config.chartSubtitle}</p>
+                <h3 className="text-base font-bold text-[var(--text-primary)]">{config.chartTitle}</h3>
+                <p className="text-xs text-[var(--text-secondary)]">{config.chartSubtitle}</p>
               </div>
             </div>
             <span className="badge badge-primary text-xs">Monitoring Realtime</span>
           </div>
 
           {/* Interactive Recharts Bar Chart */}
-          <div className="pt-2 border-b border-[#E8E2E4] pb-2">
+          <div className="pt-2 border-b border-[var(--border-subtle)] pb-2">
             <RoleSupervisionChart />
           </div>
 
-          <div className="mt-4 flex items-center justify-between text-xs text-[#574A4F]">
+          <div className="mt-4 flex items-center justify-between text-xs text-[var(--text-secondary)]">
             <span>Evaluasi otomatis platform Veyora</span>
-            <span className="text-emerald-700 font-semibold flex items-center gap-1">
+            <span className="text-emerald-500 dark:text-emerald-400 font-semibold flex items-center gap-1">
               {isSyncing ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#982040]" />
-                  <span className="text-[#982040]">Sinkronisasi...</span>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E5B869]" />
+                  <span className="text-[#E5B869]">Sinkronisasi...</span>
                 </>
               ) : (
                 <>
@@ -375,28 +375,28 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
         </div>
 
         {/* Action / Supervisi Widget (1 Col) */}
-        <div className="card p-6 flex flex-col justify-between bg-gradient-to-br from-white to-[#FAF7F8]">
+        <div className="card p-6 flex flex-col justify-between bg-gradient-to-br from-white/[0.04] to-transparent">
           <div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF0F3] text-[#982040] mb-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--gold-soft)] text-[#A8791E] dark:text-[#E5B869] border border-[#E5B869]/30 mb-4 shadow-inner">
               <ShieldCheck className="h-6 w-6 stroke-[1.75]" />
             </div>
-            <h3 className="text-base font-bold text-[#260D14]">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">
               Kualitas Pembelajaran Terjamin
             </h3>
-            <p className="mt-2 text-xs text-[#574A4F] leading-relaxed">
+            <p className="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">
               Seluruh rekapitulasi penilaian dan modul bahan ajar tersimpan dalam arsip digital
               yang dapat diunduh kapan pun untuk kebutuhan akreditasi sekolah.
             </p>
           </div>
 
-          <div className="mt-6 pt-5 border-t border-[#E8E2E4] space-y-2">
+          <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] space-y-2">
             <div className="flex items-center justify-between text-xs py-1">
-              <span className="text-[#574A4F]">Status Supervisi:</span>
-              <span className="font-bold text-emerald-700">Terpenuhi</span>
+              <span className="text-[var(--text-secondary)]">Status Supervisi:</span>
+              <span className="font-bold text-emerald-500 dark:text-emerald-400">Terpenuhi</span>
             </div>
             <div className="flex items-center justify-between text-xs py-1">
-              <span className="text-[#574A4F]">Sinkronisasi Data:</span>
-              <span className="font-bold text-[#260D14]">Otomatis</span>
+              <span className="text-[var(--text-secondary)]">Sinkronisasi Data:</span>
+              <span className="font-bold text-[var(--text-primary)]">Otomatis</span>
             </div>
           </div>
         </div>

@@ -21,25 +21,25 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
       {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#0F172A]/60 backdrop-blur-sm lg:hidden transition-opacity duration-300"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-md lg:hidden transition-opacity duration-300"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#28191D] bg-[#260D14] transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-card)] backdrop-blur-2xl transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
           isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center border-b border-[#28191D] px-6">
+        <div className="flex h-16 items-center border-b border-[var(--border-subtle)] px-6">
           <Link
             href={`/dashboard/${role.replace("_", "-")}`}
             className="flex items-center gap-3 group transition-transform duration-200 hover:scale-[1.02]"
             onClick={onClose}
           >
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 p-1 ring-1 ring-[#E5B869]/30">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-[#982040] to-[#E5B869]/50 p-1 ring-1 ring-[#E5B869]/40 shadow-inner">
               <Image
                 src="/logo.png"
                 alt="Veyora Logo"
@@ -51,14 +51,14 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
-                <span className="text-lg font-bold tracking-tight text-white leading-none">
+                <span className="text-lg font-bold tracking-tight text-[var(--text-primary)] leading-none font-display">
                   Veyora
                 </span>
-                <span className="rounded-sm bg-[#E5B869]/20 px-1.5 py-0.2 text-[9px] font-bold text-[#E5B869] border border-[#E5B869]/30">
+                <span className="rounded-sm bg-[#E5B869]/20 px-1.5 py-0.2 text-[9px] font-bold text-[#E5B869] border border-[#E5B869]/40">
                   v2.0
                 </span>
               </div>
-              <span className="text-[10px] font-medium tracking-wider uppercase text-rose-200/60 mt-1">
+              <span className="text-[10px] font-medium tracking-wider uppercase text-rose-500/80 dark:text-rose-200/60 mt-1">
                 Learning Hub
               </span>
             </div>
@@ -69,7 +69,7 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
         <div className="custom-scrollbar flex-1 space-y-6 overflow-y-auto px-3.5 py-6">
           {menuGroups.map((group, idx) => (
             <div key={idx} className="space-y-1.5">
-              <h3 className="px-3 text-[11px] font-semibold uppercase tracking-wider text-rose-200/50">
+              <h3 className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {group.groupName}
               </h3>
               <ul className="space-y-1">
@@ -86,18 +86,18 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
                         onClick={onClose}
                         className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                           isActive
-                            ? "bg-gradient-to-r from-[#982040] to-[#B0284D] text-white shadow-md shadow-[#982040]/30 font-semibold"
-                            : "text-rose-100/70 hover:bg-[#28191D] hover:text-white"
+                            ? "glass-btn-primary text-white shadow-md font-semibold"
+                            : "text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--text-primary)]"
                         }`}
                       >
                         {isActive && (
-                          <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#E5B869]" />
+                          <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#E5B869] shadow-[0_0_8px_#E5B869]" />
                         )}
                         <Icon
                           className={`h-5 w-5 shrink-0 transition-colors duration-200 ${
                             isActive
                               ? "text-white"
-                              : "text-rose-200/50 group-hover:text-white"
+                              : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
                           }`}
                         />
                         <span className="truncate">{item.title}</span>
@@ -112,16 +112,16 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
 
         {/* Academic Year Badge */}
         <div className="px-4 pb-2">
-          <div className="flex items-center justify-between rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-xs">
-            <span className="text-[11px] font-medium text-rose-200/70">T.A 2026/2027</span>
-            <span className="rounded-full bg-[#FDF8EE] border border-[#E5B869]/40 px-2 py-0.5 text-[10px] font-bold text-[#A8791E]">
+          <div className="flex items-center justify-between rounded-xl bg-[var(--bg-app)] border border-[var(--border-subtle)] px-3 py-2 text-xs">
+            <span className="text-[11px] font-medium text-[var(--text-secondary)]">T.A 2026/2027</span>
+            <span className="rounded-full bg-[#E5B869]/20 border border-[#E5B869]/40 px-2 py-0.5 text-[10px] font-bold text-[#D4A355] dark:text-[#F3CA7E]">
               Aktif
             </span>
           </div>
         </div>
 
         {/* Bottom Logout */}
-        <div className="border-t border-[#28191D] p-4">
+        <div className="border-t border-[var(--border-subtle)] p-4">
           <Link
             href="/"
             onClick={() => {
@@ -129,9 +129,9 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
                 localStorage.removeItem("auth_token");
               }
             }}
-            className="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-rose-200/70 transition-all duration-200 hover:bg-red-500/10 hover:text-red-300"
+            className="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-all duration-200 hover:bg-red-500/10 hover:text-red-500"
           >
-            <LogOut className="h-5 w-5 text-rose-200/50 group-hover:text-red-400 transition-colors" />
+            <LogOut className="h-5 w-5 text-[var(--text-muted)] group-hover:text-red-500 transition-colors" />
             <span>Keluar Sesi</span>
           </Link>
         </div>

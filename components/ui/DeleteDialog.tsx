@@ -3,6 +3,7 @@
 import React, { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Loader2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 
 interface DeleteDialogProps {
   isOpen: boolean;
@@ -29,18 +30,30 @@ export function DeleteDialog({
     () => false
   );
 
-  if (!isOpen || !mounted) return null;
+  if (!mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-md transition-opacity animate-fade-in"
-        onClick={isDeleting ? undefined : onCancel}
-      />
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-md"
+            onClick={isDeleting ? undefined : onCancel}
+          />
 
-      {/* Dialog Card */}
-      <div className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-[var(--bg-card)] p-6 shadow-2xl border border-[var(--border-subtle)] transition-all animate-fade-in z-10 text-[var(--text-primary)]">
+          {/* Dialog Card */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-[var(--bg-card)] p-6 shadow-2xl border border-[var(--border-subtle)] z-10 text-[var(--text-primary)]"
+          >
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-500/10 dark:bg-red-950/50 border border-red-500/30 text-red-500 dark:text-red-400">
             <AlertTriangle className="h-6 w-6 stroke-[2]" />
@@ -80,8 +93,10 @@ export function DeleteDialog({
             {isDeleting ? "Menghapus..." : "Ya, Hapus"}
           </button>
         </div>
-      </div>
-    </div>,
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 }

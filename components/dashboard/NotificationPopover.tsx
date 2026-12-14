@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Bell,
   CheckCheck,
@@ -267,20 +268,27 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
       {/* Bell Trigger Button */}
       <button
         onClick={() => setIsOpen((prev) => !prev)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-rose-200/80 shadow-xs transition-all hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none cursor-pointer"
+        className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] shadow-xs transition-all hover:border-[#982040]/40 dark:hover:border-white/20 hover:bg-[var(--primary-soft)] dark:hover:bg-white/10 hover:text-[var(--primary)] dark:hover:text-white focus:outline-none cursor-pointer"
         aria-label="Pusat Notifikasi"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#982040] px-1 text-[9px] font-black text-white ring-2 ring-[#0F0407] animate-pulse">
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#982040] px-1 text-[9px] font-black text-white ring-2 ring-[var(--bg-card)] animate-pulse">
             {unreadCount}
           </span>
         )}
       </button>
 
       {/* Popover Content */}
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-[var(--border-subtle)] glass-panel shadow-2xl z-50 overflow-hidden animate-fade-in text-[var(--text-primary)]">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.97 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-[var(--border-subtle)] glass-panel shadow-2xl z-50 overflow-hidden text-[var(--text-primary)]"
+          >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 bg-black/[0.02] dark:bg-white/[0.02]">
             <div className="flex items-center gap-2">
@@ -328,7 +336,7 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
                 className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                   guruClassFilter === "all"
                     ? "glass-btn-primary text-white"
-                    : "text-[#E2D9DC]/70 hover:bg-white/5 hover:text-white"
+                    : "text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--text-primary)]"
                 }`}
               >
                 Semua Kelas
@@ -340,7 +348,7 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                     guruClassFilter === cls
                       ? "glass-btn-primary text-white"
-                      : "text-[#E2D9DC]/70 hover:bg-white/5 hover:text-white"
+                      : "text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {cls}
@@ -350,12 +358,12 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
           )}
 
           {/* Body List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-white/5">
+          <div className="max-h-80 overflow-y-auto divide-y divide-[var(--border-subtle)]">
             {/* TAMPILAN KHUSUS SISWA (Materi, Tugas, Assessment) */}
             {isSiswa && (
               <>
                 {siswaDisplayed.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#E2D9DC]/60">
+                  <div className="p-8 text-center text-xs text-[var(--text-muted)]">
                     Tidak ada notifikasi pada kategori ini.
                   </div>
                 ) : (
@@ -373,37 +381,37 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
                         key={n.id}
                         href={n.href}
                         onClick={() => markItemAsRead(n.id)}
-                        className={`flex items-start gap-3 p-3.5 transition-colors hover:bg-white/5 ${
-                          !isRead ? "bg-[#982040]/15" : "bg-transparent"
+                        className={`flex items-start gap-3 p-3.5 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/5 ${
+                          !isRead ? "bg-[var(--primary-soft)]" : "bg-transparent"
                         }`}
                       >
                         <div
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                             !isRead
-                              ? "bg-[#982040]/30 text-[#FFA5B5] ring-1 ring-[#982040]/40"
-                              : "bg-white/5 text-[#E2D9DC]/60"
+                              ? "bg-[#982040]/15 dark:bg-[#982040]/30 text-[var(--primary)] dark:text-[#FFA5B5] ring-1 ring-[#982040]/30"
+                              : "bg-black/5 dark:bg-white/5 text-[var(--text-muted)]"
                           }`}
                         >
                           <IconComp className="h-4 w-4" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-[10px] font-bold text-[#F3CA7E] uppercase tracking-wider">
+                            <span className="text-[10px] font-bold text-[var(--gold-text)] uppercase tracking-wider">
                               {n.subjectName} • {n.category}
                             </span>
                             {!isRead && (
                               <span className="h-1.5 w-1.5 rounded-full bg-[#E5B869] shadow-[0_0_6px_#E5B869] shrink-0" />
                             )}
                           </div>
-                          <p className={`text-xs mt-0.5 truncate ${!isRead ? "font-bold text-white" : "font-semibold text-[#E2D9DC]"}`}>
+                          <p className={`text-xs mt-0.5 truncate ${!isRead ? "font-bold text-[var(--text-primary)]" : "font-semibold text-[var(--text-secondary)]"}`}>
                             {n.title}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-[#E2D9DC]/70 line-clamp-2 leading-relaxed">
+                          <p className="mt-0.5 text-[11px] text-[var(--text-muted)] line-clamp-2 leading-relaxed">
                             {n.description}
                           </p>
-                          <p className="mt-1 text-[10px] font-medium text-white/40">{n.time}</p>
+                          <p className="mt-1 text-[10px] font-medium text-[var(--text-muted)]">{n.time}</p>
                         </div>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-white/30 self-center" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] self-center" />
                       </Link>
                     );
                   })
@@ -415,7 +423,7 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
             {isGuru && (
               <>
                 {Object.keys(guruGroupedNotifications).length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#E2D9DC]/60">
+                  <div className="p-8 text-center text-xs text-[var(--text-muted)]">
                     Belum ada pengumpulan tugas atau assessment dari siswa.
                   </div>
                 ) : (
@@ -423,17 +431,17 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
                     <div key={className} className="bg-transparent">
                       {/* Class Header Banner */}
                       <div className="flex items-center gap-1.5 bg-[var(--bg-app)] px-4 py-1.5 border-y border-[var(--border-subtle)]">
-                        <Library className="h-3 w-3 text-[#D4A355] dark:text-[#E5B869]" />
+                        <Library className="h-3 w-3 text-[var(--gold-text)]" />
                         <span className="text-[11px] font-extrabold text-[var(--text-primary)] uppercase tracking-wider font-display">
                           Kelas {className}
                         </span>
-                        <span className="ml-auto rounded bg-black/5 dark:bg-white/10 px-1.5 py-0.2 text-[9px] font-bold text-[#D4A355] dark:text-[#F3CA7E] border border-[var(--border-subtle)]">
+                        <span className="ml-auto rounded bg-black/5 dark:bg-white/10 px-1.5 py-0.2 text-[9px] font-bold text-[var(--gold-text)] border border-[var(--border-subtle)]">
                           {items.length} Selesai
                         </span>
                       </div>
 
                       {/* Student submission items */}
-                      <div className="divide-y divide-white/5">
+                      <div className="divide-y divide-[var(--border-subtle)]">
                         {items.map((n) => {
                           const isRead = readIds.includes(n.id);
                           return (
@@ -441,15 +449,15 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
                               key={n.id}
                               href={n.href}
                               onClick={() => markItemAsRead(n.id)}
-                              className={`flex items-start gap-3 px-4 py-3 transition-colors hover:bg-white/5 ${
-                                !isRead ? "bg-[#982040]/15" : "bg-transparent"
+                              className={`flex items-start gap-3 px-4 py-3 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/5 ${
+                                !isRead ? "bg-[var(--primary-soft)]" : "bg-transparent"
                               }`}
                             >
                               <div
                                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                                   n.type === "tugas"
-                                    ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
-                                    : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                                    ? "bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30"
+                                    : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30"
                                 }`}
                               >
                                 {n.type === "tugas" ? (
@@ -460,27 +468,27 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-1">
-                                  <span className="text-xs font-bold text-white">
+                                  <span className="text-xs font-bold text-[var(--text-primary)]">
                                     {n.studentName}
                                   </span>
                                   {!isRead && (
                                     <span className="h-1.5 w-1.5 rounded-full bg-[#E5B869] shadow-[0_0_6px_#E5B869] shrink-0" />
                                   )}
                                 </div>
-                                <p className="text-[11px] text-[#E2D9DC]/75 truncate mt-0.5">
+                                <p className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">
                                   {n.type === "tugas" ? "Mengumpulkan" : "Menyelesaikan"}:{" "}
-                                  <span className="font-semibold text-white">{n.title}</span>
+                                  <span className="font-semibold text-[var(--text-primary)]">{n.title}</span>
                                 </p>
                                 <div className="flex items-center gap-2 mt-1">
-                                  <span className="text-[10px] text-white/40">{n.time}</span>
+                                  <span className="text-[10px] text-[var(--text-muted)]">{n.time}</span>
                                   {n.score !== undefined && (
-                                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.2 text-[9px] font-extrabold text-emerald-300 border border-emerald-500/30">
+                                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.2 text-[9px] font-extrabold text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 tabular-nums">
                                       Skor: {n.score}
                                     </span>
                                   )}
                                 </div>
                               </div>
-                              <ChevronRight className="h-4 w-4 shrink-0 text-white/30 self-center" />
+                              <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] self-center" />
                             </Link>
                           );
                         })}
@@ -498,8 +506,9 @@ export function NotificationPopover({ role }: NotificationPopoverProps) {
               {isGuru ? "Supervisi Pengumpulan Siswa Rombel" : "Pusat Pembelajaran Siswa"}
             </span>
           </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

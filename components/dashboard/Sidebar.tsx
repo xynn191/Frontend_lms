@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { getMenusByRole, Role } from "@/lib/menu-config";
+import { apiRequest, clearApiCache } from "@/lib/api";
 import { LogOut } from "lucide-react";
+import { motion } from "motion/react";
 
 interface SidebarProps {
   role: Role;
@@ -14,7 +16,15 @@ interface SidebarProps {
 
 export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const menuGroups = getMenusByRole(role);
+
+  const handleLogout = async () => {
+    await apiRequest("/auth/logout", { method: "POST" }).catch(() => {});
+    clearApiCache();
+    onClose();
+    router.replace("/");
+  };
 
   return (
     <>
@@ -58,7 +68,7 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
                   v2.0
                 </span>
               </div>
-              <span className="text-[10px] font-medium tracking-wider uppercase text-rose-500/80 dark:text-rose-200/60 mt-1">
+              <span className="text-[10px] font-medium tracking-wider uppercase text-[var(--gold-text)] mt-1">
                 Learning Hub
               </span>
             </div>
@@ -75,9 +85,16 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
               <ul className="space-y-1">
                 {group.items.map((item, i) => {
                   const Icon = item.icon;
-                  const isActive =
-                    pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
+                  const isDashboardRoot =
+                    item.href === "/dashboard/admin" ||
+                    item.href === "/dashboard/superadmin" ||
+                    item.href === "/dashboard/guru" ||
+                    item.href === "/dashboard/siswa" ||
+                    item.href === "/dashboard/kurikulum" ||
+                    item.href === "/dashboard/kepala-sekolah";
+                  const isActive = isDashboardRoot
+                    ? pathname === item.href
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                   return (
                     <li key={i}>
@@ -91,7 +108,11 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
                         }`}
                       >
                         {isActive && (
-                          <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#E5B869] shadow-[0_0_8px_#E5B869]" />
+                          <motion.span
+                            layoutId="sidebar-active-indicator"
+                            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                            className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#E5B869] shadow-[0_0_8px_#E5B869]"
+                          />
                         )}
                         <Icon
                           className={`h-5 w-5 shrink-0 transition-colors duration-200 ${
@@ -122,18 +143,14 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
 
         {/* Bottom Logout */}
         <div className="border-t border-[var(--border-subtle)] p-4">
-          <Link
-            href="/"
-            onClick={() => {
-              if (typeof window !== "undefined") {
-                localStorage.removeItem("auth_token");
-              }
-            }}
-            className="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-all duration-200 hover:bg-red-500/10 hover:text-red-500"
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="group flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-all duration-200 hover:bg-red-500/10 hover:text-red-500 cursor-pointer"
           >
             <LogOut className="h-5 w-5 text-[var(--text-muted)] group-hover:text-red-500 transition-colors" />
             <span>Keluar Sesi</span>
-          </Link>
+          </button>
         </div>
       </aside>
     </>

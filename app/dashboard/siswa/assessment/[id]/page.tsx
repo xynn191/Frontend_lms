@@ -111,6 +111,7 @@ export default function KerjakanAssessmentPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionResult, setSubmissionResult] = useState<{ Score: number } | null>(null);
   const [isBeforeStart, setIsBeforeStart] = useState(false);
+  const [isExpired, setIsExpired] = useState(false);
 
   // Timer state
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
@@ -132,12 +133,18 @@ export default function KerjakanAssessmentPage() {
           if (!res.data.submission) {
             const now = Date.now();
             const start = new Date(asm.StartTime).getTime();
+            const end = new Date(asm.EndTime).getTime();
             if (now < start) {
               setIsBeforeStart(true);
+              setIsExpired(false);
+            } else if (now > end) {
+              setIsBeforeStart(false);
+              setIsExpired(true);
+              setRemainingSeconds(null);
             } else {
               setIsBeforeStart(false);
+              setIsExpired(false);
               // Hitung countdown timer
-              const end = new Date(asm.EndTime).getTime();
               const maxDurationSec = (asm.DurationMinutes || 60) * 60;
               const diffToEndSec = Math.max(0, Math.floor((end - now) / 1000));
               const initialSec = Math.min(maxDurationSec, diffToEndSec);
@@ -229,19 +236,21 @@ export default function KerjakanAssessmentPage() {
   useEffect(() => {
     if (
       remainingSeconds === 0 &&
+      !isBeforeStart &&
+      !isExpired &&
       !hasAutoSubmitted.current &&
       !assessmentData?.submission &&
       !submissionResult
     ) {
       void handleSubmit(true);
     }
-  }, [remainingSeconds, assessmentData?.submission, submissionResult, handleSubmit]);
+  }, [remainingSeconds, isBeforeStart, isExpired, assessmentData?.submission, submissionResult, handleSubmit]);
 
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#982040] mb-2" />
-        <p className="text-sm text-[#574A4F]">Memuat lembar ujian online...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--primary)] dark:text-[#FF8DA1] mb-2" />
+        <p className="text-sm text-[var(--text-secondary)]">Memuat lembar ujian online...</p>
       </div>
     );
   }
@@ -250,15 +259,15 @@ export default function KerjakanAssessmentPage() {
     const isScheduled = error?.toLowerCase().includes("belum dimulai");
     return (
       <div className="max-w-2xl mx-auto my-12 animate-fade-in text-center">
-        <div className="bg-white border border-[#E8E2E4] rounded-3xl shadow-sm p-8 sm:p-12">
+        <div className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-sm p-8 sm:p-12">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#FDF8EE] text-[#A8791E] border border-[#E5B869]/50 mb-5 shadow-2xs">
             {isScheduled ? <Clock className="h-10 w-10 text-[#C59B27]" /> : <AlertCircle className="h-10 w-10 text-red-500" />}
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#260D14] mb-2">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mb-2">
             {isScheduled ? "Ujian Belum Dimulai" : "Ujian Tidak Tersedia"}
           </h2>
-          <p className="text-xs text-[#574A4F] mb-6 max-w-md mx-auto">
+          <p className="text-xs text-[var(--text-secondary)] mb-6 max-w-md mx-auto">
             {error || "Ujian tidak ditemukan, belum dipublikasikan, atau jadwalnya telah berakhir."}
           </p>
 
@@ -317,6 +326,51 @@ export default function KerjakanAssessmentPage() {
     );
   }
 
+  // Jika jadwal ujian telah berakhir dan siswa belum mengumpulkan
+  if (isExpired && assessmentData && !assessmentData.submission) {
+    const asm = getAssessmentDetail(assessmentData);
+    const end = new Date(asm.EndTime);
+    return (
+      <div className="max-w-2xl mx-auto my-12 animate-fade-in text-center">
+        <div className="card rounded-3xl shadow-sm p-8 sm:p-12">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[var(--danger-bg)] text-[var(--danger-text)] border border-red-500/30 mb-4 shadow-2xs">
+            <AlertCircle className="h-10 w-10" />
+          </div>
+
+          <span className="badge bg-[var(--danger-bg)] text-[var(--danger-text)] text-xs font-bold mb-3">
+            Jadwal Berakhir
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mb-2">
+            Jadwal Ujian Telah Berakhir
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] mb-3 max-w-md mx-auto">
+            Batas waktu pengerjaan ujian ini telah berakhir dan tidak dapat dikerjakan lagi:
+          </p>
+          <div className="inline-block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-4 py-2.5 text-xs font-bold text-[var(--text-primary)] mb-6 shadow-2xs">
+            {end.toLocaleDateString("id-ID", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}{" "}
+            WIB
+          </div>
+
+          <div>
+            <Link
+              href="/dashboard/siswa/assessment"
+              className="btn btn-primary text-xs inline-flex items-center gap-2 shadow-sm"
+            >
+              <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Ujian
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Jika sudah dikumpulkan sebelumnya atau baru saja dikumpulkan
   const finalScore = submissionResult?.Score ?? assessmentData.submission?.Score;
   if (assessmentData.submission || submissionResult) {
@@ -335,7 +389,7 @@ export default function KerjakanAssessmentPage() {
           </p>
 
           <div className="inline-flex flex-col items-center justify-center rounded-2xl bg-[var(--bg-app)] border border-[var(--border-subtle)] p-6 mb-8 min-w-[200px]">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#982040]">Nilai Akhir Anda</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] dark:text-[#FF8DA1]">Nilai Akhir Anda</span>
             <span className="text-5xl font-black text-[var(--text-primary)] mt-1">
               {finalScore !== null && finalScore !== undefined ? finalScore : "—"}
             </span>
@@ -424,7 +478,7 @@ export default function KerjakanAssessmentPage() {
         <div className="lg:col-span-3 space-y-6">
           <div className="card rounded-2xl shadow-sm overflow-hidden">
             <div className="bg-[var(--bg-app)]/50 border-b border-[var(--border-subtle)] px-6 py-4 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#982040]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] dark:text-[#FF8DA1]">
                 Soal Nomor {currentIndex + 1} dari {questions.length}
               </span>
               <span className="text-xs text-[var(--text-muted)] bg-[var(--bg-card)] px-3 py-1 rounded-md border border-[var(--border-subtle)]">

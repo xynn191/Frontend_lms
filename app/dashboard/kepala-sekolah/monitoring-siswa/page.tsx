@@ -110,8 +110,8 @@ export default function KepsekMonitoringSiswaPage() {
 
   const getPredicate = (score: number) => {
     if (score >= 85) return { grade: "A", label: "Sangat Baik", color: "text-[#A8791E] bg-[#FDF8EE] border-[#E5B869]/40" };
-    if (score >= 75) return { grade: "B", label: "Baik", color: "text-emerald-700 bg-emerald-50 border-emerald-200" };
-    if (score >= 65) return { grade: "C", label: "Cukup", color: "text-amber-700 bg-amber-50 border-amber-200" };
+    if (score >= 75) return { grade: "B", label: "Baik", color: "text-[var(--success-text)] bg-[var(--success-bg)] border-emerald-500/30" };
+    if (score >= 65) return { grade: "C", label: "Cukup", color: "text-[var(--warning-text)] bg-[var(--warning-bg)] border-amber-500/30" };
     return { grade: "D", label: "Perlu Bimbingan", color: "text-red-700 bg-red-50 border-red-200" };
   };
 
@@ -257,10 +257,20 @@ export default function KepsekMonitoringSiswaPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
-                          <CheckCircle2 className="h-3 w-3" />
-                          <span>Tuntas Memenuhi KKM</span>
-                        </span>
+                        {m.student_count === 0 || m.average_score === 0 ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-app)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                            <span>Belum Ada Data</span>
+                          </span>
+                        ) : m.average_score >= 75 ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>Tuntas Memenuhi KKM</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--danger-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--danger-text)] border border-red-500/30">
+                            <span>Di Bawah KKM</span>
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}

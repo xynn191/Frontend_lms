@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -593,13 +594,13 @@ export default function GuruAssessmentPage() {
 
       {/* Notices */}
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-[var(--danger-bg)] p-4 text-sm text-red-700">
           <AlertCircle className="h-5 w-5 shrink-0" />
           {error}
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-[var(--success-bg)] p-4 text-sm text-[var(--success-text)]">
           <Check className="h-5 w-5 shrink-0" />
           {notice}
         </div>
@@ -652,18 +653,18 @@ export default function GuruAssessmentPage() {
 
                 <div className="mt-4 space-y-1.5 text-xs text-[var(--text-muted)]">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-3.5 w-3.5 text-[#982040]" />
+                    <Calendar className="h-3.5 w-3.5 text-[var(--primary)] dark:text-[#FF8DA1]" />
                     <span>
                       Jadwal: {new Date(a.StartTime).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} s.d.{" "}
                       {new Date(a.EndTime).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-[#982040]" />
+                    <Clock className="h-3.5 w-3.5 text-[var(--primary)] dark:text-[#FF8DA1]" />
                     <span>Durasi: {a.DurationMinutes} Menit</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <HelpCircle className="h-3.5 w-3.5 text-[#982040]" />
+                    <HelpCircle className="h-3.5 w-3.5 text-[var(--primary)] dark:text-[#FF8DA1]" />
                     <span>Total Soal: {a.Questions?.length ?? 0} Pilihan Ganda</span>
                   </div>
                 </div>
@@ -711,20 +712,21 @@ export default function GuruAssessmentPage() {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 animate-in fade-in">
-          <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 bg-[#F8FAFC]">
-              <h3 className="font-bold text-[#0F172A]">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="w-full max-w-2xl rounded-2xl bg-[var(--bg-card)] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4 bg-[var(--bg-app)]">
+              <h3 className="font-bold text-[var(--text-primary)]">
                 {editingAsm ? "Ubah Assessment Pilihan Ganda" : "Buat Assessment Baru"}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="rounded-md p-1 text-[#475569] hover:bg-white">
+              <button onClick={() => setIsModalOpen(false)} className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-card)]">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <form onSubmit={(e) => void handleSubmit(e)} className="p-6 overflow-y-auto space-y-5 flex-1">
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)]">
                   Kelas & Mata Pelajaran <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -732,7 +734,7 @@ export default function GuruAssessmentPage() {
                   onChange={(e) => setFormData({ ...formData, class_subject_id: e.target.value })}
                   required
                   disabled={!!editingAsm}
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 >
                   <option value="" disabled>
                     Pilih Kelas & Mapel
@@ -746,7 +748,7 @@ export default function GuruAssessmentPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)]">
                   Judul Assessment <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -755,48 +757,48 @@ export default function GuruAssessmentPage() {
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Contoh: Kuis Pilihan Ganda Bab 1"
                   required
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155]">Waktu Mulai</label>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)]">Waktu Mulai</label>
                   <input
                     type="datetime-local"
                     value={formData.start_time}
                     onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
                     required
-                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
+                    className="mt-1 block w-full rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155]">Waktu Selesai</label>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)]">Waktu Selesai</label>
                   <input
                     type="datetime-local"
                     value={formData.end_time}
                     onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
                     required
-                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
+                    className="mt-1 block w-full rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155]">Durasi (Menit)</label>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)]">Durasi (Menit)</label>
                   <input
                     type="number"
                     min="5"
                     value={formData.duration_minutes}
                     onChange={(e) => setFormData({ ...formData, duration_minutes: Number(e.target.value) })}
                     required
-                    className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
+                    className="mt-1 block w-full rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs outline-none focus:border-[#982040]"
                   />
                 </div>
               </div>
 
               {/* Question Builder */}
-              <div className="space-y-4 pt-2 border-t border-[#E2E8F0]">
+              <div className="space-y-4 pt-2 border-t border-[var(--border-subtle)]">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-[#0F172A]">Daftar Soal Pilihan Ganda</h4>
+                  <h4 className="text-sm font-bold text-[var(--text-primary)]">Daftar Soal Pilihan Ganda</h4>
                   <div className="flex items-center gap-2">
                     {/* Word Upload */}
                     <label
@@ -822,7 +824,7 @@ export default function GuruAssessmentPage() {
                     <button
                       type="button"
                       onClick={addQuestion}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#982040] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] dark:text-[#FF8DA1] hover:underline"
                     >
                       <Plus className="h-3.5 w-3.5" /> Tambah Soal
                     </button>
@@ -834,8 +836,8 @@ export default function GuruAssessmentPage() {
                   <div
                     className={`rounded-lg border p-3 text-xs ${
                       wordParseError.startsWith("✅")
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                        : "border-red-200 bg-red-50 text-red-600"
+                        ? "border-emerald-500/30 bg-[var(--success-bg)] text-[var(--success-text)]"
+                        : "border-red-200 bg-[var(--danger-bg)] text-red-600"
                     }`}
                   >
                     {wordParseError}
@@ -843,8 +845,8 @@ export default function GuruAssessmentPage() {
                 )}
 
                 {/* Word format hint */}
-                <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs text-slate-500">
-                  <p className="font-semibold text-slate-700 mb-1">📄 Format Word yang didukung:</p>
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3 text-xs text-[var(--text-muted)]">
+                  <p className="font-semibold text-[var(--text-secondary)] mb-1">📄 Format Word yang didukung:</p>
                   <pre className="font-mono text-[10px] leading-relaxed whitespace-pre-wrap">{`1. Apa yang dimaksud dengan fotosintesis?
 A. Proses respirasi sel
 B. Proses pembuatan makanan pada tumbuhan*
@@ -857,17 +859,17 @@ B. Opsi B
 C. Opsi C
 D. Opsi D
 KUNCI: A`}</pre>
-                  <p className="mt-1 text-[10px]">Tandai jawaban benar dengan <code className="bg-slate-100 px-1 rounded">*</code> atau baris <code className="bg-slate-100 px-1 rounded">KUNCI: A</code></p>
+                  <p className="mt-1 text-[10px]">Tandai jawaban benar dengan <code className="bg-black/5 dark:bg-white/10 px-1 rounded">*</code> atau baris <code className="bg-black/5 dark:bg-white/10 px-1 rounded">KUNCI: A</code></p>
                 </div>
 
                 {formData.questions.map((q, qIndex) => (
-                  <div key={qIndex} className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-3">
+                  <div key={qIndex} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#982040]">Soal #{qIndex + 1}</span>
+                      <span className="text-xs font-bold text-[var(--primary)] dark:text-[#FF8DA1]">Soal #{qIndex + 1}</span>
                       <button
                         type="button"
                         onClick={() => removeQuestion(qIndex)}
-                        className="text-xs font-semibold text-rose-600 hover:underline"
+                        className="text-xs font-semibold text-[var(--danger-text)] hover:underline"
                       >
                         Hapus Soal
                       </button>
@@ -879,11 +881,11 @@ KUNCI: A`}</pre>
                       onChange={(e) => updateQuestionText(qIndex, e.target.value)}
                       placeholder="Tuliskan teks pertanyaan di sini..."
                       required
-                      className="block w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs outline-none focus:border-[#982040]"
+                      className="block w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs outline-none focus:border-[#982040]"
                     />
 
                     <div className="space-y-2">
-                      <p className="text-[11px] font-semibold text-[#64748B]">Opsi Jawaban (Pilih satu sebagai Kunci Jawaban):</p>
+                      <p className="text-[11px] font-semibold text-[var(--text-muted)]">Opsi Jawaban (Pilih satu sebagai Kunci Jawaban):</p>
                       {q.options.map((opt, oIndex) => (
                         <div key={oIndex} className="flex items-center gap-2">
                           <input
@@ -891,7 +893,7 @@ KUNCI: A`}</pre>
                             name={`correct_opt_${qIndex}`}
                             checked={opt.is_correct}
                             onChange={() => setCorrectOption(qIndex, oIndex)}
-                            className="h-4 w-4 text-[#982040] focus:ring-[#982040]"
+                            className="h-4 w-4 text-[var(--primary)] dark:text-[#FF8DA1] focus:ring-[#982040]"
                           />
                           <input
                             type="text"
@@ -900,7 +902,7 @@ KUNCI: A`}</pre>
                             placeholder={`Pilihan ${String.fromCharCode(65 + oIndex)}`}
                             required
                             className={`block w-full rounded-lg border px-3 py-1.5 text-xs outline-none ${
-                              opt.is_correct ? "border-emerald-500 bg-emerald-50 font-semibold text-emerald-900" : "border-[#CBD5E1] bg-white"
+                              opt.is_correct ? "border-emerald-500 bg-[var(--success-bg)] font-semibold text-emerald-900" : "border-[var(--border-subtle)] bg-[var(--bg-card)]"
                             }`}
                           />
                         </div>
@@ -910,24 +912,24 @@ KUNCI: A`}</pre>
                 ))}
               </div>
 
-              <div className="flex items-center gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+              <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3">
                 <input
                   type="checkbox"
                   id="is_published_asm"
                   checked={formData.is_published}
                   onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300 text-[#982040] focus:ring-[#982040]"
+                  className="h-4 w-4 rounded border-gray-300 text-[var(--primary)] dark:text-[#FF8DA1] focus:ring-[#982040]"
                 />
-                <label htmlFor="is_published_asm" className="cursor-pointer text-xs font-medium text-[#0F172A]">
+                <label htmlFor="is_published_asm" className="cursor-pointer text-xs font-medium text-[var(--text-primary)]">
                   Terbitkan Langsung (Siswa hanya dapat mengerjakan pada waktu mulai & aktif)
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC]"
+                  className="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-app)]"
                 >
                   Batal
                 </button>
@@ -943,18 +945,20 @@ KUNCI: A`}</pre>
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Student Results Modal */}
       {isResultsModalOpen && selectedAsmForResults && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 animate-in fade-in">
-          <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4 bg-[#F8FAFC]">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="w-full max-w-2xl rounded-2xl bg-[var(--bg-card)] shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4 bg-[var(--bg-app)]">
               <div>
-                <h3 className="font-bold text-[#0F172A]">Hasil Assessment Siswa</h3>
-                <p className="text-xs text-[#64748B]">{selectedAsmForResults.Title}</p>
+                <h3 className="font-bold text-[var(--text-primary)]">Hasil Assessment Siswa</h3>
+                <p className="text-xs text-[var(--text-muted)]">{selectedAsmForResults.Title}</p>
               </div>
-              <button onClick={() => setIsResultsModalOpen(false)} className="rounded-md p-1 text-[#475569] hover:bg-white">
+              <button onClick={() => setIsResultsModalOpen(false)} className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-card)]">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -962,14 +966,14 @@ KUNCI: A`}</pre>
             <div className="p-6 overflow-y-auto flex-1">
               {isLoadingResults ? (
                 <div className="flex h-48 items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#982040]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-[var(--primary)] dark:text-[#FF8DA1]" />
                 </div>
               ) : results.length === 0 ? (
-                <div className="p-8 text-center text-sm text-[#64748B]">Belum ada siswa yang mengerjakan assessment ini.</div>
+                <div className="p-8 text-center text-sm text-[var(--text-muted)]">Belum ada siswa yang mengerjakan assessment ini.</div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F8FAFC] text-[#64748B] uppercase font-semibold">
+                    <thead className="bg-[var(--bg-app)] text-[var(--text-muted)] uppercase font-semibold">
                       <tr>
                         <th className="px-4 py-3">Nama Siswa</th>
                         <th className="px-4 py-3">NISN</th>
@@ -979,12 +983,12 @@ KUNCI: A`}</pre>
                     </thead>
                     <tbody className="divide-y divide-[#E2E8F0]">
                       {results.map((res) => (
-                        <tr key={res.ID} className="hover:bg-[#F8FAFC]">
-                          <td className="px-4 py-3 font-semibold text-[#0F172A]">{res.Student?.Name}</td>
-                          <td className="px-4 py-3 text-[#64748B]">{res.Student?.NISN}</td>
-                          <td className="px-4 py-3 text-[#64748B]">{new Date(res.SubmittedAt).toLocaleString("id-ID")}</td>
+                        <tr key={res.ID} className="hover:bg-[var(--bg-app)]">
+                          <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">{res.Student?.Name}</td>
+                          <td className="px-4 py-3 text-[var(--text-muted)]">{res.Student?.NISN}</td>
+                          <td className="px-4 py-3 text-[var(--text-muted)]">{new Date(res.SubmittedAt).toLocaleString("id-ID")}</td>
                           <td className="px-4 py-3 text-right">
-                            <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                            <span className="inline-flex rounded-full bg-[var(--success-bg)] px-3 py-1 text-xs font-bold text-[var(--success-text)]">
                               {res.Score ?? 0} / 100
                             </span>
                           </td>
@@ -997,26 +1001,28 @@ KUNCI: A`}</pre>
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Quick Schedule Modal */}
       {isScheduleModalOpen && selectedAsmForSchedule && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#260D14]/60 backdrop-blur-xs p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden border border-[#E8E2E4]">
-            <div className="flex items-center justify-between border-b border-[#E8E2E4] px-6 py-4 bg-gradient-to-r from-white to-[#FAF7F8]">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--bg-card)] shadow-2xl overflow-hidden border border-[var(--border-subtle)]">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4 bg-[var(--bg-app)]">
               <div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-[#FDF8EE] border border-[#E5B869]/40 px-2.5 py-0.5 text-[10px] font-bold text-[#A8791E] mb-1">
                   <Clock className="h-3 w-3 text-[#C59B27]" />
                   <span>Aksi Cepat Jadwal</span>
                 </div>
-                <h3 className="font-extrabold text-base text-[#260D14]">Atur / Perpanjang Waktu Ujian</h3>
-                <p className="text-xs text-[#574A4F] truncate max-w-[280px]">
+                <h3 className="font-extrabold text-base text-[var(--text-primary)]">Atur / Perpanjang Waktu Ujian</h3>
+                <p className="text-xs text-[var(--text-secondary)] truncate max-w-[280px]">
                   {selectedAsmForSchedule.Title}
                 </p>
               </div>
               <button
                 onClick={() => setIsScheduleModalOpen(false)}
-                className="rounded-lg p-1 text-[#574A4F] hover:bg-[#FFF0F3] hover:text-[#982040] transition-colors cursor-pointer"
+                className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] dark:text-[#FF8DA1] transition-colors cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1025,35 +1031,35 @@ KUNCI: A`}</pre>
             <form onSubmit={(e) => void handleSaveSchedule(e)} className="p-6 space-y-4">
               {/* Presets */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#574A4F] mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
                   Tombol Pintas Preset Waktu
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => handleApplyPreset("h1")}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] px-2.5 py-2 text-xs font-bold text-[#260D14] hover:border-[#982040] hover:bg-[#FFF0F3] hover:text-[#982040] transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[#982040] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] dark:text-[#FF8DA1] transition-all cursor-pointer shadow-2xs"
                   >
                     <span>★ Besok (07:00 - 14:00)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApplyPreset("h3")}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] px-2.5 py-2 text-xs font-bold text-[#260D14] hover:border-[#982040] hover:bg-[#FFF0F3] hover:text-[#982040] transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[#982040] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] dark:text-[#FF8DA1] transition-all cursor-pointer shadow-2xs"
                   >
                     <span>+3 Hari (07:00 - 14:00)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApplyPreset("now")}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] px-2.5 py-2 text-xs font-bold text-[#260D14] hover:border-[#982040] hover:bg-[#FFF0F3] hover:text-[#982040] transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[#982040] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] dark:text-[#FF8DA1] transition-all cursor-pointer shadow-2xs"
                   >
                     <span>Buka Sekarang</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApplyPreset("extend2h")}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E5B869] bg-[#FDF8EE] px-2.5 py-2 text-xs font-bold text-[#A8791E] hover:border-[#982040] hover:bg-[#FFF0F3] hover:text-[#982040] transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E5B869] bg-[#FDF8EE] px-2.5 py-2 text-xs font-bold text-[#A8791E] hover:border-[#982040] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] dark:text-[#FF8DA1] transition-all cursor-pointer shadow-2xs"
                   >
                     <span>+2 Jam dari Selesai</span>
                   </button>
@@ -1062,7 +1068,7 @@ KUNCI: A`}</pre>
 
               {/* Start & End Inputs */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
                   Waktu Mulai Ujian <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1070,12 +1076,12 @@ KUNCI: A`}</pre>
                   required
                   value={scheduleForm.start_time}
                   onChange={(e) => setScheduleForm({ ...scheduleForm, start_time: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
                   Waktu Selesai Ujian <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1083,12 +1089,12 @@ KUNCI: A`}</pre>
                   required
                   value={scheduleForm.end_time}
                   onChange={(e) => setScheduleForm({ ...scheduleForm, end_time: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F] mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
                   Durasi Pengerjaan Siswa (Menit)
                 </label>
                 <input
@@ -1098,15 +1104,15 @@ KUNCI: A`}</pre>
                   required
                   value={scheduleForm.duration_minutes}
                   onChange={(e) => setScheduleForm({ ...scheduleForm, duration_minutes: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#E8E2E4]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={() => setIsScheduleModalOpen(false)}
-                  className="rounded-xl border border-[#CBD5E1] px-4 py-2 text-xs font-bold text-[#574A4F] hover:bg-[#FAF7F8] transition-colors cursor-pointer"
+                  className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-app)] transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
@@ -1122,6 +1128,7 @@ KUNCI: A`}</pre>
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
       {/* Delete Confirmation Dialog */}
       <DeleteDialog

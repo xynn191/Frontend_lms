@@ -78,19 +78,20 @@ export function AdminDistributionChart({ data }: AdminChartProps) {
         >
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="rgba(255, 255, 255, 0.08)"
+            stroke="var(--border-subtle)"
             vertical={false}
           />
           <XAxis
             dataKey="name"
-            tick={{ fill: "#E2D9DC", fontSize: 11, fontWeight: 600 }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.12)" }}
+            tick={{ fill: "var(--text-secondary)", fontSize: 11, fontWeight: 600 }}
+            axisLine={{ stroke: "var(--border-subtle)" }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#9C8E93", fontSize: 10 }}
+            tick={{ fill: "var(--text-muted)", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
+            allowDecimals={false}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(152, 32, 64, 0.2)" }} />
           <Bar dataKey="count" radius={[8, 8, 0, 0]} maxBarSize={48}>

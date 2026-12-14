@@ -170,7 +170,10 @@ export default function KurikulumMonitoringGuruPage() {
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
             <input
+              id="kurikulum-guru-search"
+              name="kurikulum_guru_search"
               type="text"
+              aria-label="Cari guru atau NIP"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari guru atau NIP..."

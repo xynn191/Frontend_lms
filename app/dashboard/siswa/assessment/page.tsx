@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -216,13 +217,13 @@ export default function SiswaAssessmentPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-[var(--danger-bg)] p-4 text-sm text-red-700">
           <AlertCircle className="h-5 w-5 shrink-0" />
           {error}
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-[var(--success-bg)] p-4 text-sm text-[var(--success-text)]">
           <Check className="h-5 w-5 shrink-0" />
           {notice}
         </div>
@@ -290,14 +291,14 @@ export default function SiswaAssessmentPage() {
 
                   <div className="mt-4 space-y-1.5 text-xs text-[var(--text-muted)] rounded-xl bg-[var(--bg-app)] p-3 border border-[var(--border-subtle)]">
                     <div className="flex items-center gap-2">
-                      <Calendar className="h-3.5 w-3.5 text-[#982040] shrink-0" />
+                      <Calendar className="h-3.5 w-3.5 text-[var(--primary)] dark:text-[#FF8DA1] shrink-0" />
                       <span className="font-medium text-[var(--text-primary)]">
                         {start.toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} s.d.{" "}
                         {end.toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 text-[#982040] shrink-0" />
+                      <Clock className="h-3.5 w-3.5 text-[var(--primary)] dark:text-[#FF8DA1] shrink-0" />
                       <span>Durasi Pengerjaan: <strong>{asm.DurationMinutes} Menit</strong></span>
                     </div>
                   </div>
@@ -354,14 +355,15 @@ export default function SiswaAssessmentPage() {
 
       {/* Quiz Runner Modal */}
       {isQuizModalOpen && currentQuizItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#260D14]/60 p-4 animate-in fade-in">
-          <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E8E2E4] px-6 py-4 bg-[#FAF7F8]">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="w-full max-w-2xl rounded-2xl bg-[var(--bg-card)] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4 bg-[var(--bg-app)]">
               <div>
-                <h3 className="font-bold text-[#260D14]">{getAssessmentData(currentQuizItem).Title}</h3>
+                <h3 className="font-bold text-[var(--text-primary)]">{getAssessmentData(currentQuizItem).Title}</h3>
                 <p className="text-xs text-[#9C8E93]">Durasi: {getAssessmentData(currentQuizItem).DurationMinutes} Menit</p>
               </div>
-              <button onClick={() => setIsQuizModalOpen(false)} className="rounded-md p-1 text-[#574A4F] hover:bg-white">
+              <button onClick={() => setIsQuizModalOpen(false)} className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-card)]">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -369,13 +371,13 @@ export default function SiswaAssessmentPage() {
             <div className="p-6 overflow-y-auto flex-1 space-y-6">
               {quizScoreResult !== null ? (
                 <div className="py-8 text-center space-y-4">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--success-bg)] text-[var(--success-text)]">
                     <CheckCircle2 className="h-10 w-10" />
                   </div>
-                  <h3 className="text-xl font-bold text-[#260D14]">Assessment Berhasil Dikumpulkan!</h3>
-                  <div className="inline-block rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-3">
-                    <p className="text-xs font-semibold text-emerald-800">NILAI ANDA</p>
-                    <p className="text-3xl font-extrabold text-emerald-700">{quizScoreResult} / 100</p>
+                  <h3 className="text-xl font-bold text-[var(--text-primary)]">Assessment Berhasil Dikumpulkan!</h3>
+                  <div className="inline-block rounded-xl border border-emerald-500/30 bg-[var(--success-bg)] px-6 py-3">
+                    <p className="text-xs font-semibold text-[var(--success-text)]">NILAI ANDA</p>
+                    <p className="text-3xl font-extrabold text-[var(--success-text)]">{quizScoreResult} / 100</p>
                   </div>
                   <div className="pt-4">
                     <button
@@ -388,13 +390,13 @@ export default function SiswaAssessmentPage() {
                 </div>
               ) : activeQuestions.length === 0 ? (
                 <div className="flex h-32 items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#982040]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-[var(--primary)] dark:text-[#FF8DA1]" />
                 </div>
               ) : (
                 <form onSubmit={(e) => void handleSubmitQuiz(e)} className="space-y-6">
                   {activeQuestions.map((q, qIndex) => (
-                    <div key={q.ID} className="rounded-xl border border-[#E8E2E4] p-4 bg-[#FAF7F8] space-y-3">
-                      <p className="font-bold text-sm text-[#260D14]">
+                    <div key={q.ID} className="rounded-xl border border-[var(--border-subtle)] p-4 bg-[var(--bg-app)] space-y-3">
+                      <p className="font-bold text-sm text-[var(--text-primary)]">
                         {qIndex + 1}. {q.QuestionText}
                       </p>
                       <div className="space-y-2">
@@ -404,7 +406,7 @@ export default function SiswaAssessmentPage() {
                             <label
                               key={opt.ID}
                               className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer text-xs transition-colors ${
-                                isSelected ? "border-[#982040] bg-[#FFF0F3] font-semibold text-[#982040]" : "border-[#E8E2E4] bg-white text-[#334155] hover:bg-[#F1F5F9]"
+                                isSelected ? "border-[#982040] bg-[var(--primary-soft)] font-semibold text-[var(--primary)] dark:text-[#FF8DA1]" : "border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[#F1F5F9]"
                               }`}
                             >
                               <input
@@ -412,7 +414,7 @@ export default function SiswaAssessmentPage() {
                                 name={`q_${q.ID}`}
                                 checked={isSelected}
                                 onChange={() => handleSelectOption(q.ID, opt.ID)}
-                                className="h-4 w-4 text-[#982040] focus:ring-[#982040]"
+                                className="h-4 w-4 text-[var(--primary)] dark:text-[#FF8DA1] focus:ring-[#982040]"
                               />
                               <span>
                                 <strong className="mr-1">{String.fromCharCode(65 + oIndex)}.</strong> {opt.OptionText}
@@ -425,19 +427,19 @@ export default function SiswaAssessmentPage() {
                   ))}
 
                   {showIncompleteConfirm && (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2">
-                      <div className="flex items-center gap-2 text-amber-800 text-xs font-bold">
+                    <div className="rounded-xl border border-amber-500/30 bg-[var(--warning-bg)] p-4 space-y-2">
+                      <div className="flex items-center gap-2 text-[var(--warning-text)] text-xs font-bold">
                         <AlertTriangle className="h-4 w-4 shrink-0" />
                         <span>Perhatian: Masih ada {activeQuestions.length - Object.keys(userAnswers).length} soal yang belum Anda jawab.</span>
                       </div>
-                      <p className="text-[11px] text-amber-700">
+                      <p className="text-[11px] text-[var(--warning-text)]">
                         Soal yang tidak dijawab akan bernilai 0. Yakin ingin mengumpulkan sekarang?
                       </p>
                       <div className="flex gap-2 justify-end pt-1">
                         <button
                           type="button"
                           onClick={() => setShowIncompleteConfirm(false)}
-                          className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-50"
+                          className="rounded-lg border border-amber-300 bg-[var(--bg-card)] px-3 py-1.5 text-xs font-semibold text-[var(--warning-text)] hover:bg-[var(--warning-bg)]"
                         >
                           Periksa Kembali
                         </button>
@@ -452,11 +454,11 @@ export default function SiswaAssessmentPage() {
                     </div>
                   )}
 
-                  <div className="flex justify-end gap-3 pt-4 border-t border-[#E8E2E4]">
+                  <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
                     <button
                       type="button"
                       onClick={() => setIsQuizModalOpen(false)}
-                      className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#574A4F] hover:bg-[#FAF7F8]"
+                      className="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-app)]"
                     >
                       Batal
                     </button>
@@ -474,6 +476,7 @@ export default function SiswaAssessmentPage() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

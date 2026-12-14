@@ -156,7 +156,10 @@ export default function KepsekMonitoringGuruPage() {
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
             <input
+              id="kepsek-guru-search"
+              name="kepsek_guru_search"
               type="text"
+              aria-label="Cari guru atau NIP"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari guru atau NIP..."
@@ -189,6 +192,7 @@ export default function KepsekMonitoringGuruPage() {
               <tbody className="divide-y divide-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)]">
                 {filteredList.map((t) => {
                   const isTop = t.material_count >= 3 && t.task_count >= 2;
+                  const isInactive = t.material_count === 0 && t.task_count === 0;
                   return (
                     <tr
                       key={t.teacher_id}
@@ -204,6 +208,10 @@ export default function KepsekMonitoringGuruPage() {
                           <span className="badge-gold inline-flex items-center gap-1 text-[11px]">
                             <span>★</span>
                             <span>Produktivitas Tinggi</span>
+                          </span>
+                        ) : isInactive ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--warning-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--warning-text)] border border-amber-500/30">
+                            <span>Belum Aktif</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50">

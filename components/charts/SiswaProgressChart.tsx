@@ -84,8 +84,8 @@ export function SiswaProgressChart({ data = defaultData }: { data?: ProgressItem
       </ResponsiveContainer>
       {/* Center Label */}
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <span className="text-2xl font-black text-white leading-none drop-shadow-xs">84%</span>
-        <span className="text-[10px] font-bold text-rose-200/90 uppercase tracking-widest mt-0.5">
+        <span className="text-2xl font-black text-[var(--text-primary)] leading-none">84%</span>
+        <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-0.5">
           Tuntas
         </span>
       </div>

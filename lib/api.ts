@@ -34,15 +34,13 @@ export async function apiRequest<T>(
     }
   }
 
-  const token =
-    typeof window === "undefined" ? null : localStorage.getItem("auth_token");
   const response = await fetch(`${apiUrl}${path}`, {
     ...init,
+    credentials: "include",
     headers: {
       ...(init.body && !(init.body instanceof FormData)
         ? { "Content-Type": "application/json" }
         : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
   });
@@ -50,7 +48,6 @@ export async function apiRequest<T>(
   const payload = (await response.json().catch(() => ({}))) as T & ApiError;
   if (!response.ok) {
     if (response.status === 401 && typeof window !== "undefined") {
-      localStorage.removeItem("auth_token");
       clearApiCache();
     }
     throw new Error(payload.error ?? "Permintaan ke server gagal.");

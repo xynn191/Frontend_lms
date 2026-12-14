@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 import {
   AlertCircle,
   Calendar,
@@ -150,13 +151,13 @@ export default function SiswaTugasPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-[var(--danger-bg)] p-4 text-sm text-red-700">
           <AlertCircle className="h-5 w-5 shrink-0" />
           {error}
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-[var(--success-bg)] p-4 text-sm text-[var(--success-text)]">
           <Check className="h-5 w-5 shrink-0" />
           {notice}
         </div>
@@ -246,7 +247,8 @@ export default function SiswaTugasPage() {
 
       {/* Submission Modal */}
       {isSubmitModalOpen && selectedTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
           <div className="w-full max-w-lg rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
               <div>
@@ -260,33 +262,33 @@ export default function SiswaTugasPage() {
 
             <form onSubmit={(e) => void handleSubmitTask(e)} className="space-y-4 p-6">
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">Upload File Jawaban (Max 25 MB)</label>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)]">Upload File Jawaban (Max 25 MB)</label>
                 <div className="mt-1 flex items-center gap-3">
-                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#FAF7F8] px-3 py-2 text-xs font-semibold text-[#574A4F] hover:bg-[#FFF0F3] transition-colors">
+                  <label className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] transition-colors">
                     {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                     {isUploading ? "Mengunggah..." : "Pilih File"}
                     <input type="file" className="sr-only" onChange={(e) => void handleFileUpload(e)} disabled={isUploading} />
                   </label>
-                  {fileUrl && <span className="text-xs font-medium text-emerald-600 truncate">File Terlampir ✓</span>}
+                  {fileUrl && <span className="text-xs font-medium text-[var(--success-text)] truncate">File Terlampir ✓</span>}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155]">Tautan / URL Jawaban (Opsional)</label>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)]">Tautan / URL Jawaban (Opsional)</label>
                 <input
                   type="url"
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="mt-1 block w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm outline-none focus:border-[#982040]"
+                  className="mt-1 block w-full rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm outline-none focus:border-[#982040]"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#E8E2E4]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={() => setIsSubmitModalOpen(false)}
-                  className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#574A4F] hover:bg-[#FAF7F8]"
+                  className="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-app)]"
                 >
                   Batal
                 </button>
@@ -302,6 +304,7 @@ export default function SiswaTugasPage() {
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

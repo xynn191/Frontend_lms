@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Search,
   LayoutDashboard,
@@ -189,8 +190,35 @@ const COMMAND_ITEMS: CommandItem[] = [
     roles: ["admin"],
     keywords: ["penugasan", "jadwal", "ampu"],
   },
+  {
+    id: "adm-kurikulum",
+    title: "Manajemen Tim Kurikulum",
+    category: "Navigasi",
+    icon: LineChart,
+    href: "/dashboard/admin/kurikulum",
+    roles: ["admin"],
+    keywords: ["kurikulum", "wakakur"],
+  },
+  {
+    id: "adm-kepsek",
+    title: "Manajemen Kepala Sekolah",
+    category: "Navigasi",
+    icon: ShieldCheck,
+    href: "/dashboard/admin/kepsek",
+    roles: ["admin"],
+    keywords: ["kepsek", "kepala sekolah", "pimpinan"],
+  },
 
   // Guru
+  {
+    id: "guru-mapel",
+    title: "Mata Pelajaran Saya",
+    category: "Navigasi",
+    icon: BookOpen,
+    href: "/dashboard/guru/mapel",
+    roles: ["guru"],
+    keywords: ["mapel", "mata pelajaran", "ampu"],
+  },
   {
     id: "guru-kelas",
     title: "Kelas Saya",
@@ -381,6 +409,8 @@ export function CommandPalette({ role, isOpen, onClose }: CommandPaletteProps) {
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         handleClose();
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -400,22 +430,34 @@ export function CommandPalette({ role, isOpen, onClose }: CommandPaletteProps) {
       }
     }
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
   }, [isOpen, filteredItems, selectedIndex, handleSelect, handleClose]);
 
-  if (!isOpen || typeof document === "undefined") return null;
+  if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      onClick={handleClose}
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 sm:pt-28 p-4 bg-black/60 backdrop-blur-md animate-fade-in"
-    >
-      {/* Modal Dialog */}
-      <div
-        className="w-full max-w-xl rounded-2xl border border-[var(--border-subtle)] glass-panel shadow-2xl overflow-hidden text-[var(--text-primary)]"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="cmd-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          onClick={handleClose}
+          className="fixed inset-0 z-50 flex items-start justify-center pt-20 sm:pt-28 p-4 bg-black/60 backdrop-blur-md"
+        >
+          {/* Modal Dialog */}
+          <motion.div
+            key="cmd-dialog"
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="w-full max-w-xl rounded-2xl border border-[var(--border-subtle)] glass-panel shadow-2xl overflow-hidden text-[var(--text-primary)]"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Input Bar */}
         <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5 bg-black/[0.02] dark:bg-white/[0.02]">
           <Search className="h-5 w-5 text-[#982040] dark:text-rose-300/70 shrink-0" />
@@ -433,20 +475,20 @@ export function CommandPalette({ role, isOpen, onClose }: CommandPaletteProps) {
           {query && (
             <button
               onClick={() => setQuery("")}
-              className="rounded-lg p-1 text-white/50 hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-black/5 dark:hover:bg-white/10 hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           )}
-          <kbd className="hidden sm:inline-flex items-center rounded border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-bold text-rose-200/80 shadow-2xs">
+          <kbd className="hidden sm:inline-flex items-center rounded border border-[var(--border-subtle)] bg-black/5 dark:bg-white/5 px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)] shadow-2xs">
             ESC
           </kbd>
         </div>
 
         {/* Results List */}
-        <div className="max-h-80 overflow-y-auto p-2 divide-y divide-white/5">
+        <div className="max-h-80 overflow-y-auto custom-scrollbar p-2 divide-y divide-[var(--border-subtle)]">
           {filteredItems.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#E2D9DC]/60">
+            <div className="p-8 text-center text-xs text-[var(--text-muted)]">
               Tidak ada menu atau halaman yang cocok dengan &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -461,7 +503,7 @@ export function CommandPalette({ role, isOpen, onClose }: CommandPaletteProps) {
                   className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs transition-all cursor-pointer ${
                     isSelected
                       ? "glass-btn-primary text-white font-bold shadow-md ring-1 ring-[#E5B869]/30"
-                      : "text-[#E2D9DC] hover:bg-white/5"
+                      : "text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -469,16 +511,16 @@ export function CommandPalette({ role, isOpen, onClose }: CommandPaletteProps) {
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                         isSelected
                           ? "bg-white/20 text-white"
-                          : "bg-white/5 text-rose-200/70"
+                          : "bg-black/5 dark:bg-white/5 text-[var(--primary)] dark:text-rose-200/70"
                       }`}
                     >
                       <IconComp className="h-4 w-4" />
                     </div>
                     <div className="truncate">
-                      <span className="block font-semibold text-xs text-white">
+                      <span className={`block font-semibold text-xs ${isSelected ? "text-white" : "text-[var(--text-primary)]"}`}>
                         {item.title}
                       </span>
-                      <span className="block text-[10px] font-medium text-rose-200/60">
+                      <span className={`block text-[10px] font-medium ${isSelected ? "text-white/75" : "text-[var(--text-muted)]"}`}>
                         {item.category} • {item.href}
                       </span>
                     </div>
@@ -512,8 +554,10 @@ export function CommandPalette({ role, isOpen, onClose }: CommandPaletteProps) {
             <Sparkles className="h-3 w-3 text-[#E5B869]" /> Veyora Command Center
           </span>
         </div>
-      </div>
-    </div>,
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 }

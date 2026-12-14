@@ -75,14 +75,14 @@ export default function AdminDashboardPage() {
       desc: "Tingkat kelas & wali kelas",
       href: "/dashboard/admin/kelas",
       icon: Library,
-      color: "text-emerald-400 bg-emerald-500/15 border border-emerald-500/30",
+      color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30",
     },
     {
       title: "Mata Pelajaran",
       desc: "Silabus & kode mapel",
       href: "/dashboard/admin/mapel",
       icon: BookMarked,
-      color: "text-amber-400 bg-amber-500/15 border border-amber-500/30",
+      color: "text-amber-600 dark:text-amber-400 bg-amber-500/15 border border-amber-500/30",
     },
     {
       title: "Kompetensi Keahlian",
@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
       desc: "Plotting guru ke mapel & kelas",
       href: "/dashboard/admin/penugasan",
       icon: UserPlus,
-      color: "text-rose-400 bg-rose-500/15 border border-rose-500/30",
+      color: "text-rose-600 dark:text-rose-400 bg-rose-500/15 border border-rose-500/30",
     },
   ];
 

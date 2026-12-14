@@ -86,17 +86,17 @@ export function RoleSupervisionChart({
         >
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="rgba(255, 255, 255, 0.08)"
+            stroke="var(--border-subtle)"
             vertical={false}
           />
           <XAxis
             dataKey="tingkat"
-            tick={{ fill: "#E2D9DC", fontSize: 11, fontWeight: 600 }}
-            axisLine={{ stroke: "rgba(255, 255, 255, 0.12)" }}
+            tick={{ fill: "var(--text-secondary)", fontSize: 11, fontWeight: 600 }}
+            axisLine={{ stroke: "var(--border-subtle)" }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#9C8E93", fontSize: 10 }}
+            tick={{ fill: "var(--text-muted)", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             domain={[0, 100]}
@@ -105,6 +105,9 @@ export function RoleSupervisionChart({
           <Legend
             wrapperStyle={{ fontSize: 11, paddingTop: 6 }}
             iconType="circle"
+            formatter={(value) => (
+              <span className="text-[var(--text-secondary)] font-medium">{value}</span>
+            )}
           />
           <Bar
             name="Capaian Riil"
@@ -116,7 +119,7 @@ export function RoleSupervisionChart({
           <Bar
             name="Standar Target"
             dataKey="target"
-            fill="#260D14"
+            fill="#E5B869"
             radius={[6, 6, 0, 0]}
             maxBarSize={28}
           />

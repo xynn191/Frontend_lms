@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, Lock, Loader2, ArrowRight, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { dashboardByRole, isRole, type LoginResponse } from "@/lib/auth";
+import { clearApiCache } from "@/lib/api";
 
 export function LoginForm() {
   const router = useRouter();
@@ -28,6 +29,7 @@ export function LoginForm() {
 
       const response = await fetch(`${apiUrl}/auth/login`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
@@ -41,7 +43,7 @@ export function LoginForm() {
         throw new Error("Role pengguna tidak dikenali.");
       }
 
-      localStorage.setItem("auth_token", payload.data.token);
+      clearApiCache();
       router.replace(dashboardByRole[payload.data.user.role]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan saat login.");
@@ -94,12 +96,15 @@ export function LoginForm() {
             <label className="text-xs font-bold text-[var(--text-primary)]" htmlFor="password">
               Kata Sandi
             </label>
-            <span
-              className="text-[11px] font-medium text-[var(--text-muted)] cursor-not-allowed select-none opacity-70"
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="text-[11px] font-medium text-[var(--text-muted)] cursor-not-allowed select-none opacity-70 bg-transparent border-0 p-0"
               title="Fitur reset email mandiri dinonaktifkan sementara. Silakan hubungi Administrator sekolah."
             >
               Lupa password?
-            </span>
+            </button>
           </div>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[var(--text-muted)]">

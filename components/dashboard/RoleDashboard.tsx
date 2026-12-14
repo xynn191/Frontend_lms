@@ -17,6 +17,7 @@ import {
 import type { Role } from "@/lib/auth";
 import { RoleSupervisionChart } from "@/components/charts/RoleSupervisionChart";
 import { apiRequest, ApiResponse } from "@/lib/api";
+import { motion } from "motion/react";
 
 type RoleDashboardProps = {
   role: Exclude<Role, "admin" | "superadmin">;
@@ -59,21 +60,21 @@ const roleConfigs = {
         detail: "4 Rombongan Belajar aktif diampu",
         value: "4 Rombel",
         icon: Users,
-        color: "text-[#982040] bg-[#FFF0F3]",
+        color: "text-[#982040] dark:text-[#FF8DA1] bg-[var(--primary-soft)]",
       },
       {
         label: "Bahan Ajar & Modul",
         detail: "18 Modul terpublikasi semester ini",
         value: "18 Modul",
         icon: BookOpen,
-        color: "text-emerald-600 bg-emerald-50",
+        color: "text-[var(--success-text)] bg-[var(--success-bg)]",
       },
       {
         label: "Evaluasi & Nilai",
         detail: "9 Pengumpulan menunggu pemeriksaan",
         value: "9 Pending",
         icon: ClipboardList,
-        color: "text-amber-600 bg-amber-50",
+        color: "text-[var(--warning-text)] bg-[var(--warning-bg)]",
       },
     ],
     chartTitle: "Aktivitas Pembelajaran Mingguan",
@@ -89,21 +90,21 @@ const roleConfigs = {
         detail: "8 Mata pelajaran terdaftar aktif",
         value: "8 Mapel",
         icon: BookOpen,
-        color: "text-[#982040] bg-[#FFF0F3]",
+        color: "text-[#982040] dark:text-[#FF8DA1] bg-[var(--primary-soft)]",
       },
       {
         label: "Tugas Terjadwal",
         detail: "3 Tugas mendatang pekan ini",
         value: "3 Tugas",
         icon: ClipboardList,
-        color: "text-purple-600 bg-purple-50",
+        color: "text-purple-600 dark:text-purple-300 bg-purple-500/10 dark:bg-purple-500/20",
       },
       {
         label: "Assessment Online",
         detail: "Semua ujian telah tuntas diikuti",
         value: "100% Tuntas",
         icon: FileText,
-        color: "text-emerald-600 bg-emerald-50",
+        color: "text-[var(--success-text)] bg-[var(--success-bg)]",
       },
     ],
     chartTitle: "Progres Belajar Mandiri",
@@ -119,21 +120,21 @@ const roleConfigs = {
         detail: "Modul ajar semester ganjil terbit",
         value: "88% Siap",
         icon: BookOpen,
-        color: "text-[#982040] bg-[#FFF0F3]",
+        color: "text-[#982040] dark:text-[#FF8DA1] bg-[var(--primary-soft)]",
       },
       {
         label: "Monitoring Guru",
         detail: "Guru aktif mengunggah materi",
         value: "45 Guru",
         icon: Users,
-        color: "text-indigo-600 bg-indigo-50",
+        color: "text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 dark:bg-indigo-500/20",
       },
       {
         label: "Rata-rata Nilai Sekolah",
         detail: "Indeks prestasi akademik semester",
         value: "82.4 / 100",
         icon: FileText,
-        color: "text-emerald-600 bg-emerald-50",
+        color: "text-[var(--success-text)] bg-[var(--success-bg)]",
       },
     ],
     chartTitle: "Ketercapaian Kurikulum per Tingkat",
@@ -149,21 +150,21 @@ const roleConfigs = {
         detail: "Tingkat kehadiran & pengerjaan tugas",
         value: "94.6%",
         icon: TrendingUp,
-        color: "text-[#982040] bg-[#FFF0F3]",
+        color: "text-[#982040] dark:text-[#FF8DA1] bg-[var(--primary-soft)]",
       },
       {
         label: "Efektivitas Pendidik",
         detail: "Kinerja pembelajaran dewan guru",
         value: "96.2%",
         icon: Users,
-        color: "text-emerald-600 bg-emerald-50",
+        color: "text-[var(--success-text)] bg-[var(--success-bg)]",
       },
       {
         label: "Capaian Rerata Sekolah",
         detail: "Rerata nilai hasil evaluasi terpadu",
         value: "84.5 / 100",
         icon: ShieldCheck,
-        color: "text-purple-600 bg-purple-50",
+        color: "text-purple-600 dark:text-purple-300 bg-purple-500/10 dark:bg-purple-500/20",
       },
     ],
     chartTitle: "Indeks Capaian Mutu Sekolah",
@@ -295,8 +296,11 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
           const Icon = card.icon;
           const isGold = (role === "kurikulum" && idx === 0) || (role === "kepala_sekolah" && idx === 2);
           return (
-            <div
+            <motion.div
               key={idx}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: idx * 0.05, ease: "easeOut" }}
               className={`card p-5 card-hover flex flex-col justify-between ${
                 isGold ? "card-gold relative overflow-hidden" : ""
               }`}
@@ -323,14 +327,14 @@ export function RoleDashboard({ role }: RoleDashboardProps) {
                     <Icon className="h-5 w-5" />
                   </div>
                 </div>
-                <p className="mt-4 text-3xl font-extrabold text-[var(--text-primary)]">
+                <p className="mt-4 text-3xl font-extrabold text-[var(--text-primary)] kpi-number">
                   {card.value}
                 </p>
               </div>
               <p className="mt-2 text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-3">
                 {card.detail}
               </p>
-            </div>
+            </motion.div>
           );
         })}
       </div>

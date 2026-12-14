@@ -117,8 +117,8 @@ export default function KurikulumMonitoringAkademikPage() {
 
   const getPredicate = (score: number) => {
     if (score >= 85) return { grade: "A", label: "Sangat Baik", color: "text-[#A8791E] bg-[#FDF8EE] border-[#E5B869]/40" };
-    if (score >= 75) return { grade: "B", label: "Baik", color: "text-emerald-700 bg-emerald-50 border-emerald-200" };
-    if (score >= 65) return { grade: "C", label: "Cukup", color: "text-amber-700 bg-amber-50 border-amber-200" };
+    if (score >= 75) return { grade: "B", label: "Baik", color: "text-[var(--success-text)] bg-[var(--success-bg)] border-emerald-500/30" };
+    if (score >= 65) return { grade: "C", label: "Cukup", color: "text-[var(--warning-text)] bg-[var(--warning-bg)] border-amber-500/30" };
     return { grade: "D", label: "Perlu Bimbingan", color: "text-red-700 bg-red-50 border-red-200" };
   };
 
@@ -235,7 +235,7 @@ export default function KurikulumMonitoringAkademikPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b-2 border-[#E5B869]/30 bg-[#FAF7F8] text-[11px] font-bold uppercase tracking-wider text-[#574A4F]">
+                  <tr className="border-b-2 border-[#E5B869]/30 bg-[var(--bg-app)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     <th className="px-6 py-3.5">Nama Kelas</th>
                     <th className="px-6 py-3.5">Jurusan</th>
                     <th className="px-6 py-3.5">Siswa</th>
@@ -245,27 +245,27 @@ export default function KurikulumMonitoringAkademikPage() {
                     <th className="px-6 py-3.5">Rerata Nilai</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E8E2E4] text-xs font-medium text-[#1F1518]">
+                <tbody className="divide-y divide-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)]">
                   {stats.class_progress.map((c) => (
-                    <tr key={c.class_id} className="hover:border-l-4 hover:border-l-[#E5B869] hover:bg-[#FDF8EE]/40 transition-colors">
-                      <td className="px-6 py-4 font-bold text-[#260D14]">{c.class_name}</td>
-                      <td className="px-6 py-4 text-[#574A4F]">{c.major_name}</td>
-                      <td className="px-6 py-4 text-[#574A4F]">{c.student_count} Siswa</td>
+                    <tr key={c.class_id} className="hover:border-l-4 hover:border-l-[#E5B869] hover:bg-[var(--primary-soft)]/50 dark:hover:bg-white/[0.04] transition-colors">
+                      <td className="px-6 py-4 font-bold text-[var(--text-primary)]">{c.class_name}</td>
+                      <td className="px-6 py-4 text-[var(--text-secondary)]">{c.major_name}</td>
+                      <td className="px-6 py-4 text-[var(--text-secondary)] tabular-nums">{c.student_count} Siswa</td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1 text-[#982040] font-bold">
+                        <span className="inline-flex items-center gap-1 text-[var(--primary)] dark:text-[#FF8DA1] font-bold tabular-nums">
                           {c.material_count} Modul
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-[#574A4F]">{c.task_count} Tugas</td>
-                      <td className="px-6 py-4 text-[#574A4F]">{c.submission_count}</td>
+                      <td className="px-6 py-4 text-[var(--text-secondary)] tabular-nums">{c.task_count} Tugas</td>
+                      <td className="px-6 py-4 text-[var(--text-secondary)] tabular-nums">{c.submission_count}</td>
                       <td className="px-6 py-4">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold tabular-nums ${
                             c.average_score >= 85
                               ? "badge-gold"
                               : c.average_score >= 70
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                              : "bg-slate-100 text-slate-700"
+                              ? "bg-[var(--success-bg)] text-[var(--success-text)] border border-emerald-500/30"
+                              : "bg-black/5 dark:bg-white/10 text-[var(--text-secondary)]"
                           }`}
                         >
                           {c.average_score >= 85 && <span>★</span>}
@@ -373,8 +373,8 @@ export default function KurikulumMonitoringAkademikPage() {
                                 g.final_score >= 85
                                   ? "badge-gold"
                                   : g.final_score >= 75
-                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                  : "bg-slate-100 text-slate-700"
+                                  ? "bg-[var(--success-bg)] text-[var(--success-text)] border border-emerald-500/30"
+                                  : "bg-black/5 dark:bg-white/10 text-[var(--text-secondary)]"
                               }`}
                             >
                               {g.final_score >= 85 && <span>★</span>}

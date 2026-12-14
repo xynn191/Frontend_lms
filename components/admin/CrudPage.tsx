@@ -595,6 +595,8 @@ export function CrudPage({
             )}
             <span>{isImporting ? "Mengimpor..." : "Import Excel"}</span>
             <input
+              id="crud-import-excel"
+              name="crud_import_excel"
               type="file"
               accept=".xlsx,.xls"
               className="sr-only"
@@ -635,7 +637,10 @@ export function CrudPage({
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
               <input
+                id="crud-search-input"
+                name="crud_search"
                 type="text"
+                aria-label={`Cari ${singular.toLowerCase()}`}
                 placeholder={`Cari ${singular.toLowerCase()}...`}
                 value={searchQuery}
                 onChange={(e) => {
@@ -657,6 +662,9 @@ export function CrudPage({
                   return (
                     <div key={f.name} className="relative">
                       <select
+                        id={`crud-filter-${f.name}`}
+                        name={`filter_${f.name}`}
+                        aria-label={`Filter ${f.label}`}
                         value={selectedFilters[f.name] || ""}
                         onChange={(e) => {
                           setSelectedFilters((prev) => ({
@@ -942,7 +950,7 @@ export function CrudPage({
                               : String(initial)
                           }
                           required={field.required}
-                          className="mt-1.5 block w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs text-white outline-none focus:border-[#E5B869] focus:ring-1 focus:ring-[#E5B869]/30 transition-all"
+                          className="mt-1.5 block w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] outline-none focus:border-[#982040] dark:focus:border-[#E5B869] focus:ring-1 focus:ring-[#982040]/30 dark:focus:ring-[#E5B869]/30 transition-all"
                         />
                       )}
                     </label>
@@ -950,7 +958,7 @@ export function CrudPage({
                 })}
               </div>
 
-              <div className="shrink-0 flex flex-col-reverse gap-2.5 px-6 py-4 border-t border-white/10 bg-[#16080B]/80 sm:flex-row sm:justify-end">
+              <div className="shrink-0 flex flex-col-reverse gap-2.5 px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-app)] sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}

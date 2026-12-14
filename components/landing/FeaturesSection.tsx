@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Shield,
   BookOpen,
@@ -24,6 +25,14 @@ import {
   PieChart,
 } from "lucide-react";
 
+const FEATURE_ROLES = [
+  { id: "admin", label: "Administrator", icon: Shield },
+  { id: "guru", label: "Guru Pengajar", icon: BookOpen },
+  { id: "siswa", label: "Siswa", icon: User },
+  { id: "kurikulum", label: "Tim Kurikulum", icon: LineChart },
+  { id: "kepsek", label: "Kepala Sekolah", icon: GraduationCap },
+];
+
 export function FeaturesSection() {
   const [activeRole, setActiveRole] = useState("admin");
   const navContainerRef = useRef<HTMLDivElement>(null);
@@ -31,13 +40,7 @@ export function FeaturesSection() {
   const isHoveredRef = useRef(false);
   const [timerKey, setTimerKey] = useState(0);
 
-  const roles = [
-    { id: "admin", label: "Administrator", icon: Shield },
-    { id: "guru", label: "Guru Pengajar", icon: BookOpen },
-    { id: "siswa", label: "Siswa", icon: User },
-    { id: "kurikulum", label: "Tim Kurikulum", icon: LineChart },
-    { id: "kepsek", label: "Kepala Sekolah", icon: GraduationCap },
-  ];
+  const roles = FEATURE_ROLES;
 
   // Helper untuk auto-scroll button ke tengah container di mobile
   const scrollActiveButtonIntoView = useCallback((roleId: string) => {
@@ -187,7 +190,13 @@ export function FeaturesSection() {
     >
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 md:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
+        <motion.div
+          initial={{ y: 16 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, amount: 0.05 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="text-center max-w-3xl mx-auto mb-12 sm:mb-14"
+        >
           <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FFFDF9] via-white to-[#FFF0F3] dark:from-transparent dark:via-transparent dark:to-transparent dark:bg-none dark:bg-white/5 border border-[#E5B869]/40 px-3.5 py-1 text-xs font-bold text-[#260D14] dark:text-white mb-4 shadow-2xs ring-1 ring-[#E5B869]/15">
             <Sparkles className="h-3 w-3 text-[#C59B27] dark:text-[#E5B869]" />
             <span>Solusi Spesifik Peran</span>
@@ -202,7 +211,7 @@ export function FeaturesSection() {
             Veyora dirancang dengan Role-Based Access Control (RBAC) ketat agar setiap pengguna
             mendapatkan pengalaman kerja yang terfokus, rapi, dan sesuai wewenang.
           </p>
-        </div>
+        </motion.div>
 
         {/* Role Pill Navigation (Horizontal swipeable on mobile with 10s auto-scroll) */}
         <div
@@ -239,35 +248,44 @@ export function FeaturesSection() {
           })}
         </div>
 
-        {/* Feature Cards Grid (Auto changes with activeRole & smooth fade-in) */}
-        <div key={activeRole} className="grid md:grid-cols-3 gap-6 lg:gap-8 animate-fade-in">
-          {features[activeRole as keyof typeof features].map((feature, idx) => {
-            const Icon = feature.icon;
-            return (
-              <div
-                key={idx}
-                className="group relative flex flex-col justify-between rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC]/50 dark:bg-[rgba(26,9,14,0.55)] p-7 transition-all duration-300 hover:border-[#E5B869]/50 hover:bg-white dark:hover:bg-[rgba(26,9,14,0.75)] hover:shadow-xl hover:shadow-[#E5B869]/10 dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_30px_rgba(152,32,64,0.25)] hover:-translate-y-1.5"
-              >
-                <div>
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white dark:bg-white/5 text-[#982040] dark:text-[#FF8DA1] shadow-xs border border-[#E2E8F0] dark:border-white/10 mb-6 group-hover:bg-gradient-to-tr group-hover:from-[#982040] group-hover:to-[#B0284D] group-hover:text-white group-hover:border-transparent group-hover:ring-2 group-hover:ring-[#E5B869]/40 transition-all duration-300">
-                    <Icon className="h-7 w-7 stroke-[1.75]" />
+        {/* Feature Cards Grid (Auto changes with activeRole & Motion transition) */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeRole}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="grid md:grid-cols-3 gap-6 lg:gap-8"
+          >
+            {features[activeRole as keyof typeof features].map((feature, idx) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={idx}
+                  className="group relative flex flex-col justify-between rounded-2xl border border-[#E2E8F0] dark:border-white/10 bg-[#F8FAFC]/50 dark:bg-[rgba(26,9,14,0.55)] p-7 transition-all duration-300 hover:border-[#E5B869]/50 hover:bg-white dark:hover:bg-[rgba(26,9,14,0.75)] hover:shadow-xl hover:shadow-[#E5B869]/10 dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_30px_rgba(152,32,64,0.25)] hover:-translate-y-1.5"
+                >
+                  <div>
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white dark:bg-white/5 text-[#982040] dark:text-[#FF8DA1] shadow-xs border border-[#E2E8F0] dark:border-white/10 mb-6 group-hover:bg-gradient-to-tr group-hover:from-[#982040] group-hover:to-[#B0284D] group-hover:text-white group-hover:border-transparent group-hover:ring-2 group-hover:ring-[#E5B869]/40 transition-all duration-300">
+                      <Icon className="h-7 w-7 stroke-[1.75]" />
+                    </div>
+                    <h3 className="text-xl font-bold text-[#260D14] dark:text-white mb-3 group-hover:text-[#982040] dark:group-hover:text-[#FFA5B5] transition-colors font-display">
+                      {feature.title}
+                    </h3>
+                    <p className="text-[#574A4F] dark:text-[var(--text-secondary)] text-sm leading-relaxed">
+                      {feature.desc}
+                    </p>
                   </div>
-                  <h3 className="text-xl font-bold text-[#260D14] dark:text-white mb-3 group-hover:text-[#982040] dark:group-hover:text-[#FFA5B5] transition-colors font-display">
-                    {feature.title}
-                  </h3>
-                  <p className="text-[#574A4F] dark:text-[var(--text-secondary)] text-sm leading-relaxed">
-                    {feature.desc}
-                  </p>
-                </div>
 
-                <div className="mt-8 pt-4 border-t border-[#E2E8F0] dark:border-white/10 flex items-center gap-2 text-xs font-semibold text-[#982040] dark:text-[#E5B869]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#982040] dark:bg-[#E5B869] dark:shadow-[0_0_8px_#E5B869]" />
-                  <span>Fitur Aktif di Veyora</span>
+                  <div className="mt-8 pt-4 border-t border-[#E2E8F0] dark:border-white/10 flex items-center gap-2 text-xs font-semibold text-[#982040] dark:text-[#E5B869]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#982040] dark:bg-[#E5B869] dark:shadow-[0_0_8px_#E5B869]" />
+                    <span>Fitur Aktif di Veyora</span>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

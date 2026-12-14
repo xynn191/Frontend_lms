@@ -65,7 +65,10 @@ export default function SiswaMateriPage() {
             <Search className="h-4 w-4" />
           </div>
           <input
+            id="siswa-materi-search"
+            name="siswa_materi_search"
             type="text"
+            aria-label="Cari materi pembelajaran"
             placeholder="Cari judul atau mata pelajaran..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}

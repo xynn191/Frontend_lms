@@ -46,7 +46,7 @@ export function LoginModal() {
 
       {/* Modal Content */}
       <div className="relative z-10 w-full max-w-md transform overflow-hidden rounded-3xl glass-panel p-6 sm:p-8 animate-fade-in text-[var(--text-primary)]">
-        <div className="absolute right-4 top-4 flex items-center gap-1.5 z-20">
+        <div className="flex items-center justify-end gap-1.5 mb-2">
           <ThemeToggle />
           <button
             type="button"

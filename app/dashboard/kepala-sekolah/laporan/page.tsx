@@ -206,7 +206,13 @@ export default function KepsekLaporanPage() {
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{m.class_count} Rombel</td>
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{m.student_count} Siswa</td>
                     <td className="px-4 py-3 font-extrabold text-[#982040]">{m.average_score}</td>
-                    <td className="px-4 py-3 text-emerald-700 dark:text-emerald-400 font-semibold">Tuntas Sesuai Standar</td>
+                    {m.student_count === 0 || m.average_score === 0 ? (
+                      <td className="px-4 py-3 text-[var(--text-muted)] font-semibold">Belum Ada Data</td>
+                    ) : m.average_score >= 75 ? (
+                      <td className="px-4 py-3 text-emerald-700 dark:text-emerald-400 font-semibold">Tuntas Sesuai Standar</td>
+                    ) : (
+                      <td className="px-4 py-3 text-[var(--danger-text)] font-semibold">Di Bawah KKM</td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -292,7 +298,11 @@ export default function KepsekLaporanPage() {
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{t.subject_count} Mapel</td>
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{t.material_count} Modul</td>
                     <td className="px-4 py-3 text-[var(--text-secondary)]">{t.task_count} Tugas</td>
-                    <td className="px-4 py-3 text-emerald-700 dark:text-emerald-400 font-semibold">Memenuhi Target</td>
+                    {t.material_count === 0 && t.task_count === 0 ? (
+                      <td className="px-4 py-3 text-[var(--warning-text)] font-semibold">Belum Aktif</td>
+                    ) : (
+                      <td className="px-4 py-3 text-emerald-700 dark:text-emerald-400 font-semibold">Memenuhi Target</td>
+                    )}
                   </tr>
                 ))}
               </tbody>

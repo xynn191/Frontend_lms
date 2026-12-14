@@ -71,18 +71,18 @@ export default function DetailMateriPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#982040] mb-2" />
-        <p className="text-xs text-[#574A4F] font-semibold">Memuat rincian materi...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--primary)] dark:text-[#FF8DA1] mb-2" />
+        <p className="text-xs text-[var(--text-secondary)] font-semibold">Memuat rincian materi...</p>
       </div>
     );
   }
 
   if (error || !material) {
     return (
-      <div className="max-w-2xl mx-auto my-12 text-center p-8 bg-white rounded-2xl border border-[#E8E2E4]">
+      <div className="max-w-2xl mx-auto my-12 text-center p-8 bg-[var(--bg-card)] rounded-2xl border border-[var(--border-subtle)]">
         <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-3" />
-        <h2 className="text-xl font-bold text-[#260D14]">Materi Tidak Ditemukan</h2>
-        <p className="text-xs text-[#574A4F] mt-1 mb-6">
+        <h2 className="text-xl font-bold text-[var(--text-primary)]">Materi Tidak Ditemukan</h2>
+        <p className="text-xs text-[var(--text-secondary)] mt-1 mb-6">
           {error || "Materi mungkin belum diterbitkan atau tidak tersedia untuk kelas Anda."}
         </p>
         <Link
@@ -105,7 +105,7 @@ export default function DetailMateriPage() {
       <div>
         <Link
           href="/dashboard/siswa/materi"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[#982040] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--primary)] dark:text-[#FF8DA1] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Materi
         </Link>
@@ -121,7 +121,7 @@ export default function DetailMateriPage() {
               {material.ClassSubject?.Subject?.Name || "Mata Pelajaran"}
             </span>
             <span className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-[#982040]" />
+              <Calendar className="h-3.5 w-3.5 text-[var(--primary)] dark:text-[#FF8DA1]" />
               Diterbitkan: {new Date(material.CreatedAt).toLocaleDateString("id-ID", {
                 day: "numeric",
                 month: "long",
@@ -135,7 +135,7 @@ export default function DetailMateriPage() {
           </h1>
 
           <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
-            <User className="h-4 w-4 text-[#982040]" />
+            <User className="h-4 w-4 text-[var(--primary)] dark:text-[#FF8DA1]" />
             <span>Guru Pengampu: <strong>{material.ClassSubject?.Teacher?.Name || "Pendidik"}</strong></span>
           </div>
         </div>
@@ -198,7 +198,7 @@ export default function DetailMateriPage() {
           {docAttachments.length > 0 && (
             <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
-                <Paperclip className="h-4 w-4 text-[#982040]" />
+                <Paperclip className="h-4 w-4 text-[var(--primary)] dark:text-[#FF8DA1]" />
                 Dokumen & Modul Lampiran ({docAttachments.length})
               </h3>
 

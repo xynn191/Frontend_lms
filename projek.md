@@ -528,6 +528,44 @@ Backend terhubung via REST API Golang di `http://localhost:8080/api`.
     - Menghilangkan `bg-gradient` pill badge pada mode gelap di `HeroSection.tsx` dan `FeaturesSection.tsx`.
     - Memperbaiki kartu statistik Gold ("500+ Sekolah Terdaftar") di `HeroSection.tsx`: mengganti class inline dengan token terpadu `card-gold-glass` yang memiliki gradien obsidian wine mewah (`rgba(38, 18, 12, 0.75)` ke `rgba(26, 10, 15, 0.85)`), specular rim highlight emas `rgba(240, 201, 128, 0.6)`, serta menghilangkan sisa stop `via-[#FFFDF9]` yang sebelumnya menyebabkan kartu berwarna putih/silver mencolok.
 
+### [SELESAI] Pemisahan Tipografi, Dual-Engine Animasi (GSAP + Motion), & Audit 2-Mode Seluruh Role
+- [x] **Pemisahan Font Ergonomis (`app/globals.css`, `DESIGN.md`)**: `Plus Jakarta Sans` diterapkan sebagai `--font-sans` untuk `body`, tabel, dan form; `Clash Display` difokuskan pada heading dan `.kpi-number` (`tabular-nums`). Menambahkan dukungan `@media (prefers-reduced-motion: reduce)` serta token status `--color-success-*`, `--color-warning-*`, `--color-danger-*` ke `@theme inline`.
+- [x] **Arsitektur Animasi Dual-Engine (`gsap`, `@gsap/react`, `motion`)**:
+  - **GSAP (`HeroSection.tsx`, `FeaturesSection.tsx`, `FaqSection.tsx`)**: Entrance timeline hero, number counter statistik (`500+`, `45.000+`, `99.9%`), serta ScrollTrigger reveal pada mockup dashboard, header fitur, dan daftar FAQ.
+  - **Motion (`Sidebar.tsx`, `RoleDashboard.tsx`, `FeaturesSection.tsx`, `CommandPalette.tsx`, `NotificationPopover.tsx`, `DeleteDialog.tsx`)**: Active indicator `layoutId` pada Sidebar, staggered reveal kartu KPI, transisi pergantian tab role fitur, serta animasi buka-tutup `AnimatePresence` pada modal & popover.
+  - **Perbaikan Scroll Reveal (`FaqSection.tsx`, `FeaturesSection.tsx`, `HeroSection.tsx`)**: Memindahkan animasi *below-the-fold* ke Motion `whileInView` + `viewport={{ once: true, amount: 0.05 }}` dan accordion `AnimatePresence` agar item FAQ tidak terjebak pada `opacity: 0` akibat pergeseran tinggi `FeaturesSection`.
+- [x] **Perbaikan Konsistensi 2 Mode (Light & Dark) Seluruh 6 Role**:
+  - Memperbaiki modal *light-only* (`guru/nilai`, `guru/tugas`, `guru/assessment`, `siswa/assessment`) dan halaman/komponen *dark-only* (`guru/page.tsx`, `superadmin/page.tsx`, `CrudPage.tsx`, `CommandPalette.tsx`, `NotificationPopover.tsx`, `EmptyState.tsx`, `Skeleton.tsx`, `RoleDashboard.tsx`, `kurikulum/monitoring-akademik`, `kepala-sekolah/monitoring-siswa`, serta `.btn-secondary` / `.btn-outline` di `globals.css`) agar konsisten di Light Mode maupun Dark Mode.
+
+---
+
+### [SELESAI] Perbaikan Audit QA: Logika Assessment, Threshold Kepala Sekolah, UI/2-Mode & Aksesibilitas
+- [x] **Alur Assessment Kedaluwarsa Siswa (`app/dashboard/siswa/assessment/[id]/page.tsx`)**:
+  - Menambahkan state `isExpired` (`now > end` saat belum mengumpulkan) dan mencegah `useEffect` auto-submit menembak `POST /student/assessments/:id/submit` ketika jadwal ujian sudah berakhir (`400 Bad Request`).
+  - Menampilkan layar terkunci *"Jadwal Ujian Telah Berakhir"* dengan tombol kembali ke daftar ujian.
+- [x] **Logika Evaluasi Nyata Kepala Sekolah (`kepala-sekolah/{monitoring-guru,monitoring-siswa,laporan}/page.tsx`)**:
+  - `monitoring-guru` & `laporan`: guru dengan `material_count === 0 && task_count === 0` ditandai **`Belum Aktif`** (menggantikan label statis sebelumnya).
+  - `monitoring-siswa` & `laporan`: jurusan dengan `student_count === 0 || average_score === 0` ditandai **`Belum Ada Data`**, `average_score >= 75` **`Tuntas Memenuhi KKM`** / **`Tuntas Sesuai Standar`**, dan `0 < average_score < 75` **`Di Bawah KKM`**.
+- [x] **Perbaikan Auth, Charts, Sidebar, & Command Palette**:
+  - `LoginModal.tsx`: memindahkan `ThemeToggle` & tombol tutup `X` ke baris header flex agar tidak menumpuk dengan judul formulir.
+  - `LoginForm.tsx`: mengubah `"Lupa password?"` menjadi `<button type="button" disabled>` agar semantik nonaktifnya jelas tanpa menghapus elemen.
+  - `SiswaProgressChart.tsx`, `RoleSupervisionChart.tsx`, `AdminDistributionChart.tsx`: menyesuaikan warna label/tick/grid dengan CSS variables 2 mode, mengganti bar `"Standar Target"` dari `#260D14` ke `#E5B869`, serta menambahkan `allowDecimals={false}` pada sumbu Y distribusi Admin.
+  - `Sidebar.tsx`: pencocokan eksak untuk root dashboard (`/dashboard/{role}`) agar menu **Dashboard** tidak menyala bersamaan di seluruh submenu.
+  - `CommandPalette.tsx`: listener `Escape` capture-phase agar selalu menutup dialog, class `custom-scrollbar` pada hasil pencarian, serta melengkapi rute Admin (`Manajemen Tim Kurikulum`, `Manajemen Kepala Sekolah`) dan Guru (`Mata Pelajaran Saya`).
+- [x] **Modal Portal, Landing Below-the-Fold, & Aksesibilitas Form**:
+  - Menambahkan `components/ui/ModalPortal.tsx` dan membungkus modal di `guru/{materi,tugas,assessment,nilai}/page.tsx` serta `siswa/{tugas,assessment}/page.tsx` ke `document.body` pada `z-[100]` agar backdrop menutupi seluruh viewport termasuk Sidebar.
+  - Menghilangkan `opacity: 0` awal pada blok *below-the-fold* di `HeroSection.tsx`, `FeaturesSection.tsx`, dan `FaqSection.tsx`.
+  - Menambahkan atribut `id`, `name`, dan `aria-label` pada input pencarian/filter di `CrudPage.tsx`, `siswa/materi/page.tsx`, `kurikulum/monitoring-guru/page.tsx`, dan `kepala-sekolah/monitoring-guru/page.tsx`.
+
+---
+
+### [SELESAI] Security Hardening & Dashboard Error Boundary
+- [x] **Migrasi Sesi ke `HttpOnly` Cookie (`lib/api.ts`, `LoginForm.tsx`, `Sidebar.tsx`)**:
+  - Menghapus penyimpanan & pembacaan JWT di `localStorage` (`auth_token`) dan mengaktifkan `credentials: "include"` pada seluruh `fetch` API.
+  - Tombol **Keluar Sesi** pada `Sidebar.tsx` memanggil `POST /auth/logout` dan `clearApiCache()` agar tidak ada sisa cache akun sebelumnya.
+- [x] **Dashboard Error Boundary (`app/dashboard/error.tsx`)**:
+  - Menambahkan error boundary khusus `/dashboard/*` dengan tampilan Light/Dark Mode Wine Design System beserta tombol **"Coba Lagi"** dan **"Kembali ke Beranda"**.
+
 ---
 
 ## Verifikasi Kualitas

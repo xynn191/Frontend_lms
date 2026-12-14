@@ -5,7 +5,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: 'Clash Display', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Clash Display', 'Plus Jakarta Sans', sans-serif;
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
@@ -25,6 +25,12 @@
   --color-gold-soft: var(--gold-soft);
   --color-gold-border: var(--gold-border);
   --color-gold-text: var(--gold-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-text: var(--danger-text);
 }
 
 :root {
@@ -84,7 +90,7 @@ html.dark {
 }
 
 body {
-  font-family: 'Clash Display', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   background: var(--bg-app);
   color: var(--text-primary);
   min-height: 100vh;
@@ -329,13 +335,24 @@ h6 {
   }
 
   .btn-secondary {
-    background: rgba(152, 32, 64, 0.2);
+    background: var(--primary-soft);
     backdrop-filter: blur(8px);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+  }
+
+  .btn-secondary:hover {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+
+  html.dark .btn-secondary {
+    background: rgba(152, 32, 64, 0.2);
     color: #FF8DA1;
     border: 1px solid rgba(152, 32, 64, 0.35);
   }
 
-  .btn-secondary:hover {
+  html.dark .btn-secondary:hover {
     background: rgba(152, 32, 64, 0.35);
     color: #FFFFFF;
   }
@@ -352,13 +369,25 @@ h6 {
   }
 
   .btn-outline {
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
     backdrop-filter: blur(8px);
     color: var(--text-secondary);
   }
 
   .btn-outline:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary-border);
+  }
+
+  html.dark .btn-outline {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+  }
+
+  html.dark .btn-outline:hover {
     background: rgba(255, 255, 255, 0.08);
     color: var(--text-primary);
     border-color: rgba(255, 255, 255, 0.25);
@@ -653,6 +682,22 @@ h6 {
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: rgb(255 255 255 / 0.3);
+  }
+
+  .kpi-number {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   @media (min-width: 640px) {

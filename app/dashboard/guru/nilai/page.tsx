@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -80,7 +81,7 @@ type TeacherGradesDetail = {
 function ScoreBadge({ score }: { score: number | null | undefined }) {
   if (score == null) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-500">
+      <span className="inline-flex items-center gap-1 rounded-full bg-black/5 dark:bg-white/10 px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
         <Clock className="h-3 w-3" /> Belum
       </span>
     );
@@ -88,11 +89,11 @@ function ScoreBadge({ score }: { score: number | null | undefined }) {
   const s = Math.round(score * 10) / 10;
   const color =
     s >= 85
-      ? "bg-emerald-100 text-emerald-700"
+      ? "bg-[var(--success-bg)] text-[var(--success-text)]"
       : s >= 70
-      ? "bg-[#FFF0F3] text-[#982040] border border-rose-200"
+      ? "bg-[var(--primary-soft)] text-[var(--primary)] dark:text-[#FF8DA1] border border-rose-500/30"
       : s >= 60
-      ? "bg-amber-100 text-amber-700"
+      ? "bg-[var(--warning-bg)] text-[var(--warning-text)]"
       : "bg-red-100 text-red-700";
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${color}`}>
@@ -144,30 +145,31 @@ function GradeEditModal({ student, taskTitle, submissionId, onClose, onSaved }: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+      <div className="w-full max-w-md rounded-2xl bg-[var(--bg-card)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
           <div>
-            <h3 className="font-semibold text-[#260D14]">Edit Nilai Tugas</h3>
-            <p className="text-xs text-slate-500 mt-0.5">{taskTitle}</p>
+            <h3 className="font-semibold text-[var(--text-primary)]">Edit Nilai Tugas</h3>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">{taskTitle}</p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-black/5 dark:bg-white/10">
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="space-y-4 p-6">
-          <div className="rounded-lg bg-slate-50 p-3">
-            <p className="text-xs text-slate-500">Siswa</p>
-            <p className="font-semibold text-[#260D14]">{student.student_name}</p>
-            <p className="text-xs text-slate-400">NISN: {student.student_nisn}</p>
+          <div className="rounded-lg bg-[var(--bg-app)] p-3">
+            <p className="text-xs text-[var(--text-muted)]">Siswa</p>
+            <p className="font-semibold text-[var(--text-primary)]">{student.student_name}</p>
+            <p className="text-xs text-[var(--text-muted)]">NISN: {student.student_nisn}</p>
           </div>
           {!submissionId && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700">
+            <div className="rounded-lg border border-amber-500/30 bg-[var(--warning-bg)] p-3 text-xs text-[var(--warning-text)]">
               ⚠️ Siswa belum mengumpulkan tugas ini. Nilai tidak dapat diinput.
             </div>
           )}
           <label className="block">
-            <span className="text-sm font-medium text-[#334155]">Nilai (0 – 100) *</span>
+            <span className="text-sm font-medium text-[var(--text-secondary)]">Nilai (0 – 100) *</span>
             <input
               type="number"
               min={0}
@@ -176,29 +178,29 @@ function GradeEditModal({ student, taskTitle, submissionId, onClose, onSaved }: 
               value={score}
               onChange={(e) => setScore(e.target.value)}
               disabled={!submissionId}
-              className="mt-1.5 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040] disabled:cursor-not-allowed disabled:bg-slate-50"
+              className="mt-1.5 block w-full rounded-lg border border-[var(--border-subtle)] px-3 py-2.5 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040] disabled:cursor-not-allowed disabled:bg-[var(--bg-app)]"
               placeholder="Masukkan nilai..."
             />
           </label>
           <label className="block">
-            <span className="text-sm font-medium text-[#334155]">Umpan Balik / Catatan</span>
+            <span className="text-sm font-medium text-[var(--text-secondary)]">Umpan Balik / Catatan</span>
             <textarea
               rows={3}
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               disabled={!submissionId}
-              className="mt-1.5 block w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040] disabled:cursor-not-allowed disabled:bg-slate-50"
+              className="mt-1.5 block w-full resize-none rounded-lg border border-[var(--border-subtle)] px-3 py-2.5 text-sm outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040] disabled:cursor-not-allowed disabled:bg-[var(--bg-app)]"
               placeholder="Opsional: tulis komentar untuk siswa..."
             />
           </label>
           {error && (
-            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-600">
+            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-[var(--danger-bg)] p-3 text-xs text-red-600">
               <AlertCircle className="h-4 w-4 shrink-0" /> {error}
             </div>
           )}
         </div>
-        <div className="flex justify-end gap-3 border-t border-slate-100 px-6 py-4">
-          <button onClick={onClose} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
+        <div className="flex justify-end gap-3 border-t border-[var(--border-subtle)] px-6 py-4">
+          <button onClick={onClose} className="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-app)]">
             Batal
           </button>
           <button
@@ -212,6 +214,7 @@ function GradeEditModal({ student, taskTitle, submissionId, onClose, onSaved }: 
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 
@@ -336,12 +339,12 @@ export default function GuruNilaiPage() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-[var(--danger-bg)] p-4 text-sm text-red-700">
           <AlertCircle className="h-5 w-5 shrink-0" /> {error}
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-[var(--success-bg)] p-4 text-sm text-[var(--success-text)]">
           <Check className="h-5 w-5 shrink-0" /> {notice}
         </div>
       )}
@@ -539,7 +542,7 @@ export default function GuruNilaiPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-[var(--text-secondary)]">
                       Rata-rata:{" "}
-                      <strong className="text-emerald-700">
+                      <strong className="text-[var(--success-text)]">
                         {task.students.filter((s) => s.score != null).length > 0
                           ? Math.round(
                               (task.students.filter((s) => s.score != null).reduce((sum, s) => sum + (s.score ?? 0), 0) /

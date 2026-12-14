@@ -152,8 +152,8 @@ export default function DetailTugasPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#982040] mb-2" />
-        <p className="text-sm text-[#475569]">Memuat detail tugas...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--primary)] dark:text-[#FF8DA1] mb-2" />
+        <p className="text-sm text-[var(--text-secondary)]">Memuat detail tugas...</p>
       </div>
     );
   }
@@ -161,8 +161,8 @@ export default function DetailTugasPage() {
   if (!task) {
     return (
       <div className="max-w-3xl mx-auto py-12 text-center">
-        <h2 className="text-xl font-bold text-[#0F172A] mb-2">Tugas Tidak Ditemukan</h2>
-        <p className="text-sm text-[#475569] mb-6">Tugas yang Anda cari tidak tersedia atau belum diterbitkan.</p>
+        <h2 className="text-xl font-bold text-[var(--text-primary)] mb-2">Tugas Tidak Ditemukan</h2>
+        <p className="text-sm text-[var(--text-secondary)] mb-6">Tugas yang Anda cari tidak tersedia atau belum diterbitkan.</p>
         <Link
           href="/dashboard/siswa/tugas"
           className="inline-flex items-center gap-2 px-4 py-2 bg-[#982040] text-white rounded-lg text-sm font-medium hover:bg-[#801B36]"
@@ -181,7 +181,7 @@ export default function DetailTugasPage() {
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
       <Link
         href="/dashboard/siswa/tugas"
-        className="inline-flex items-center text-sm font-medium text-[var(--text-secondary)] hover:text-[#982040] transition-colors"
+        className="inline-flex items-center text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--primary)] dark:text-[#FF8DA1] transition-colors"
       >
         <ArrowLeft className="mr-2 h-4 w-4" /> Kembali ke Daftar Tugas
       </Link>
@@ -283,7 +283,7 @@ export default function DetailTugasPage() {
                           <span className="truncate text-xs font-semibold text-[var(--text-primary)]" title={img.filename}>
                             {img.filename}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#982040] shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--primary)] dark:text-[#FF8DA1] shrink-0">
                             <Eye className="h-3.5 w-3.5" /> Perbesar
                           </span>
                         </div>
@@ -395,8 +395,8 @@ export default function DetailTugasPage() {
                   />
                   {isUploading ? (
                     <div className="flex flex-col items-center justify-center py-2">
-                      <Loader2 className="h-8 w-8 animate-spin text-[#982040] mb-2" />
-                      <p className="text-xs text-[#982040] font-medium">Mengunggah file ke server...</p>
+                      <Loader2 className="h-8 w-8 animate-spin text-[var(--primary)] dark:text-[#FF8DA1] mb-2" />
+                      <p className="text-xs text-[var(--primary)] dark:text-[#FF8DA1] font-medium">Mengunggah file ke server...</p>
                     </div>
                   ) : fileUrl ? (
                     <div className="flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-400 py-2">
@@ -460,7 +460,7 @@ export default function DetailTugasPage() {
       {/* Lightbox Screenshot Modal */}
       {previewImage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#260D14]/80 backdrop-blur-sm p-4 animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm backdrop-blur-sm p-4 animate-fade-in"
           onClick={() => setPreviewImage(null)}
         >
           <div

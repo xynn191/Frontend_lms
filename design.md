@@ -79,11 +79,11 @@ Veyora LMS menggunakan **Obsidian Wine & Liquid Glass System** dengan perpaduan 
 2. **Teks Konten Wajib Solid**: Dilarang membuat teks bacaan modul, butir soal ujian, atau tabel nilai menjadi semi-transparan / refraktif. Gunakan selalu Crisp White (`#FFFFFF`) atau Soft Platinum (`#E2D9DC`) berdaya kontras tinggi ($\ge 4.5:1$ WCAG AA).
 3. **Pencahayaan Nebula di Balik Kanvas**: Selalu pertahankan layer ambient blur melingkar (*nebula wine & gold*) redup di latar belakang agar pembiasan kaca cair tetap berdimensi 3D saat konten di-scroll.
 
-# 4. TYPOGRAPHY (CLASH DISPLAY SYSTEM)
+# 4. TYPOGRAPHY (CLASH DISPLAY + PLUS JAKARTA SANS)
 
-Sistem tipografi resmi Veyora mengadopsi **`Clash Display`** sebagai font utama di seluruh halaman:
-- **Font Utama (Global):** **`Clash Display`** (Weights: 400 Regular, 500 Medium, 600 SemiBold, 700 Bold). Font display neo-grotesque ultra-luxury dari Fontshare/ITF dengan kontras garis dramatis dan lekukan khas yang sangat mencolok (*high-fashion & tech-elite*). Diterapkan pada seluruh Heading (`h1`-`h4`), angka metrik KPI, tombol, brand title, hingga teks navigasi dan kartu kaca di seluruh halaman (Landing, Login, Dashboard Admin, Guru, Siswa, Kurikulum, dan Kepala Sekolah).
-- **Fallback & Extended Legibility Layer:** **`Plus Jakarta Sans`** (Weights: 400, 500, 600) disiapkan sebagai pendukung pembacaan ergonomis (*anti-eye strain*) pada blok konten panjang.
+Sistem tipografi resmi Veyora memisahkan peran display dan pembacaan ergonomis:
+- **Display & Heading (`--font-display`):** **`Clash Display`** (Weights: 500, 600, 700). Diterapkan pada Heading (`h1`–`h6`), angka metrik KPI (`.kpi-number` dengan `tabular-nums`), dan brand title (`Veyora`).
+- **Body & Operasional (`--font-sans`):** **`Plus Jakarta Sans`** (Weights: 400, 500, 600, 700). Diterapkan pada `body` untuk paragraf materi, tabel data, formulir, dan soal ujian agar ergonomis dan cepat dipindai (*anti-eye strain*).
 
 Gunakan typography scale berikut:
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { ModalPortal } from "@/components/ui/ModalPortal";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -310,13 +311,13 @@ export default function GuruMateriPage() {
 
       {/* Alert Notices */}
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-[var(--danger-bg)] p-4 text-sm text-red-700">
           <AlertCircle className="h-5 w-5 shrink-0" />
           {error}
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-[var(--success-bg)] p-4 text-sm text-[var(--success-text)]">
           <Check className="h-5 w-5 shrink-0" />
           {notice}
         </div>
@@ -377,7 +378,7 @@ export default function GuruMateriPage() {
                     <div className="mt-4 rounded-xl bg-[var(--bg-app)] p-3 border border-[var(--border-subtle)] space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)]">
                         <span className="flex items-center gap-1.5">
-                          <Paperclip className="h-3.5 w-3.5 text-[#982040]" />
+                          <Paperclip className="h-3.5 w-3.5 text-[var(--primary)] dark:text-[#FF8DA1]" />
                           <span>{atts.length} Lampiran Terpasang</span>
                         </span>
                         {atts.some((a) => a.file_type === "image") && (
@@ -397,7 +398,7 @@ export default function GuruMateriPage() {
                             {att.file_type === "image" ? (
                               <ImageIcon className="h-3.5 w-3.5 text-[#A8791E] shrink-0" />
                             ) : (
-                              <FileText className="h-3.5 w-3.5 text-[#982040] shrink-0" />
+                              <FileText className="h-3.5 w-3.5 text-[var(--primary)] dark:text-[#FF8DA1] shrink-0" />
                             )}
                             <span className="truncate">{att.filename}</span>
                             <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
@@ -435,7 +436,8 @@ export default function GuruMateriPage() {
 
       {/* Create / Edit Modal */}
       {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
           <div
             className="w-full max-w-2xl rounded-2xl bg-[var(--bg-card)] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col border border-[var(--border-subtle)]"
             onPaste={(e) => void handlePaste(e)}
@@ -451,7 +453,7 @@ export default function GuruMateriPage() {
               </div>
               <button
                 onClick={() => setIsFormOpen(false)}
-                className="rounded-lg p-1 text-[#574A4F] hover:bg-[#FFF0F3] hover:text-[#982040] transition-colors"
+                className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] dark:text-[#FF8DA1] transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -459,7 +461,7 @@ export default function GuruMateriPage() {
 
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 p-6 overflow-y-auto flex-1">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   Kelas & Mata Pelajaran <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -467,7 +469,7 @@ export default function GuruMateriPage() {
                   onChange={(e) => setFormData({ ...formData, class_subject_id: e.target.value })}
                   required
                   disabled={!!editingMaterial}
-                  className="mt-1 block w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 >
                   <option value="" disabled>
                     Pilih Kelas & Mapel
@@ -481,7 +483,7 @@ export default function GuruMateriPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   Judul Materi <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -490,12 +492,12 @@ export default function GuruMateriPage() {
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Contoh: Modul 3 — Logika Pemrograman & Algoritma"
                   required
-                  className="mt-1 block w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-xs font-semibold text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   Isi / Konten Materi
                 </label>
                 <textarea
@@ -503,14 +505,14 @@ export default function GuruMateriPage() {
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   placeholder="Tuliskan materi penjelasan lengkap, ringkasan, atau instruksi belajar di sini..."
-                  className="mt-1 block w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-xs text-[#260D14] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
+                  className="mt-1 block w-full rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] outline-none focus:border-[#982040] focus:ring-1 focus:ring-[#982040]"
                 />
               </div>
 
               {/* Multi-File & Screenshot Paste Dropzone */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#574A4F]">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Lampiran File & Screenshot ({attachments.length})
                   </label>
                   <span className="text-[11px] text-[#A8791E] font-semibold flex items-center gap-1">
@@ -531,8 +533,8 @@ export default function GuruMateriPage() {
                   }}
                   className={`relative rounded-xl border-2 border-dashed p-5 text-center transition-all ${
                     isDragging
-                      ? "border-[#982040] bg-[#FFF0F3]"
-                      : "border-[#CBD5E1] bg-[#FAF7F8]/80 hover:bg-white hover:border-[#982040]/50"
+                      ? "border-[#982040] bg-[var(--primary-soft)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-app)] hover:bg-[var(--bg-card)] hover:border-[#982040]/50"
                   }`}
                 >
                   <input
@@ -547,16 +549,16 @@ export default function GuruMateriPage() {
                   />
                   {isUploading ? (
                     <div className="flex flex-col items-center justify-center py-2">
-                      <Loader2 className="h-7 w-7 animate-spin text-[#982040] mb-2" />
-                      <p className="text-xs text-[#982040] font-semibold">Mengunggah file ke server...</p>
+                      <Loader2 className="h-7 w-7 animate-spin text-[var(--primary)] dark:text-[#FF8DA1] mb-2" />
+                      <p className="text-xs text-[var(--primary)] dark:text-[#FF8DA1] font-semibold">Mengunggah file ke server...</p>
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <UploadCloud className="h-8 w-8 text-[#982040] mx-auto mb-1" />
-                      <p className="text-xs font-bold text-[#260D14]">
-                        Tarik & lepas file ke sini, atau <span className="text-[#982040] underline cursor-pointer">pilih dari perangkat</span>
+                      <UploadCloud className="h-8 w-8 text-[var(--primary)] dark:text-[#FF8DA1] mx-auto mb-1" />
+                      <p className="text-xs font-bold text-[var(--text-primary)]">
+                        Tarik & lepas file ke sini, atau <span className="text-[var(--primary)] dark:text-[#FF8DA1] underline cursor-pointer">pilih dari perangkat</span>
                       </p>
-                      <p className="text-[11px] text-[#574A4F]">
+                      <p className="text-[11px] text-[var(--text-secondary)]">
                         Mendukung Gambar/Screenshot (PNG, JPG, WebP), PDF, Word, Excel, ZIP (Maks 25 MB/file)
                       </p>
                       <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#A8791E]">
@@ -572,10 +574,10 @@ export default function GuruMateriPage() {
                     {attachments.map((att, idx) => (
                       <div
                         key={idx}
-                        className="group relative flex items-center gap-2.5 rounded-xl border border-[#E8E2E4] bg-white p-2 shadow-2xs hover:border-[#E5B869] transition-all"
+                        className="group relative flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2 shadow-2xs hover:border-[#E5B869] transition-all"
                       >
                         {att.file_type === "image" ? (
-                          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100 border border-slate-200">
+                          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-black/5 dark:bg-white/10 border border-[var(--border-subtle)]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={fileUrl(att.url)}
@@ -584,25 +586,25 @@ export default function GuruMateriPage() {
                             />
                           </div>
                         ) : (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#FFF0F3] text-[#982040]">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] dark:text-[#FF8DA1]">
                             <FileText className="h-6 w-6" />
                           </div>
                         )}
                         <div className="flex-1 min-w-0 pr-6">
-                          <p className="truncate text-xs font-bold text-[#260D14]" title={att.filename}>
+                          <p className="truncate text-xs font-bold text-[var(--text-primary)]" title={att.filename}>
                             {att.filename}
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
                             {att.file_type === "image" ? (
                               <span className="badge badge-gold text-[9px] py-0 px-1 font-semibold">Screenshot</span>
                             ) : (
-                              <span className="text-[10px] text-[#64748B] font-semibold">Dokumen</span>
+                              <span className="text-[10px] text-[var(--text-muted)] font-semibold">Dokumen</span>
                             )}
                             <a
                               href={fileUrl(att.url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[10px] text-[#982040] hover:underline inline-flex items-center gap-0.5"
+                              className="text-[10px] text-[var(--primary)] dark:text-[#FF8DA1] hover:underline inline-flex items-center gap-0.5"
                             >
                               Lihat <ExternalLink className="h-2.5 w-2.5" />
                             </a>
@@ -611,7 +613,7 @@ export default function GuruMateriPage() {
                         <button
                           type="button"
                           onClick={() => removeAttachment(idx)}
-                          className="absolute right-2 top-2 rounded-lg p-1 text-[#9C8E93] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                          className="absolute right-2 top-2 rounded-lg p-1 text-[#9C8E93] hover:text-red-600 hover:bg-[var(--danger-bg)] transition-colors cursor-pointer"
                           title="Hapus lampiran ini"
                         >
                           <X className="h-4 w-4" />
@@ -622,24 +624,24 @@ export default function GuruMateriPage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-3 rounded-xl border border-[#E8E2E4] bg-[#FAF7F8] p-3.5">
+              <div className="flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3.5">
                 <input
                   type="checkbox"
                   id="is_published"
                   checked={formData.is_published}
                   onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-                  className="h-4 w-4 rounded border-[#CBD5E1] text-[#982040] focus:ring-[#982040]"
+                  className="h-4 w-4 rounded border-[var(--border-subtle)] text-[var(--primary)] dark:text-[#FF8DA1] focus:ring-[#982040]"
                 />
-                <label htmlFor="is_published" className="cursor-pointer text-xs font-semibold text-[#260D14]">
+                <label htmlFor="is_published" className="cursor-pointer text-xs font-semibold text-[var(--text-primary)]">
                   Terbitkan Langsung (Jika tidak dicentang, materi disimpan sebagai Draf)
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#E8E2E4]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="rounded-xl border border-[#CBD5E1] px-4 py-2.5 text-xs font-bold text-[#574A4F] hover:bg-[#FAF7F8] transition-colors cursor-pointer"
+                  className="rounded-xl border border-[var(--border-subtle)] px-4 py-2.5 text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-app)] transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
@@ -655,6 +657,7 @@ export default function GuruMateriPage() {
             </form>
           </div>
         </div>
+        </ModalPortal>
       )}
       {/* Delete Confirmation Dialog */}
       <DeleteDialog
